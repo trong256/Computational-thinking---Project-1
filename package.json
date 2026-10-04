@@ -1,0 +1,14 @@
+{
+  "name": "adaptive-personal-planner",
+  "version": "0.0.1",
+  "description": "AI-powered personal planning system that transforms unstructured information into structured actions with minimal user effort",
+  "private": true,
+  "author": "Trong Le",
+  "license": "MIT",
+  "workspaces": [
+    "backend"
+  ],
+  "scripts": {
+    "help": "echo 'Use: npm run help in individual workspaces for workspace-specific commands'"
+  }
+}
