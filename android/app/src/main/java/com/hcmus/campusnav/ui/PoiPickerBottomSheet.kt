@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -229,7 +230,6 @@ private fun PoiResultItem(
     Surface(
         selected = isSelected,
         onClick = onClick,
-        role = Role.RadioButton,
         shape = RoundedCornerShape(16.dp),
         color = if (isSelected) {
             MaterialTheme.colorScheme.primaryContainer
@@ -245,6 +245,7 @@ private fun PoiResultItem(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .semantics {
+                role = Role.RadioButton
                 contentDescription = itemDescription
             },
     ) {

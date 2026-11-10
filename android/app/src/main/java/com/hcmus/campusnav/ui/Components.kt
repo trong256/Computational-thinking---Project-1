@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -106,13 +107,13 @@ private fun ModeSegment(
     Surface(
         selected = selected,
         onClick = onClick,
-        role = Role.RadioButton,
         shape = RoundedCornerShape(percent = 50),
         color = containerColor,
         contentColor = contentColor,
         modifier = Modifier
             .heightIn(min = 48.dp)
-            .widthIn(min = 48.dp),
+            .widthIn(min = 48.dp)
+            .semantics { role = Role.RadioButton },
     ) {
         Box(
             contentAlignment = Alignment.Center,
