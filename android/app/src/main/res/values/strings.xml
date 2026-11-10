@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VoiceNavigator</string>
+    <string name="app_slogan">Lắng nghe để đến đích</string>
+
+    <string name="mode_accessibility">Trợ năng</string>
+    <string name="mode_demo">Demo</string>
+    <string name="mode_switch_description">Chuyển chế độ giao diện</string>
+
+    <string name="synthetic_banner">DỮ LIỆU TỔNG HỢP — KHÔNG PHẢI DỮ LIỆU KHẢO SÁT THẬT</string>
+    <string name="surveyed_banner">DỮ LIỆU KHẢO SÁT — CHƯA ĐƯỢC KIỂM CHỨNG AN TOÀN</string>
+    <string name="unknown_banner">NGUỒN DỮ LIỆU CHƯA XÁC ĐỊNH</string>
+    <string name="not_safe_note">Không dùng cho đi bộ thực tế khi chưa có dữ liệu khảo sát và kiểm thử trên thiết bị.</string>
+
+    <string name="engine_status_loading">Đang khởi động Python core…</string>
+    <string name="engine_status_ready">Python core đã sẵn sàng</string>
+    <string name="engine_status_unavailable">Python core chưa khả dụng trên thiết bị này</string>
+    <string name="engine_status_error">Không tải được dữ liệu hoặc tuyến đường</string>
+
+    <string name="data_source_label">Nguồn dữ liệu</string>
+    <string name="data_provenance_label">Provenance</string>
+    <string name="cost_policy_label">Chính sách chi phí</string>
+
+    <string name="origin_label">Điểm đi</string>
+    <string name="destination_label">Điểm đến</string>
+    <string name="choose_poi">Chọn địa điểm</string>
+    <string name="find_route">Tìm tuyến</string>
+    <string name="loading">Đang tải…</string>
+    <string name="no_pois">Chưa tải được danh sách địa điểm.</string>
+
+    <string name="route_heading">Tuyến đường</string>
+    <string name="route_steps_heading">Các bước</string>
+    <string name="route_distance">Tổng khoảng cách: %1$s m</string>
+    <string name="route_cost">Tổng chi phí: %1$s</string>
+    <string name="step_progress">Bước %1$d trên %2$d</string>
+    <string name="current_step">Bước hiện tại</string>
+    <string name="previous_step">Bước trước</string>
+    <string name="next_step">Bước tiếp</string>
+    <string name="reset_route">Đặt lại tuyến</string>
+    <string name="details_heading">Chi tiết kỹ thuật</string>
+    <string name="provisional_notes_heading">Ghi chú tạm thời</string>
+    <string name="error_heading">Lỗi</string>
+    <string name="retry">Thử lại</string>
+
+    <string name="accessibility_mode_heading">Chế độ trợ năng</string>
+    <string name="accessibility_mode_intro">Chọn điểm đi và điểm đến, sau đó nghe TalkBack đọc từng bước. Ứng dụng không tự phát giọng nói để tránh xung đột với TalkBack.</string>
+    <string name="demo_mode_heading">Chế độ demo</string>
+    <string name="demo_mode_intro">Cùng một navigation engine và cùng một journey state với chế độ trợ năng. Chế độ này chỉ thay đổi cách trình bày.</string>
+
+    <string name="poi_option_description">%1$s, khu %2$s</string>
+    <string name="selected_origin_description">Điểm đi đã chọn: %1$s</string>
+    <string name="selected_destination_description">Điểm đến đã chọn: %1$s</string>
+
+    <string name="select_origin_title">Chọn điểm đi</string>
+    <string name="select_destination_title">Chọn điểm đến</string>
+    <string name="search_poi_hint">Nhập tên phòng, sảnh, cổng…</string>
+    <string name="search_poi_label">Tìm kiếm địa điểm</string>
+    <string name="clear_search">Xóa nội dung tìm kiếm</string>
+    <string name="no_matching_pois">Không tìm thấy địa điểm phù hợp với \"%1$s\"</string>
+    <string name="swap_endpoints">Đổi điểm đi và điểm đến</string>
+    <string name="close_sheet">Đóng danh sách</string>
+    <string name="poi_selected_state">Đã chọn</string>
+    <string name="swap_disabled_hint">Cần chọn cả điểm đi và điểm đến để đổi chiều</string>
+    <string name="find_route_disabled_hint">Cần chọn cả điểm đi và điểm đến khác nhau để tìm tuyến</string>
+    <string name="route_step_count">Số bước di chuyển: %1$d bước</string>
+    <string name="journey_arrival_heading">Đã đến nơi</string>
+    <string name="journey_arrival_message">Bạn đã đến đích: %1$s</string>
+    <string name="arrival_cue_badge">Dấu hiệu đích đến</string>
+    <string name="landmarks_label">Mốc nhận biết: %1$s</string>
+</resources>

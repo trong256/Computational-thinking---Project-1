@@ -1,0 +1,144 @@
+"""JSON loading and typed model construction for the Python Core.
+
+No FastAPI, browser, or Android dependency is imported here. The loader is
+deliberately separate from validation so callers can validate without building
+models and can build models only after errors have been handled.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+from typing import Any, Mapping
+
+from .errors import DataLoadError, DataValidationError, Severity, ValidationResult
+from .models import (
+    CampusData,
+    Edge,
+    EdgeAction,
+    Landmark,
+    LandmarkType,
+    Node,
+    Provenance,
+    RoutingConfig,
+    WayType,
+)
+from .validator import ValidationOptions, validate_campus_data, validate_routing_config
+
+
+def read_json(path: str | Path) -> Any:
+    """Read UTF-8 JSON or raise a path-specific DataLoadError."""
+
+    source = Path(path)
+    try:
+        with source.open("r", encoding="utf-8") as handle:
+            return json.load(handle)
+    except FileNotFoundError as exc:
+        raise DataLoadError(f"Không tìm thấy file JSON: {source}") from exc
+    except json.JSONDecodeError as exc:
+        raise DataLoadError(
+            f"JSON không hợp lệ trong {source}: {exc.msg} (dòng {exc.lineno}, cột {exc.colno})"
+        ) from exc
+    except OSError as exc:
+        raise DataLoadError(f"Không đọc được file JSON {source}: {exc}") from exc
+
+
+def validate_campus_file(
+    data_path: str | Path,
+    *,
+    config_path: str | Path | None = None,
+    provenance: Provenance = Provenance.UNKNOWN,
+    options: ValidationOptions | None = None,
+) -> ValidationResult:
+    """Validate a campus JSON file and optional config file."""
+
+    raw = read_json(data_path)
+    config_raw = read_json(config_path) if config_path is not None else None
+    return validate_campus_data(
+        raw,
+        config_raw=config_raw,
+        provenance=provenance,
+        options=options,
+    )
+
+
+def _build_node(raw: Mapping[str, Any]) -> Node:
+    surveyed_at = raw.get("surveyed_at")
+    return Node(
+        id=raw["id"],
+        name_vi=raw["name_vi"],
+        aliases=tuple(raw["aliases"]),
+        zone=raw["zone"],
+        is_poi=raw["is_poi"],
+        orientation_anchor=raw.get("orientation_anchor"),
+        arrival_cue=raw.get("arrival_cue"),
+        surveyed_at=date.fromisoformat(surveyed_at) if surveyed_at else None,
+    )
+
+
+def _build_edge(raw: Mapping[str, Any]) -> Edge:
+    surveyed_at = raw.get("surveyed_at")
+    return Edge(
+        id=raw["id"],
+        from_id=raw["from_id"],
+        to_id=raw["to_id"],
+        length_m=float(raw["length_m"]),
+        action=EdgeAction(raw["action"]),
+        way_type=WayType(raw["way_type"]),
+        landmarks=tuple(
+            Landmark(type=LandmarkType(item["type"]), text_vi=item["text_vi"])
+            for item in raw["landmarks"]
+        ),
+        accessibility_note=raw.get("accessibility_note"),
+        surveyed_at=date.fromisoformat(surveyed_at) if surveyed_at else None,
+    )
+
+
+def load_campus_data(
+    data_path: str | Path,
+    *,
+    config_path: str | Path | None = None,
+    provenance: Provenance = Provenance.UNKNOWN,
+    options: ValidationOptions | None = None,
+) -> CampusData:
+    """Validate and build typed campus data.
+
+    Raises DataValidationError when validation has errors. Warnings do not
+    prevent construction, but they remain available in the raising path only if
+    the caller validates explicitly.
+    """
+
+    raw = read_json(data_path)
+    config_raw = read_json(config_path) if config_path is not None else None
+    result = validate_campus_data(
+        raw,
+        config_raw=config_raw,
+        provenance=provenance,
+        options=options,
+    )
+    result.raise_for_errors()
+
+    nodes_raw = raw["nodes"]
+    edges_raw = raw["edges"]
+    return CampusData(
+        nodes=tuple(_build_node(node) for node in nodes_raw),
+        edges=tuple(_build_edge(edge) for edge in edges_raw),
+        provenance=provenance,
+    )
+
+
+def load_routing_config(path: str | Path) -> RoutingConfig:
+    """Load and validate routing configuration without inventing defaults."""
+
+    raw = read_json(path)
+    issues = validate_routing_config(raw)
+    if any(issue.severity is Severity.ERROR for issue in issues):
+        raise DataValidationError(ValidationResult(issues=issues))
+    return RoutingConfig(
+        alpha=float(raw["alpha"]),
+        beta=float(raw["beta"]),
+        gamma=float(raw["gamma"]),
+        max_words_per_step=int(raw["max_words_per_step"]),
+        max_sentences_per_step=int(raw["max_sentences_per_step"]),
+    )

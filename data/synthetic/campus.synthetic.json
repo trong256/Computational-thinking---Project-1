@@ -1,0 +1,154 @@
+{
+  "nodes": [
+    {
+      "id": "N01",
+      "name_vi": "Điểm giả lập 01",
+      "aliases": ["điểm 01"],
+      "zone": "Khu giả lập A",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N01.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N01.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N02",
+      "name_vi": "Điểm giả lập 02",
+      "aliases": ["điểm 02"],
+      "zone": "Khu giả lập A",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N02.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N02.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N03",
+      "name_vi": "Điểm giả lập 03",
+      "aliases": ["điểm 03"],
+      "zone": "Khu giả lập A",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N03.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N03.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N04",
+      "name_vi": "Điểm giả lập 04",
+      "aliases": ["điểm 04"],
+      "zone": "Khu giả lập A",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N04.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N04.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N05",
+      "name_vi": "Điểm giả lập 05",
+      "aliases": ["điểm 05"],
+      "zone": "Khu giả lập B",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N05.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N05.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N06",
+      "name_vi": "Điểm giả lập 06",
+      "aliases": ["điểm 06"],
+      "zone": "Khu giả lập B",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N06.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N06.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N07",
+      "name_vi": "Điểm giả lập 07",
+      "aliases": ["điểm 07"],
+      "zone": "Khu giả lập B",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N07.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N07.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N08",
+      "name_vi": "Điểm giả lập 08",
+      "aliases": ["điểm 08"],
+      "zone": "Khu giả lập B",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N08.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N08.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N09",
+      "name_vi": "Điểm giả lập 09",
+      "aliases": ["điểm 09"],
+      "zone": "Khu giả lập C",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N09.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N09.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N10",
+      "name_vi": "Điểm giả lập 10",
+      "aliases": ["điểm 10"],
+      "zone": "Khu giả lập C",
+      "is_poi": true,
+      "orientation_anchor": "Điểm định hướng giả lập cho N10.",
+      "arrival_cue": "Dấu hiệu đến giả lập cho N10.",
+      "surveyed_at": null
+    },
+    {
+      "id": "N11",
+      "name_vi": "Nút giả lập 11",
+      "aliases": [],
+      "zone": "Nút giả lập",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": null
+    },
+    {
+      "id": "N12",
+      "name_vi": "Nút giả lập 12",
+      "aliases": [],
+      "zone": "Nút giả lập",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": null
+    }
+  ],
+  "edges": [
+    {"id": "E01", "from_id": "N01", "to_id": "N02", "length_m": 10, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [{"type": "structural", "text_vi": "Mốc giả lập E01"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E02", "from_id": "N02", "to_id": "N01", "length_m": 10, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [{"type": "structural", "text_vi": "Mốc giả lập E02"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E03", "from_id": "N02", "to_id": "N03", "length_m": 15, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [{"type": "tactile", "text_vi": "Mốc giả lập E03"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E04", "from_id": "N03", "to_id": "N02", "length_m": 15, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [{"type": "tactile", "text_vi": "Mốc giả lập E04"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E05", "from_id": "N03", "to_id": "N04", "length_m": 20, "action": "go_straight", "way_type": "open_yard", "landmarks": [{"type": "auditory", "text_vi": "Mốc giả lập E05"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E06", "from_id": "N04", "to_id": "N03", "length_m": 20, "action": "go_straight", "way_type": "open_yard", "landmarks": [{"type": "auditory", "text_vi": "Mốc giả lập E06"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E07", "from_id": "N04", "to_id": "N05", "length_m": 25, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [], "accessibility_note": "Ghi chú tiếp cận giả lập E07.", "surveyed_at": null},
+    {"id": "E08", "from_id": "N05", "to_id": "N04", "length_m": 25, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [], "accessibility_note": "Ghi chú tiếp cận giả lập E08.", "surveyed_at": null},
+    {"id": "E09", "from_id": "N05", "to_id": "N06", "length_m": 30, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [{"type": "structural", "text_vi": "Mốc giả lập E09"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E10", "from_id": "N06", "to_id": "N05", "length_m": 30, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [{"type": "structural", "text_vi": "Mốc giả lập E10"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E11", "from_id": "N06", "to_id": "N01", "length_m": 35, "action": "go_straight", "way_type": "open_yard", "landmarks": [{"type": "tactile", "text_vi": "Mốc giả lập E11"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E12", "from_id": "N01", "to_id": "N06", "length_m": 35, "action": "go_straight", "way_type": "open_yard", "landmarks": [{"type": "tactile", "text_vi": "Mốc giả lập E12"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E13", "from_id": "N02", "to_id": "N07", "length_m": 40, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [{"type": "auditory", "text_vi": "Mốc giả lập E13"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E14", "from_id": "N07", "to_id": "N02", "length_m": 40, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [{"type": "auditory", "text_vi": "Mốc giả lập E14"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E15", "from_id": "N07", "to_id": "N08", "length_m": 45, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [{"type": "structural", "text_vi": "Mốc giả lập E15"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E16", "from_id": "N08", "to_id": "N07", "length_m": 45, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [{"type": "structural", "text_vi": "Mốc giả lập E16"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E17", "from_id": "N08", "to_id": "N09", "length_m": 50, "action": "go_straight", "way_type": "open_yard", "landmarks": [{"type": "tactile", "text_vi": "Mốc giả lập E17"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E18", "from_id": "N09", "to_id": "N08", "length_m": 50, "action": "go_straight", "way_type": "open_yard", "landmarks": [{"type": "tactile", "text_vi": "Mốc giả lập E18"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E19", "from_id": "N09", "to_id": "N10", "length_m": 55, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [{"type": "auditory", "text_vi": "Mốc giả lập E19"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E20", "from_id": "N10", "to_id": "N09", "length_m": 55, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [{"type": "auditory", "text_vi": "Mốc giả lập E20"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E21", "from_id": "N10", "to_id": "N03", "length_m": 60, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E22", "from_id": "N03", "to_id": "N10", "length_m": 60, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E23", "from_id": "N07", "to_id": "N11", "length_m": 65, "action": "go_straight", "way_type": "open_yard", "landmarks": [{"type": "structural", "text_vi": "Mốc giả lập E23"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E24", "from_id": "N11", "to_id": "N07", "length_m": 65, "action": "go_straight", "way_type": "open_yard", "landmarks": [{"type": "structural", "text_vi": "Mốc giả lập E24"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E25", "from_id": "N11", "to_id": "N12", "length_m": 70, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E26", "from_id": "N12", "to_id": "N11", "length_m": 70, "action": "go_straight", "way_type": "corridor_wall", "landmarks": [], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E27", "from_id": "N12", "to_id": "N08", "length_m": 75, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [{"type": "tactile", "text_vi": "Mốc giả lập E27"}], "accessibility_note": null, "surveyed_at": null},
+    {"id": "E28", "from_id": "N08", "to_id": "N12", "length_m": 75, "action": "go_straight", "way_type": "sidewalk_curb", "landmarks": [{"type": "tactile", "text_vi": "Mốc giả lập E28"}], "accessibility_note": null, "surveyed_at": null}
+  ]
+}
