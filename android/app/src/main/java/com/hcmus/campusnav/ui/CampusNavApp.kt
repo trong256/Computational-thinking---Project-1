@@ -326,4 +326,5 @@ fun CampusNavApp(viewModel: JourneyViewModel) {
             }
         }
     }
+    }
 }
