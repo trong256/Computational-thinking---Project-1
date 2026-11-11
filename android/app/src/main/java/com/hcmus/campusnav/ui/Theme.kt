@@ -212,15 +212,41 @@ val VoiceNavigatorTypography = Typography(
 )
 
 /**
- * Shape tokens. Corner radii match the 28px card curvature in Main.dc.html.
+ * Shape tokens refined for a cleaner, modern, systematic feel:
+ * - Buttons & Input fields: 8–12dp (medium: 10dp)
+ * - Cards: 12–16dp (large: 14dp)
+ * - Micro containers & badges: 4-8dp
  */
 val VoiceNavigatorShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
+
+/**
+ * Authoritative VoiceNavigator Design System palette matching the Figma specification:
+ * bg: #071120, surface: #112438, raised: #19324D, accent: #76DDF0, text: #F3F7FF, muted: #AEC1D6.
+ */
+object VoiceNavigatorPalette {
+    val Background = Color(0xFF071120)
+    val Surface = Color(0xFF112438)
+    val Raised = Color(0xFF19324D)
+    val Accent = Color(0xFF76DDF0)
+    val Text = Color(0xFFF3F7FF)
+    val Muted = Color(0xFFAEC1D6)
+    val BorderDivider = Color(0xFF354C65)
+    val OnAccent = Color(0xFF062737)
+    val Success = Color(0xFF76DDF0)
+}
+
+val LocalVoiceNavigatorPalette = staticCompositionLocalOf { VoiceNavigatorPalette }
+
+val MaterialTheme.voicePalette: VoiceNavigatorPalette
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalVoiceNavigatorPalette.current
 
 /**
  * Spacing design tokens based on an 8dp grid.
@@ -268,6 +294,7 @@ fun VoiceNavigatorTheme(
 
     CompositionLocalProvider(
         LocalSpacing provides VoiceNavigatorSpacing(),
+        LocalVoiceNavigatorPalette provides VoiceNavigatorPalette,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

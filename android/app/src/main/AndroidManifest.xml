@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+        Queries declaration required for SpeechRecognizer package visibility
+        when targeting Android 11+ (API level 30+).
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <!--
         No INTERNET permission: the navigation core and synthetic data are bundled
         and must run offline. No live positioning permissions are requested.

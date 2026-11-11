@@ -101,6 +101,7 @@ class JourneyViewModel(
                 currentStepIndex = 0,
                 errorMessage = null,
                 isLoading = false,
+                journeyId = null,
             )
         }
     }
@@ -117,6 +118,7 @@ class JourneyViewModel(
                 currentStepIndex = 0,
                 errorMessage = null,
                 isLoading = false,
+                journeyId = null,
             )
         }
     }
@@ -162,6 +164,7 @@ class JourneyViewModel(
                             currentStepIndex = 0,
                             isLoading = false,
                             errorMessage = route.messageVi.ifBlank { "Không tìm được tuyến phù hợp." },
+                            journeyId = null,
                         )
                     } else {
                         current.copy(
@@ -169,6 +172,7 @@ class JourneyViewModel(
                             currentStepIndex = 0,
                             isLoading = false,
                             errorMessage = null,
+                            journeyId = "journey_${origin}_${destination}_${requestId}",
                         )
                     }
                 }
@@ -233,6 +237,7 @@ class JourneyViewModel(
                 currentStepIndex = 0,
                 errorMessage = null,
                 isLoading = false,
+                journeyId = null,
             )
         }
     }

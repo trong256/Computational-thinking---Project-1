@@ -33,9 +33,20 @@ data class JourneyState(
     val currentStepIndex: Int = 0,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val journeyId: String? = null,
 ) {
     val currentStep: RouteStepDto?
         get() = route?.steps?.getOrNull(currentStepIndex)
+
+    /**
+     * Stable, monotonically distinct identifier for this specific journey instance.
+     */
+    val stableJourneyId: String
+        get() = journeyId ?: if (route != null && originId != null && destinationId != null) {
+            "journey_${originId}_${destinationId}_${route.steps.size}"
+        } else {
+            "journey_none"
+        }
 
     /**
      * Whether a new route calculation may be started from the current endpoints.
@@ -88,6 +99,7 @@ data class JourneyState(
             currentStepIndex = 0,
             errorMessage = null,
             isLoading = false,
+            journeyId = null,
         )
     }
 }
