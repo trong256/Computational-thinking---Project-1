@@ -7,35 +7,52 @@ import java.util.Locale
 /**
  * Normalizes and matches Vietnamese strings with and without diacritics.
  *
- * Supports case-insensitivity, whitespace trimming, multi-token matching,
- * and accent-insensitive matching so users can type either "cong", "cổng",
- * "khu a", or "phong a1" to find "Cổng giả lập", "Phòng giả lập A1", etc.
+ * Supports case-insensitivity, whitespace trimming, multi-token matching, and
+ * accent-insensitive matching so users can type either "cong", "cổng", "khu a",
+ * or "phong a1" to find "Cổng giả lập", "Phòng giả lập A1", etc.
+ *
+ * Matching is word-based: every query token must match a complete word or a
+ * word prefix in the POI name, zone, aliases, or ID. Single-character tokens
+ * must match a complete word, otherwise "Khu C" would match "Cổng" through the
+ * letter "c".
  */
 object VietnameseTextMatcher {
 
+    private const val MIN_PREFIX_QUERY_LENGTH = 2
+
     private val diacriticRegex = Regex("\\p{InCombiningDiacriticalMarks}+")
+    private val wordSeparatorRegex = Regex("[^\\p{L}\\p{N}]+")
 
     fun matches(query: String, poi: PoiSummary): Boolean {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return true
 
-        val normalizedQuery = normalize(trimmed)
-        val tokens = normalizedQuery.split("\\s+".toRegex()).filter { it.isNotEmpty() }
-        if (tokens.isEmpty()) return true
+        val queryTokens = tokenize(trimmed)
+        if (queryTokens.isEmpty()) return true
 
-        val target = buildString {
-            append(normalize(poi.nameVi))
-            append(' ')
-            append(normalize(poi.zone))
-            append(' ')
+        val targetTokens = buildList {
+            addAll(tokenize(poi.nameVi))
+            addAll(tokenize(poi.zone))
             for (alias in poi.aliases) {
-                append(normalize(alias))
-                append(' ')
+                addAll(tokenize(alias))
             }
-            append(poi.id.lowercase(Locale.ROOT))
+            addAll(tokenize(poi.id))
         }
 
-        return tokens.all { token -> target.contains(token) }
+        return queryTokens.all { queryToken ->
+            targetTokens.any { targetToken -> tokenMatches(queryToken, targetToken) }
+        }
+    }
+
+    private fun tokenize(text: String): List<String> =
+        normalize(text)
+            .split(wordSeparatorRegex)
+            .filter { it.isNotEmpty() }
+
+    private fun tokenMatches(queryToken: String, targetToken: String): Boolean {
+        if (queryToken == targetToken) return true
+        return queryToken.length >= MIN_PREFIX_QUERY_LENGTH &&
+            targetToken.startsWith(queryToken)
     }
 
     fun normalize(text: String): String {

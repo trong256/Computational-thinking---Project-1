@@ -37,12 +37,21 @@ data class JourneyState(
     val currentStep: RouteStepDto?
         get() = route?.steps?.getOrNull(currentStepIndex)
 
-    val canFindRoute: Boolean
+    /**
+     * Whether a new route calculation may be started from the current endpoints.
+     *
+     * This intentionally ignores [isLoading]: a new valid request supersedes an
+     * in-flight request. [canFindRoute] remains the UI availability flag and is
+     * false while loading so the button cannot be pressed repeatedly by accident.
+     */
+    val canStartRouteCalculation: Boolean
         get() = engineStatus == EngineStatus.READY &&
-            !isLoading &&
             originId != null &&
             destinationId != null &&
             originId != destinationId
+
+    val canFindRoute: Boolean
+        get() = canStartRouteCalculation && !isLoading
 
     val isJourneyCompleted: Boolean
         get() {

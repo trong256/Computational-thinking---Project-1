@@ -133,7 +133,7 @@ class JourneyViewModel(
 
     fun findRoute() {
         val snapshot = _state.value
-        if (!snapshot.canFindRoute) {
+        if (!snapshot.canStartRouteCalculation) {
             if (snapshot.originId == null || snapshot.destinationId == null) {
                 _state.update { it.copy(errorMessage = "Vui lòng chọn cả điểm đi và điểm đến.") }
             } else if (snapshot.originId == snapshot.destinationId) {
