@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="192"
+    android:viewportHeight="192">
+    <group
+        android:translateX="36.1163"
+        android:translateY="29.1798"
+        android:scaleX="0.5988372"
+        android:scaleY="0.6011236">
+        <!-- Pin Base Shape Silhouette (White for OS tinting) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M84,186C62,160 26,126 26,86a58,58 0 0,1 116,0c0,40 -36,74 -58,100z" />
+        <!-- Radiating Sound Waves -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="9"
+            android:strokeLineCap="round"
+            android:pathData="M142.2,43.7A72,72 0 0,1 142.2,128.3" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="9"
+            android:strokeLineCap="round"
+            android:pathData="M156.8,33.1A90,90 0 0,1 156.8,138.9" />
+    </group>
+</vector>
