@@ -262,17 +262,211 @@ class JourneyViewModelConcurrencyTest {
         vm.findRoute()
         assertTrue(vm.state.value.isLoading)
 
-        // User resets route while calculation is in progress
+        // User performs a full journey reset while calculation is in progress
         vm.resetRoute()
+        assertNull(vm.state.value.originId)
+        assertNull(vm.state.value.destinationId)
         assertNull(vm.state.value.route)
         assertFalse(vm.state.value.isLoading)
+        assertEquals(RouteReadiness.IDLE, vm.state.value.routeReadiness)
 
         // Old request completes
         val routeA = sampleRoute("N01", "N02", "A")
         fakeEngine.routeRequests[0].deferred.complete(routeA)
 
         // State remains reset
+        assertNull(vm.state.value.originId)
+        assertNull(vm.state.value.destinationId)
         assertNull(vm.state.value.route)
         assertFalse(vm.state.value.isLoading)
+    }
+
+    @Test
+    fun `test9 restart route selection clears destination and all route state`() {
+        val vm = createViewModel()
+        vm.findRoute()
+        fakeEngine.routeRequests[0].deferred.complete(sampleRoute("N01", "N02", "A"))
+
+        assertTrue(vm.state.value.route != null)
+        assertTrue(vm.state.value.journeyId != null)
+        assertEquals("N02", vm.state.value.destinationId)
+
+        vm.restartRouteSelection()
+
+        assertEquals("N01", vm.state.value.originId)
+        assertNull(vm.state.value.destinationId)
+        assertNull(vm.state.value.route)
+        assertNull(vm.state.value.journeyId)
+        assertFalse(vm.state.value.isLoading)
+        assertEquals(0, vm.state.value.currentStepIndex)
+        assertNull(vm.state.value.errorMessage)
+    }
+
+    @Test
+    fun `test10 restart route selection invalidates an in-flight calculation`() {
+        val vm = createViewModel()
+        vm.findRoute()
+        assertTrue(vm.state.value.isLoading)
+
+        vm.restartRouteSelection()
+        assertFalse(vm.state.value.isLoading)
+
+        // The stale request completes after the user chose to reset.
+        fakeEngine.routeRequests[0].deferred.complete(sampleRoute("N01", "N02", "stale"))
+
+        assertNull(vm.state.value.route)
+        assertNull(vm.state.value.journeyId)
+        assertNull(vm.state.value.destinationId)
+        assertFalse(vm.state.value.isLoading)
+    }
+
+    @Test
+    fun `test11 full reset clears both endpoints and a completed journey identity`() {
+        val vm = createViewModel()
+        vm.findRoute()
+        fakeEngine.routeRequests[0].deferred.complete(sampleRoute("N01", "N02", "A"))
+
+        assertTrue(vm.state.value.journeyId != null)
+        assertEquals(RouteReadiness.READY, vm.state.value.routeReadiness)
+
+        vm.resetRoute()
+
+        assertNull(vm.state.value.originId)
+        assertNull(vm.state.value.destinationId)
+        assertNull(vm.state.value.route)
+        assertNull(vm.state.value.journeyId)
+        assertEquals(RouteReadiness.IDLE, vm.state.value.routeReadiness)
+        assertFalse(vm.canEnterGuidance())
+    }
+
+    @Test
+    fun `test12 new journey from previous destination cannot route to old destination`() {
+        val vm = createViewModel()
+        vm.findRoute()
+        fakeEngine.routeRequests[0].deferred.complete(sampleRoute("N01", "N02", "A"))
+        vm.resetRoute()
+
+        // The previous journey's destination becomes the new origin.
+        vm.selectOrigin("N02")
+
+        assertEquals("N02", vm.state.value.originId)
+        assertNull(vm.state.value.destinationId)
+        assertFalse(vm.state.value.canStartRouteCalculation)
+        assertFalse(vm.state.value.shouldCalculateRoute)
+        assertFalse(vm.state.value.canStartGuidance)
+        assertEquals(1, fakeEngine.routeRequests.size)
+    }
+
+    @Test
+    fun `test13 selecting a new origin after route reselection does not keep the old destination`() {
+        val vm = createViewModel()
+        vm.restartRouteSelection()
+
+        assertEquals("N01", vm.state.value.originId)
+        assertNull(vm.state.value.destinationId)
+
+        vm.selectOrigin("N03")
+
+        assertEquals("N03", vm.state.value.originId)
+        assertNull(vm.state.value.destinationId)
+        assertFalse(vm.state.value.canStartRouteCalculation)
+        assertFalse(vm.state.value.shouldCalculateRoute)
+        assertFalse(vm.state.value.canStartGuidance)
+        assertTrue(fakeEngine.routeRequests.isEmpty())
+    }
+
+    @Test
+    fun `test14 reselecting destination preserves origin and targets only the new destination`() {
+        val vm = createViewModel()
+        vm.restartRouteSelection()
+
+        assertEquals("N01", vm.state.value.originId)
+        assertNull(vm.state.value.destinationId)
+
+        vm.selectDestination("N03")
+        assertTrue(vm.state.value.canStartRouteCalculation)
+        assertTrue(vm.state.value.shouldCalculateRoute)
+        assertEquals("N01", vm.state.value.originId)
+        assertEquals("N03", vm.state.value.destinationId)
+
+        vm.findRoute()
+
+        assertEquals(1, fakeEngine.routeRequests.size)
+        assertEquals("N01", fakeEngine.routeRequests[0].originId)
+        assertEquals("N03", fakeEngine.routeRequests[0].destinationId)
+    }
+
+    @Test
+    fun `test15 guidance is blocked while route calculation is delayed`() {
+        val vm = createViewModel()
+        vm.findRoute()
+
+        assertTrue(vm.state.value.isLoading)
+        assertEquals(RouteReadiness.LOADING, vm.state.value.routeReadiness)
+        assertFalse(vm.state.value.canStartGuidance)
+        assertFalse(vm.canEnterGuidance())
+    }
+
+    @Test
+    fun `test16 successful route allows guidance and repeated activation is side-effect free`() {
+        val vm = createViewModel()
+        vm.findRoute()
+        fakeEngine.routeRequests[0].deferred.complete(sampleRoute("N01", "N02", "A"))
+
+        assertEquals(RouteReadiness.READY, vm.state.value.routeReadiness)
+        assertTrue(vm.state.value.canStartGuidance)
+        assertTrue(vm.canEnterGuidance())
+        assertTrue(vm.canEnterGuidance())
+        assertEquals(1, fakeEngine.routeRequests.size)
+    }
+
+    @Test
+    fun `test17 failed route blocks guidance and exposes the engine message`() {
+        val vm = createViewModel()
+        vm.findRoute()
+        fakeEngine.routeRequests[0].deferred.complete(
+            sampleRoute("N01", "N02", "A").copy(
+                status = "NO_ROUTE",
+                ok = false,
+                messageVi = "Không có tuyến phù hợp.",
+                steps = emptyList(),
+            ),
+        )
+
+        assertEquals(RouteReadiness.FAILED, vm.state.value.routeReadiness)
+        assertFalse(vm.state.value.canStartGuidance)
+        assertFalse(vm.canEnterGuidance())
+        assertNull(vm.state.value.route)
+        assertEquals("Không có tuyến phù hợp.", vm.state.value.errorMessage)
+    }
+
+    @Test
+    fun `test18 empty route cannot produce guidance`() {
+        val vm = createViewModel()
+        vm.findRoute()
+        fakeEngine.routeRequests[0].deferred.complete(
+            sampleRoute("N01", "N02", "A").copy(steps = emptyList()),
+        )
+
+        assertEquals(RouteReadiness.EMPTY, vm.state.value.routeReadiness)
+        assertFalse(vm.state.value.canStartGuidance)
+        assertFalse(vm.canEnterGuidance())
+        assertEquals(0, vm.state.value.totalSteps)
+    }
+
+    @Test
+    fun `test19 route with blank step instruction is invalid and cannot produce guidance`() {
+        val vm = createViewModel()
+        vm.findRoute()
+        val route = sampleRoute("N01", "N02", "A")
+        fakeEngine.routeRequests[0].deferred.complete(
+            route.copy(
+                steps = listOf(route.steps.first().copy(instructionVi = "   ")),
+            ),
+        )
+
+        assertEquals(RouteReadiness.INVALID, vm.state.value.routeReadiness)
+        assertFalse(vm.state.value.canStartGuidance)
+        assertFalse(vm.canEnterGuidance())
     }
 }

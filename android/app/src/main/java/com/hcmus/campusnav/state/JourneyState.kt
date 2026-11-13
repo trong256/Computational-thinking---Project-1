@@ -16,6 +16,15 @@ enum class EngineStatus {
     ERROR,
 }
 
+enum class RouteReadiness {
+    IDLE,
+    LOADING,
+    READY,
+    FAILED,
+    EMPTY,
+    INVALID,
+}
+
 /**
  * One shared state object for both UI modes. Switching modes never creates a
  * second route or a second engine.
@@ -74,6 +83,51 @@ data class JourneyState(
 
     val totalSteps: Int
         get() = route?.steps?.size ?: 0
+
+    /**
+     * A route is usable only when it is successful, belongs to the currently
+     * selected endpoints, contains at least one step, and every step has a
+     * non-blank instruction. This prevents stale or empty results from being
+     * presented as guidance.
+     */
+    val hasUsableRoute: Boolean
+        get() {
+            val route = route ?: return false
+            return route.ok &&
+                route.originId == originId &&
+                route.destinationId == destinationId &&
+                route.steps.isNotEmpty() &&
+                route.steps.all { it.instructionVi.isNotBlank() }
+        }
+
+    val routeReadiness: RouteReadiness
+        get() {
+            if (isLoading) return RouteReadiness.LOADING
+            if (hasUsableRoute) return RouteReadiness.READY
+
+            val route = route
+            return when {
+                route == null && !errorMessage.isNullOrBlank() -> RouteReadiness.FAILED
+                route == null -> RouteReadiness.IDLE
+                !route.ok -> RouteReadiness.FAILED
+                route.steps.isEmpty() -> RouteReadiness.EMPTY
+                else -> RouteReadiness.INVALID
+            }
+        }
+
+    val canStartGuidance: Boolean
+        get() = routeReadiness == RouteReadiness.READY
+
+    /**
+     * The single predicate used by the UI's route-calculation effect.
+     * It is false while a request is pending, after a failure, for an existing
+     * route, and whenever either endpoint is missing, so a cleared destination
+     * can never trigger a calculation against a stale endpoint.
+     */
+    val shouldCalculateRoute: Boolean
+        get() = canStartRouteCalculation &&
+            !isLoading &&
+            routeReadiness == RouteReadiness.IDLE
 
     val originPoi: PoiSummary?
         get() = pois.firstOrNull { it.id == originId }

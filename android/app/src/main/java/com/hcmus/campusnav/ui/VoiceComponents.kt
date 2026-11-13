@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -139,6 +139,7 @@ fun VoiceMicButton(
     contentDescription: String = stringResource(R.string.mic_button_desc),
 ) {
     val palette = MaterialTheme.voicePalette
+    val listeningDescription = stringResource(R.string.mic_listening_desc)
 
     val infiniteTransition = rememberInfiniteTransition(label = "MicPulse")
     val pulseScale by infiniteTransition.animateFloat(
@@ -190,7 +191,7 @@ fun VoiceMicButton(
                 .semantics {
                     role = Role.Button
                     this.contentDescription = if (isListening) {
-                        "Đang ghi âm, chạm để dừng"
+                        listeningDescription
                     } else {
                         contentDescription
                     }
@@ -204,7 +205,8 @@ fun VoiceMicButton(
                     painter = painterResource(R.drawable.ic_mic),
                     contentDescription = null,
                     tint = if (isListening) palette.OnAccent else palette.Accent,
-                    modifier = Modifier.size(44.dp),
+                    // Large 60dp glyph inside a 112dp circular touch target.
+                    modifier = Modifier.size(60.dp),
                 )
             }
         }
@@ -217,9 +219,9 @@ fun VoiceMicButton(
 @Composable
 fun VoiceNavHeader(
     title: String,
-    onBack: (() -> Unit)? = null,
     subtitle: String? = null,
     modifier: Modifier = Modifier,
+    titleSemantics: Boolean = true,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     val palette = MaterialTheme.voicePalette
@@ -230,26 +232,6 @@ fun VoiceNavHeader(
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onBack != null) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .size(48.dp)
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "Quay lại"
-                    },
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = null,
-                    tint = palette.Text,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-        }
-
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -260,7 +242,14 @@ fun VoiceNavHeader(
                 color = palette.Text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
+                modifier = if (titleSemantics) {
+                    Modifier.semantics { heading() }
+                } else {
+                    // Visual duplicate of the prominent hero title on voice
+                    // screens; keep the visual hierarchy without a second
+                    // accessible title stop.
+                    Modifier.clearAndSetSemantics { }
+                },
             )
             if (subtitle != null) {
                 Text(

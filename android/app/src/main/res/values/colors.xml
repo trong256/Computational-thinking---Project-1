@@ -3,6 +3,7 @@
     <!-- VoiceNavigator Primary Brand Palette (from Main.dc.html) -->
     <color name="brand_primary">#1160E8</color>
     <color name="brand_navy">#0A2463</color>
+    <color name="brand_splash_background">#071120</color>
     <color name="brand_background_tint">#EEF3FB</color>
     <color name="brand_dark_accent">#8DBBFF</color>
     <color name="brand_gradient_start">#0A35A8</color>

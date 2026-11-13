@@ -195,9 +195,34 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
+    fun `focus order remediation uses semantic order rather than focus hacks`() {
+        val screenFiles = listOf(
+            resolveSourceFile("ui/LocationPickerScreen.kt"),
+            resolveSourceFile("ui/RouteConfirmationScreen.kt"),
+            resolveSourceFile("ui/StepGuidanceScreen.kt"),
+            resolveSourceFile("ui/JourneyCompleteScreen.kt"),
+        )
+
+        for (file in screenFiles) {
+            val content = file.readText()
+            assertFalse(
+                "${file.name} must not force Compose input focus",
+                content.contains("FocusRequester") || content.contains("requestFocus"),
+            )
+            assertFalse(
+                "${file.name} must not reorder traversal with traversalIndex",
+                content.contains("traversalIndex"),
+            )
+            assertFalse(
+                "${file.name} must not use deprecated accessibility announcements",
+                content.contains("announceForAccessibility"),
+            )
+        }
+    }
+
+    @Test
     fun `demo and synthetic warning labels are removed from public screen files`() {
         val screenFiles = listOf(
-            resolveSourceFile("ui/SplashScreen.kt"),
             resolveSourceFile("ui/VoiceLocationInputScreen.kt"),
             resolveSourceFile("ui/LocationPickerScreen.kt"),
             resolveSourceFile("ui/RouteConfirmationScreen.kt"),
@@ -269,144 +294,114 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
-    fun `step guidance screen isolates live region to instruction text node`() {
+    fun `step guidance announces through its pane title instead of a live region`() {
         val guidanceFile = resolveSourceFile("ui/StepGuidanceScreen.kt")
         val content = guidanceFile.readText()
 
         assertTrue(
-            "LiveRegion must be polite",
+            "Step summary must be carried by the pane title",
+            content.contains("guidance_step_pane_title"),
+        )
+        assertTrue(
+            "Pane title must be applied to the guidance root",
+            content.contains("paneTitle = paneTitleText"),
+        )
+        assertFalse(
+            "Instruction must not be a polite live region",
             content.contains("liveRegion = LiveRegionMode.Polite"),
         )
+        assertFalse(
+            "Guidance must not use the deprecated announcement API",
+            content.contains("announceForAccessibility"),
+        )
         assertTrue(
-            "LiveRegion must be attached to instruction Text element",
-            content.contains("text = instruction") && content.contains("liveRegion = LiveRegionMode.Polite"),
+            "Instruction text must be excluded from traversal",
+            content.contains("text = instruction") &&
+                content.contains("clearAndSetSemantics"),
         )
     }
 
     @Test
-    fun `journey complete screen guards against duplicate vibration with state key`() {
+    fun `final-step haptic moved from completion screen to guidance`() {
         val completeFile = resolveSourceFile("ui/JourneyCompleteScreen.kt")
-        val content = completeFile.readText()
+        val completeContent = completeFile.readText()
+        val guidanceFile = resolveSourceFile("ui/StepGuidanceScreen.kt")
+        val guidanceContent = guidanceFile.readText()
 
-        assertTrue(
-            "JourneyCompleteScreen must use rememberSaveable for vibration guard",
-            content.contains("rememberSaveable"),
+        assertFalse(
+            "JourneyCompleteScreen must no longer own haptic vibration",
+            completeContent.contains("Vibrator"),
         )
         assertTrue(
-            "JourneyCompleteScreen must guard against repeated vibration using journey identity",
-            content.contains("vibratedJourneyKey"),
+            "StepGuidanceScreen must own the final-step haptic gate",
+            guidanceContent.contains("FinalStepHapticGate"),
         )
     }
 
-    // --- 5 Focused JVM Logic Tests for Journey-Specific Haptic Protection ---
+    // --- Final-step haptic gate tests ---
 
-    private class TestHapticController {
-        var vibrationCount = 0
-        var vibratedKey: String? = null
+    @Test
+    fun `first final-step entry triggers haptic exactly once`() {
+        val gate = FinalStepHapticGate(initialStepIndex = 0)
 
-        fun onEnterCompletionScreen(activeKey: String?) {
-            if (!activeKey.isNullOrBlank() && vibratedKey != activeKey) {
-                vibratedKey = activeKey
-                vibrationCount++
-            }
-        }
+        assertTrue(gate.onStepChanged(stepIndex = 1, lastStepIndex = 1))
+        assertFalse(gate.onStepChanged(stepIndex = 1, lastStepIndex = 1))
     }
 
     @Test
-    fun `first completion triggers haptic vibration exactly once`() {
-        val controller = TestHapticController()
-        val journeyId = "journey_N01_N02_1"
+    fun `remaining on the final step does not trigger haptic again`() {
+        val gate = FinalStepHapticGate(initialStepIndex = 0)
 
-        controller.onEnterCompletionScreen(journeyId)
-
-        assertEquals(1, controller.vibrationCount)
-        assertEquals(journeyId, controller.vibratedKey)
+        assertTrue(gate.onStepChanged(stepIndex = 1, lastStepIndex = 1))
+        assertFalse(gate.onStepChanged(stepIndex = 1, lastStepIndex = 1))
+        assertFalse(gate.onStepChanged(stepIndex = 1, lastStepIndex = 1))
     }
 
     @Test
-    fun `recomposition does not trigger vibration again`() {
-        val controller = TestHapticController()
-        val journeyId = "journey_N01_N02_1"
+    fun `initial composition on the final step does not trigger haptic`() {
+        val gate = FinalStepHapticGate(initialStepIndex = 2)
 
-        // First composition
-        controller.onEnterCompletionScreen(journeyId)
-        assertEquals(1, controller.vibrationCount)
-
-        // Simulated recompositions with same key
-        controller.onEnterCompletionScreen(journeyId)
-        controller.onEnterCompletionScreen(journeyId)
-
-        assertEquals(1, controller.vibrationCount)
+        assertFalse(gate.onStepChanged(stepIndex = 2, lastStepIndex = 2))
+        assertFalse(gate.onStepChanged(stepIndex = 2, lastStepIndex = 2))
     }
 
     @Test
-    fun `configuration recreation does not trigger duplicate vibration`() {
-        val controller = TestHapticController()
-        val journeyId = "journey_N01_N02_1"
+    fun `re-entering the final step after going back triggers one new haptic`() {
+        val gate = FinalStepHapticGate(initialStepIndex = 0)
 
-        // Before rotation: vibrated and remembered
-        controller.onEnterCompletionScreen(journeyId)
-        assertEquals(1, controller.vibrationCount)
-
-        // After configuration rotation: rememberSaveable restores vibratedKey
-        val restoredKey = controller.vibratedKey
-        val newRecreatedController = TestHapticController().apply {
-            vibratedKey = restoredKey
-        }
-
-        // Screen is recreated and calls onEnterCompletionScreen
-        newRecreatedController.onEnterCompletionScreen(journeyId)
-
-        assertEquals(0, newRecreatedController.vibrationCount) // No new vibration!
+        assertFalse(gate.onStepChanged(stepIndex = 1, lastStepIndex = 2))
+        assertTrue(gate.onStepChanged(stepIndex = 2, lastStepIndex = 2))
+        assertFalse(gate.onStepChanged(stepIndex = 1, lastStepIndex = 2))
+        assertTrue(gate.onStepChanged(stepIndex = 2, lastStepIndex = 2))
     }
 
     @Test
-    fun `returning to the same completion screen does not trigger vibration again`() {
-        val controller = TestHapticController()
-        val journeyId = "journey_N01_N02_1"
+    fun `single-step journey does not trigger a penultimate transition haptic`() {
+        val gate = FinalStepHapticGate(initialStepIndex = 0)
 
-        controller.onEnterCompletionScreen(journeyId)
-        assertEquals(1, controller.vibrationCount)
-
-        // User navigates away and returns to completion screen of same journey
-        controller.onEnterCompletionScreen(journeyId)
-
-        assertEquals(1, controller.vibrationCount)
+        assertFalse(gate.onStepChanged(stepIndex = 0, lastStepIndex = 0))
     }
 
     @Test
-    fun `a new journey to the same destination can trigger haptic again`() {
-        val controller = TestHapticController()
-
-        // Journey 1 to destination N02
-        val journey1 = "journey_N01_N02_1"
-        controller.onEnterCompletionScreen(journey1)
-        assertEquals(1, controller.vibrationCount)
-
-        // User starts a new journey (generation 2) to the same destination N02
-        val journey2 = "journey_N01_N02_2"
-        controller.onEnterCompletionScreen(journey2)
-
-        assertEquals(2, controller.vibrationCount)
-        assertEquals(journey2, controller.vibratedKey)
-    }
-
-    @Test
-    fun `developer debug zone remains accessible via DemoModeScreen in CampusNavApp`() {
+    fun `user-facing app has no demo entry point or redundant in-app splash`() {
         val appFile = resolveSourceFile("ui/CampusNavApp.kt")
         val content = appFile.readText()
 
-        assertTrue(
-            "CampusNavApp must support JourneyMode.DEMO",
-            content.contains("state.mode == JourneyMode.DEMO"),
+        assertFalse(
+            "CampusNavApp must not branch into DemoMode",
+            content.contains("DemoModeScreen(") || content.contains("JourneyMode.DEMO"),
         )
-        assertTrue(
-            "CampusNavApp must host DemoModeScreen for technical diagnostics",
-            content.contains("DemoModeScreen("),
-        )
-        assertTrue(
-            "CampusNavApp must provide ModeSwitcher in TopAppBar",
+        assertFalse(
+            "CampusNavApp must not expose the demo ModeSwitcher",
             content.contains("ModeSwitcher("),
+        )
+        assertFalse(
+            "CampusNavApp must not expose a developer-zone entry",
+            content.contains("onOpenDeveloperZone"),
+        )
+        assertFalse(
+            "CampusNavApp must start directly at the first interactive screen",
+            content.contains("SplashScreen(") || content.contains("VoiceNavScreen.SPLASH"),
         )
     }
 }

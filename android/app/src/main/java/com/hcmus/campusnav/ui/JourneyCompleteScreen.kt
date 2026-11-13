@@ -1,10 +1,5 @@
 package com.hcmus.campusnav.ui
 
-import android.content.Context
-import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,20 +16,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,8 +35,8 @@ import com.hcmus.campusnav.navigation.PoiSummary
  * SCREEN 6 — Journey Complete Screen ("Hoàn thành hành trình")
  *
  * Requirements:
- * - Triggers device vibration once on entering this screen.
- * - Does not re-vibrate on recompositions.
+ * - Reports journey completion; final-step haptics happen when guidance enters
+ *   the final step, not here.
  * - Displays 128dp circular Success Seal.
  * - Clear destination name and completion summary.
  * - Action buttons: "Hoàn tất" and "Bắt đầu hành trình khác".
@@ -57,59 +45,47 @@ import com.hcmus.campusnav.navigation.PoiSummary
 fun JourneyCompleteScreen(
     destinationPoi: PoiSummary?,
     totalSteps: Int,
-    journeyId: String? = null,
     onFinish: () -> Unit,
     onStartNewJourney: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     val palette = MaterialTheme.voicePalette
     val destName = destinationPoi?.nameVi ?: "Điểm đến"
+    val arrivalPaneTitle = stringResource(R.string.journey_arrival_message, destName)
 
-    // Active unique key for this journey: prefers explicit journeyId, falls back to destinationPoi?.id
-    val activeJourneyKey = journeyId ?: destinationPoi?.id
-
-    // Guard to ensure vibration executes strictly once per unique journey identity across recompositions and config changes
-    var vibratedJourneyKey by rememberSaveable { mutableStateOf<String?>(null) }
-
-    // Vibrate device exactly once upon entering completion screen for this unique journey
-    LaunchedEffect(activeJourneyKey) {
-        if (!activeJourneyKey.isNullOrBlank() && vibratedJourneyKey != activeJourneyKey) {
-            vibratedJourneyKey = activeJourneyKey
-            try {
-                val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                    manager?.defaultVibrator
-                } else {
-                    @Suppress("DEPRECATION")
-                    context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-                }
-
-                if (vibrator?.hasVibrator() == true) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        vibrator.vibrate(VibrationEffect.createOneShot(180, VibrationEffect.DEFAULT_AMPLITUDE))
-                    } else {
-                        @Suppress("DEPRECATION")
-                        vibrator.vibrate(180)
-                    }
-                }
-            } catch (_: Exception) {
-                // Gracefully ignore if vibrator is not present or permission restricted
-            }
-        }
-    }
-
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
+            .semantics { paneTitle = arrivalPaneTitle }
             .padding(horizontal = 24.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
     ) {
+        // Bottom actions are composed first so "Hoàn tất" is the first
+        // accessible control in the completion state, while remaining visually
+        // anchored at the bottom.
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            VoiceNavButton(
+                text = stringResource(R.string.finish_journey_action),
+                onClick = onFinish,
+                isPrimary = true,
+            )
+
+            VoiceNavButton(
+                text = stringResource(R.string.start_another_journey_action),
+                onClick = onStartNewJourney,
+                isPrimary = false,
+            )
+        }
+
         // Overline Badge
         Box(
             modifier = Modifier
+                .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .padding(top = 16.dp),
             contentAlignment = Alignment.Center,
@@ -130,6 +106,10 @@ fun JourneyCompleteScreen(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .padding(bottom = 132.dp),
         ) {
             // 128dp Circular Success Seal
             Box(
@@ -149,7 +129,8 @@ fun JourneyCompleteScreen(
 
             Spacer(Modifier.height(32.dp))
 
-            // Main Title (With LiveRegion announcement for TalkBack)
+            // Main Title. Completion is announced through the screen's pane
+            // title; this remains a normal heading for deliberate traversal.
             Text(
                 text = stringResource(R.string.journey_completed_title),
                 style = MaterialTheme.typography.headlineLarge.copy(
@@ -158,10 +139,7 @@ fun JourneyCompleteScreen(
                 ),
                 color = palette.Text,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.semantics {
-                    heading()
-                    liveRegion = LiveRegionMode.Polite
-                },
+                modifier = Modifier.semantics { heading() },
             )
 
             Spacer(Modifier.height(8.dp))
@@ -188,24 +166,6 @@ fun JourneyCompleteScreen(
                 color = palette.Muted,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 16.dp),
-            )
-        }
-
-        // Bottom Actions
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            VoiceNavButton(
-                text = stringResource(R.string.finish_journey_action),
-                onClick = onFinish,
-                isPrimary = true,
-            )
-
-            VoiceNavButton(
-                text = stringResource(R.string.start_another_journey_action),
-                onClick = onStartNewJourney,
-                isPrimary = false,
             )
         }
     }

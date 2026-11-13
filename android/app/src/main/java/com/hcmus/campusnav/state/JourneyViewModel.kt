@@ -214,6 +214,14 @@ class JourneyViewModel(
         }
     }
 
+    /**
+     * Read-only gate for entering step guidance. Navigation code must consult
+     * this immediately before transitioning so a loading, failed, empty, or
+     * stale route can never launch guidance. Repeated calls are side-effect
+     * free and never start another route calculation.
+     */
+    fun canEnterGuidance(): Boolean = _state.value.canStartGuidance
+
     fun nextStep() {
         _state.update { current ->
             val steps = current.route?.steps ?: return@update current
@@ -228,11 +236,39 @@ class JourneyViewModel(
         }
     }
 
+    /**
+     * Full journey reset. Clears both endpoints as well as all route-derived
+     * state so a subsequent journey cannot inherit the previous origin,
+     * destination, route, or journey identity.
+     */
     fun resetRoute() {
         activeRequestId = ++nextRequestId
         calculationJob?.cancel()
         _state.update {
             it.copy(
+                originId = null,
+                destinationId = null,
+                route = null,
+                currentStepIndex = 0,
+                errorMessage = null,
+                isLoading = false,
+                journeyId = null,
+            )
+        }
+    }
+
+    /**
+     * Clears the destination and all route-derived state so the user can choose
+     * the route again from the destination selection flow. The origin remains
+     * selected, and any in-flight calculation is invalidated so it cannot
+     * repopulate an outdated route or journey ID after the reset.
+     */
+    fun restartRouteSelection() {
+        activeRequestId = ++nextRequestId
+        calculationJob?.cancel()
+        _state.update {
+            it.copy(
+                destinationId = null,
                 route = null,
                 currentStepIndex = 0,
                 errorMessage = null,

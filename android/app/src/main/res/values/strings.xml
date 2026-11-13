@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VoiceNavigator</string>
-    <string name="app_slogan">Lắng nghe để đến đích</string>
-
-    <string name="mode_accessibility">Trợ năng</string>
-    <string name="mode_demo">Demo</string>
-    <string name="mode_switch_description">Chuyển chế độ giao diện</string>
 
     <string name="synthetic_banner">DỮ LIỆU TỔNG HỢP — KHÔNG PHẢI DỮ LIỆU KHẢO SÁT THẬT</string>
     <string name="surveyed_banner">DỮ LIỆU KHẢO SÁT — CHƯA ĐƯỢC KIỂM CHỨNG AN TOÀN</string>
@@ -44,8 +39,6 @@
 
     <string name="accessibility_mode_heading">Chế độ trợ năng</string>
     <string name="accessibility_mode_intro">Chọn điểm đi và điểm đến, sau đó nghe TalkBack đọc từng bước. Ứng dụng không tự phát giọng nói để tránh xung đột với TalkBack.</string>
-    <string name="demo_mode_heading">Chế độ demo</string>
-    <string name="demo_mode_intro">Cùng một navigation engine và cùng một journey state với chế độ trợ năng. Chế độ này chỉ thay đổi cách trình bày.</string>
 
     <string name="poi_option_description">%1$s, khu %2$s</string>
     <string name="selected_origin_description">Điểm đi đã chọn: %1$s</string>
@@ -60,6 +53,9 @@
     <string name="swap_endpoints">Đổi điểm đi và điểm đến</string>
     <string name="close_sheet">Đóng danh sách</string>
     <string name="poi_selected_state">Đã chọn</string>
+    <string name="selected_poi_heading">Địa điểm đã chọn</string>
+    <string name="select_another_poi_action">Chọn lại địa điểm</string>
+    <string name="poi_confirmation_pane_title">Xác nhận địa điểm</string>
     <string name="swap_disabled_hint">Cần chọn cả điểm đi và điểm đến để đổi chiều</string>
     <string name="find_route_disabled_hint">Cần chọn cả điểm đi và điểm đến khác nhau để tìm tuyến</string>
     <string name="route_step_count">Số bước di chuyển: %1$d bước</string>
@@ -71,26 +67,75 @@
     <!-- Voice-First Navigation Flow -->
     <string name="where_are_you">Bạn đang ở đâu?</string>
     <string name="where_do_you_want_to_go">Bạn muốn đến đâu?</string>
-    <string name="tap_to_speak_origin">Chạm để nói tên địa điểm</string>
-    <string name="tap_to_speak_dest">Chạm để nói tên điểm đến</string>
+    <string name="tap_to_speak_origin">Chọn điểm xuất phát: chạm micro và nói tên địa điểm. Nếu không nhận diện được, hãy thử lại hoặc chọn bằng danh sách.</string>
+    <string name="tap_to_speak_dest">Chọn điểm đến: chạm micro và nói tên điểm đến. Nếu không nhận diện được, hãy thử lại hoặc chọn bằng danh sách.</string>
+    <string name="voice_engine_loading">Đang tải dữ liệu khuôn viên…</string>
+    <string name="voice_engine_unavailable">Chưa tải được dữ liệu khuôn viên. Vui lòng thử lại sau.</string>
     <string name="listening_status">Đang lắng nghe…</string>
     <string name="listening_active">Đang nghe giọng nói của bạn…</string>
-    <string name="unrecognized_location_message">Chưa xác định được địa điểm. Hãy chọn trong danh sách.</string>
+    <string name="voice_processing_status">Đang xử lý giọng nói…</string>
+    <string name="voice_permission_denied">Ứng dụng chưa có quyền micro. Hãy cấp quyền trong Cài đặt hoặc chọn bằng danh sách.</string>
+    <string name="voice_recognition_unavailable">Nhận diện giọng nói không khả dụng trên thiết bị này. Hãy chọn bằng danh sách.</string>
+    <string name="voice_no_speech_detected">Không nghe thấy giọng nói. Vui lòng thử lại hoặc chọn bằng danh sách.</string>
+    <string name="voice_recognition_timeout">Hết thời gian nhận diện giọng nói. Vui lòng thử lại hoặc chọn bằng danh sách.</string>
+    <string name="voice_network_error">Lỗi mạng khi nhận diện giọng nói. Vui lòng thử lại hoặc chọn bằng danh sách.</string>
+    <string name="voice_service_error">Dịch vụ nhận diện giọng nói gặp lỗi. Vui lòng thử lại hoặc chọn bằng danh sách.</string>
+    <string name="voice_unrecognized_speech">Không nhận ra nội dung nói. Vui lòng thử lại hoặc chọn bằng danh sách.</string>
+    <string name="voice_ambiguous_location">Có nhiều địa điểm phù hợp. Vui lòng nói rõ hơn hoặc chọn bằng danh sách.</string>
+    <string name="voice_origin_dest_conflict">Điểm xuất phát và điểm đến phải khác nhau. Vui lòng chọn địa điểm khác.</string>
+    <string name="voice_recognition_cancelled">Đã hủy nhận diện. Chạm micro để thử lại hoặc chọn bằng danh sách.</string>
+    <string name="unrecognized_location_message">Không tìm thấy địa điểm phù hợp trong khuôn viên. Vui lòng thử lại hoặc chọn bằng danh sách.</string>
     <string name="choose_from_list">Chọn bằng danh sách</string>
+    <string name="choose_from_list_description">Chọn địa điểm bằng danh sách</string>
     <string name="route_confirmation_title">Xác nhận hành trình</string>
+    <string name="route_confirmation_pane_title">Xác nhận hành trình từ %1$s đến %2$s</string>
+    <string name="route_confirmation_instructions">Kiểm tra điểm xuất phát và điểm đến. Khi tuyến đường sẵn sàng, bạn có thể bắt đầu hướng dẫn. Chọn lại lộ trình để quay về chọn điểm đến.</string>
+    <string name="route_status_idle">Chưa có tuyến đường. Vui lòng chờ trong giây lát hoặc chọn lại lộ trình.</string>
+    <string name="route_status_loading">Đang tìm tuyến đường…</string>
+    <string name="route_status_ready">Tuyến đường đã sẵn sàng.</string>
+    <string name="route_status_failed">Không tìm được tuyến đường. Vui lòng chọn lại lộ trình.</string>
+    <string name="route_status_empty">Tuyến đường không có bước hướng dẫn. Vui lòng chọn lại lộ trình.</string>
+    <string name="route_status_invalid">Tuyến đường không hợp lệ hoặc không khớp điểm đi và điểm đến. Vui lòng chọn lại lộ trình.</string>
+    <string name="route_origin_label">Điểm xuất phát</string>
+    <string name="route_destination_label">Điểm đến</string>
+    <string name="route_origin_description">Điểm xuất phát: %1$s</string>
+    <string name="route_destination_description">Điểm đến: %1$s</string>
+    <string name="choose_again_action">Chọn lại lộ trình</string>
+    <string name="choose_again_description">Chọn lại lộ trình và quay về màn hình chọn điểm đến</string>
+    <string name="start_navigation_description">Bắt đầu hướng dẫn từ %1$s đến %2$s</string>
     <string name="change_origin_action">Thay đổi điểm xuất phát</string>
     <string name="change_dest_action">Thay đổi điểm đến</string>
     <string name="start_navigation_action">Bắt đầu hướng dẫn</string>
-    <string name="swipe_navigation_hint">Vuốt phải để sang bước tiếp · Vuốt trái để quay lại</string>
+    <string name="guidance_title">Hướng dẫn</string>
+    <string name="guidance_step_pane_title">Hướng dẫn đến %1$s. %2$s</string>
+    <string name="guidance_repeat_prefix">Đọc lại.</string>
+    <string name="guidance_unavailable_pane_title">Hướng dẫn không khả dụng</string>
+    <string name="guidance_unavailable_title">Không thể bắt đầu hướng dẫn</string>
+    <string name="guidance_unavailable_message">Tuyến đường chưa có bước hướng dẫn hợp lệ. Vui lòng quay lại xác nhận hành trình và chọn lại lộ trình.</string>
+    <string name="guidance_unavailable_back">Quay lại xác nhận hành trình</string>
+    <string name="swipe_navigation_hint">Vuốt trái để sang bước tiếp · Vuốt phải để quay lại</string>
+    <string name="talkback_navigation_hint">TalkBack đang bật. Nút Bước tiếp theo là hành động đầu tiên; sau đó là Bước trước hoặc Hoàn tất. Mở hành động tùy chỉnh trên nút Bước tiếp theo để đọc lại bước hiện tại hoặc đặt lại hành trình. Vuốt ngang để di chuyển tiêu điểm TalkBack.</string>
+    <string name="accessibility_navigation_hint">Trợ năng đang bật. Nút Bước tiếp theo là hành động đầu tiên; sau đó là Bước trước hoặc Hoàn tất. Các hành động tùy chỉnh trên nút Bước tiếp theo cũng có sẵn.</string>
+    <string name="step_announcement">Bước %1$d trên %2$d.</string>
+    <string name="step_distance_announcement">Khoảng %1$d mét.</string>
+    <string name="final_step_message">Đây là bước cuối cùng.</string>
+    <string name="guidance_repeat_action">Đọc lại bước hiện tại</string>
+    <string name="guidance_previous_action">Bước trước</string>
+    <string name="guidance_next_action">Bước tiếp theo</string>
+    <string name="guidance_complete_action">Hoàn tất hành trình</string>
     <string name="journey_completed_title">Bạn đã đến đích</string>
     <string name="finish_journey_action">Hoàn tất</string>
     <string name="start_another_journey_action">Bắt đầu hành trình khác</string>
     <string name="landmarks_badge">MỐC NHẬN DIỆN</string>
     <string name="origin_dest_same_warning">Điểm đến không được trùng với điểm xuất phát</string>
     <string name="voice_match_confirmed">Đã nhận diện: %1$s</string>
+    <string name="voice_match_confirmed_action">Đã nhận diện: %1$s. Nhấn nút Dùng điểm này để xác nhận.</string>
+    <string name="voice_match_confirmed_zone_action">Đã nhận diện: %1$s, khu %2$s. Nhấn nút Dùng điểm này để xác nhận.</string>
     <string name="confirm_point_action">Dùng điểm này</string>
+    <string name="confirm_point_description">Dùng địa điểm %1$s</string>
+    <string name="confirm_point_zone_description">Dùng địa điểm %1$s, %2$s</string>
     <string name="mic_button_desc">Nút micro nói tên địa điểm</string>
-    <string name="mic_listening_desc">Đang ghi âm, chạm để dừng</string>
+    <string name="mic_listening_desc">Đang nghe giọng nói, chạm để hủy nhận diện</string>
     <string name="reset_route_dialog_title">Đặt lại hành trình?</string>
     <string name="reset_route_dialog_message">Bạn có chắc chắn muốn dừng và hủy tuyến đường đang đi để chọn lại từ đầu không?</string>
     <string name="reset_route_confirm">Đặt lại</string>

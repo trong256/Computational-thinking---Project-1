@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,14 +31,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,82 +46,8 @@ import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.navigation.RouteResultDto
 import com.hcmus.campusnav.navigation.RouteStepDto
 import com.hcmus.campusnav.state.EngineStatus
-import com.hcmus.campusnav.state.JourneyMode
 import com.hcmus.campusnav.state.JourneyState
 import java.util.Locale
-
-@Composable
-fun ModeSwitcher(
-    mode: JourneyMode,
-    onModeChange: (JourneyMode) -> Unit,
-) {
-    Surface(
-        shape = RoundedCornerShape(percent = 50),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier
-            .padding(end = 4.dp)
-            .selectableGroup(),
-    ) {
-        Row(
-            modifier = Modifier.padding(2.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ModeSegment(
-                label = stringResource(R.string.mode_accessibility),
-                selected = mode == JourneyMode.ACCESSIBILITY,
-                onClick = { onModeChange(JourneyMode.ACCESSIBILITY) },
-            )
-            ModeSegment(
-                label = stringResource(R.string.mode_demo),
-                selected = mode == JourneyMode.DEMO,
-                onClick = { onModeChange(JourneyMode.DEMO) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ModeSegment(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        Color.Transparent
-    }
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Surface(
-        selected = selected,
-        onClick = onClick,
-        shape = RoundedCornerShape(percent = 50),
-        color = containerColor,
-        contentColor = contentColor,
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .widthIn(min = 48.dp)
-            .semantics { role = Role.RadioButton },
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            )
-        }
-    }
-}
 
 @Composable
 fun ProvenanceBanner(provenance: String) {

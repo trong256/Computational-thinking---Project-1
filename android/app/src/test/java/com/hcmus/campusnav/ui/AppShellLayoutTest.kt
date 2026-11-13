@@ -1,5 +1,6 @@
 package com.hcmus.campusnav.ui
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -37,54 +38,44 @@ class AppShellLayoutTest {
     }
 
     @Test
-    fun `campus nav app integrates brand symbols and window insets`() {
+    fun `campus nav app exposes no demo mode shell`() {
         val appFile = resolveSourceFile("ui/CampusNavApp.kt")
         val content = appFile.readText()
-        assertTrue(
-            "CampusNavApp must reference light brand symbol",
-            content.contains("R.drawable.ic_brand_symbol"),
+
+        assertFalse(
+            "CampusNavApp must not host DemoModeScreen",
+            content.contains("DemoModeScreen("),
         )
-        assertTrue(
-            "CampusNavApp must reference dark brand symbol",
-            content.contains("R.drawable.ic_brand_symbol_dark"),
+        assertFalse(
+            "CampusNavApp must not expose ModeSwitcher",
+            content.contains("ModeSwitcher("),
         )
-        assertTrue(
-            "CampusNavApp must handle TopAppBar window insets",
-            content.contains("TopAppBarDefaults.windowInsets"),
+        assertFalse(
+            "CampusNavApp must not branch on JourneyMode",
+            content.contains("JourneyMode"),
         )
-        assertTrue(
-            "CampusNavApp must set title maxLines to 1 for responsive layout",
-            content.contains("maxLines = 1"),
+        assertFalse(
+            "CampusNavApp must not render a demo TopAppBar",
+            content.contains("TopAppBar"),
         )
-        assertTrue(
-            "CampusNavApp must set title overflow ellipsis",
-            content.contains("TextOverflow.Ellipsis"),
-        )
-        assertTrue(
-            "CampusNavApp must constrain title with weight(1f, fill = false)",
-            content.contains("weight(1f, fill = false)"),
+        assertFalse(
+            "CampusNavApp must not expose a developer-zone entry",
+            content.contains("onOpenDeveloperZone"),
         )
     }
 
     @Test
-    fun `components mode switcher satisfies 48dp touch targets and clean semantics`() {
-        val compFile = resolveSourceFile("ui/Components.kt")
-        val content = compFile.readText()
-        assertTrue(
-            "ModeSwitcher must group segments using selectableGroup()",
-            content.contains("selectableGroup()"),
+    fun `shared voice header no longer renders an app-owned back control`() {
+        val headerFile = resolveSourceFile("ui/VoiceComponents.kt")
+        val content = headerFile.readText()
+
+        assertFalse(
+            "VoiceNavHeader must not expose a Quay lại back action",
+            content.contains("Quay lại"),
         )
-        assertTrue(
-            "ModeSegment must specify Role.RadioButton for TalkBack",
-            content.contains("Role.RadioButton"),
-        )
-        assertTrue(
-            "ModeSegment must guarantee 48dp minimum touch target height",
-            content.contains("heightIn(min = 48.dp)"),
-        )
-        assertTrue(
-            "ModeSegment must guarantee 48dp minimum touch target width",
-            content.contains("widthIn(min = 48.dp)"),
+        assertFalse(
+            "VoiceNavHeader must not use the back-arrow asset",
+            content.contains("ic_arrow_back"),
         )
     }
 }

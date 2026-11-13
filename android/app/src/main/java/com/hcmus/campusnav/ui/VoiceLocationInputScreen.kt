@@ -24,12 +24,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,10 +43,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.hcmus.campusnav.R
 import com.hcmus.campusnav.navigation.PoiSummary
+import com.hcmus.campusnav.state.EngineStatus
 
 enum class VoiceInputTarget {
     ORIGIN,
@@ -65,19 +66,22 @@ enum class VoiceInputTarget {
 enum class MicState {
     IDLE,
     LISTENING,
+    PROCESSING,
     RECOGNIZED,
-    UNRECOGNIZED,
+    ERROR,
 }
 
 /**
  * SCREEN 2 & SCREEN 3 — Voice-First Location Input Screen
  *
  * Implements:
- * - Large central microphone button with 4 distinct states
- * - Speech-to-text recognition via Android SpeechRecognizer
- * - Automatic matching with VietnameseTextMatcher against available POIs
- * - Fallback to list selector if unrecognized or error occurs
- * - Persistent "Chọn bằng danh sách" bottom button
+ * - Large central microphone button with idle, listening, processing,
+ *   recognized, and error states.
+ * - Speech-to-text recognition via Android SpeechRecognizer.
+ * - Automatic matching with VietnameseTextMatcher against available POIs.
+ * - Exactly one list-picker fallback action, always reachable at the bottom.
+ * - One polite live-region status node for listening, processing, success,
+ *   and every distinct recognition failure.
  */
 @Composable
 fun VoiceLocationInputScreen(
@@ -85,10 +89,10 @@ fun VoiceLocationInputScreen(
     pois: List<PoiSummary>,
     currentSelectedPoi: PoiSummary?,
     otherEndpointPoi: PoiSummary?,
+    engineStatus: EngineStatus = EngineStatus.READY,
+    engineErrorMessage: String? = null,
     onLocationConfirmed: (String) -> Unit,
     onOpenListPicker: () -> Unit,
-    onBack: (() -> Unit)? = null,
-    onOpenDeveloperZone: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -99,6 +103,7 @@ fun VoiceLocationInputScreen(
     var statusMessage by remember { mutableStateOf("") }
     // Stable holder for SpeechRecognizer lifecycle to prevent leaks
     val recognizerHolder = remember { mutableStateOf<SpeechRecognizer?>(null) }
+    val attemptTracker = remember { VoiceRecognitionAttemptTracker() }
 
     val screenTitle = if (target == VoiceInputTarget.ORIGIN) {
         stringResource(R.string.where_are_you)
@@ -112,41 +117,68 @@ fun VoiceLocationInputScreen(
         stringResource(R.string.tap_to_speak_dest)
     }
 
-    // Process recognized spoken text
+    val paneTitleText = screenTitle
+
+    // Startup data loading or failure is surfaced here rather than being
+    // hidden behind an indefinite splash. The origin remains in state for
+    // route calculation and endpoint-conflict detection, but is not repeated
+    // as extra visible content on the destination screen.
+    val dataStatusMessage = when (engineStatus) {
+        EngineStatus.STARTING -> stringResource(R.string.voice_engine_loading)
+        EngineStatus.ERROR,
+        EngineStatus.UNAVAILABLE -> engineErrorMessage?.takeIf { it.isNotBlank() }
+            ?: stringResource(R.string.voice_engine_unavailable)
+        EngineStatus.READY -> null
+    }
+    val isDataError = engineStatus == EngineStatus.ERROR ||
+        engineStatus == EngineStatus.UNAVAILABLE
+
+    fun showFailure(failure: VoiceFailure) {
+        attemptTracker.invalidate()
+        recognizedPoi = null
+        micState = MicState.ERROR
+        statusMessage = context.getString(failure.messageRes())
+    }
+
+    // Process recognized spoken text without ever claiming a match unless
+    // exactly one valid campus POI was found.
     fun processSpokenText(spokenText: String) {
-        if (spokenText.isBlank()) {
-            micState = MicState.UNRECOGNIZED
-            statusMessage = context.getString(R.string.unrecognized_location_message)
-            return
-        }
-
-        // Match against POIs using VietnameseTextMatcher
-        val candidates = pois.filter { poi ->
-            // Prevent picking the same endpoint
-            if (otherEndpointPoi != null && poi.id == otherEndpointPoi.id) {
-                false
-            } else {
-                VietnameseTextMatcher.matches(spokenText, poi)
+        when (val result = VoiceRecognitionMatcher.match(spokenText, pois, otherEndpointPoi?.id)) {
+            is VoiceMatchResult.Matched -> {
+                recognizedPoi = result.poi
+                micState = MicState.RECOGNIZED
+                statusMessage = recognizedPlaceStatusMessage(context, result.poi)
             }
-        }
-
-        if (candidates.size == 1) {
-            recognizedPoi = candidates.first()
-            micState = MicState.RECOGNIZED
-            statusMessage = context.getString(R.string.voice_match_confirmed, candidates.first().nameVi)
-        } else {
-            // Ambiguous or not found -> fallback to list
-            micState = MicState.UNRECOGNIZED
-            statusMessage = context.getString(R.string.unrecognized_location_message)
+            is VoiceMatchResult.ConflictsWithOtherEndpoint -> {
+                recognizedPoi = null
+                micState = MicState.ERROR
+                statusMessage = context.getString(
+                    if (target == VoiceInputTarget.DESTINATION) {
+                        R.string.origin_dest_same_warning
+                    } else {
+                        R.string.voice_origin_dest_conflict
+                    },
+                )
+            }
+            VoiceMatchResult.EmptySpeech -> showFailure(VoiceFailure.NO_SPEECH)
+            VoiceMatchResult.NoMatchingPoi -> showFailure(VoiceFailure.NO_MATCHING_LOCATION)
+            VoiceMatchResult.Ambiguous -> showFailure(VoiceFailure.AMBIGUOUS_LOCATION)
         }
     }
 
     // Speech recognition launcher
     fun startListening() {
-        // Prevent duplicate recognition requests if already active
-        if (micState == MicState.LISTENING) {
+        // Prevent duplicate recognition requests while one is active.
+        if (micState == MicState.LISTENING || micState == MicState.PROCESSING) {
             return
         }
+
+        val attemptId = attemptTracker.beginAttempt()
+
+        // Retry feedback must be immediate; do not wait for onReadyForSpeech().
+        recognizedPoi = null
+        micState = MicState.LISTENING
+        statusMessage = context.getString(R.string.listening_status)
 
         // Check if any speech recognition service is available
         val isStandardAvailable = SpeechRecognizer.isRecognitionAvailable(context)
@@ -157,10 +189,7 @@ fun VoiceLocationInputScreen(
         }
 
         if (!isStandardAvailable && !isOnDeviceAvailable) {
-            // Speech recognition not supported on device -> fallback directly to list
-            micState = MicState.UNRECOGNIZED
-            statusMessage = context.getString(R.string.unrecognized_location_message)
-            onOpenListPicker()
+            showFailure(VoiceFailure.RECOGNITION_UNAVAILABLE)
             return
         }
 
@@ -178,6 +207,7 @@ fun VoiceLocationInputScreen(
 
             recognizer.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
+                    if (!attemptTracker.isActive(attemptId)) return
                     micState = MicState.LISTENING
                     statusMessage = context.getString(R.string.listening_status)
                 }
@@ -186,18 +216,23 @@ fun VoiceLocationInputScreen(
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() {
-                    statusMessage = "Đang xử lý giọng nói…"
+                    if (!attemptTracker.isActive(attemptId)) return
+                    if (micState == MicState.LISTENING) {
+                        micState = MicState.PROCESSING
+                        statusMessage = context.getString(R.string.voice_processing_status)
+                    }
                 }
 
                 override fun onError(error: Int) {
-                    recognizer.cancel()
-                    micState = MicState.UNRECOGNIZED
-                    statusMessage = context.getString(R.string.unrecognized_location_message)
+                    if (!attemptTracker.isActive(attemptId)) return
+                    showFailure(voiceFailureForSpeechError(error))
                 }
 
                 override fun onResults(results: Bundle?) {
+                    if (!attemptTracker.isActive(attemptId)) return
+                    attemptTracker.invalidate()
                     val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    val spoken = matches?.firstOrNull().orEmpty()
+                    val spoken = matches?.firstOrNull { it.isNotBlank() }.orEmpty()
                     processSpokenText(spoken)
                 }
 
@@ -214,8 +249,7 @@ fun VoiceLocationInputScreen(
             }
             recognizer.startListening(intent)
         } catch (_: Exception) {
-            micState = MicState.UNRECOGNIZED
-            statusMessage = context.getString(R.string.unrecognized_location_message)
+            showFailure(VoiceFailure.SERVICE)
         }
     }
 
@@ -226,16 +260,26 @@ fun VoiceLocationInputScreen(
         if (isGranted) {
             startListening()
         } else {
-            micState = MicState.UNRECOGNIZED
-            statusMessage = context.getString(R.string.unrecognized_location_message)
-            onOpenListPicker()
+            showFailure(VoiceFailure.PERMISSION_DENIED)
         }
+    }
+
+    fun cancelRecognition() {
+        // Invalidate first so any late onError/onResults callback from this
+        // attempt is ignored, then discard the service-side result.
+        attemptTracker.invalidate()
+        recognizerHolder.value?.cancel()
+        recognizedPoi = null
+        micState = MicState.IDLE
+        statusMessage = context.getString(R.string.voice_recognition_cancelled)
     }
 
     fun handleMicClick() {
         if (micState == MicState.LISTENING) {
-            recognizerHolder.value?.stopListening()
-            micState = MicState.IDLE
+            cancelRecognition()
+            return
+        }
+        if (micState == MicState.PROCESSING) {
             return
         }
 
@@ -253,15 +297,28 @@ fun VoiceLocationInputScreen(
 
     DisposableEffect(Unit) {
         onDispose {
+            attemptTracker.invalidate()
             recognizerHolder.value?.destroy()
             recognizerHolder.value = null
         }
+    }
+
+    // Dynamic only. The static onboarding paragraph is rendered separately and
+    // must never be part of this live region, or it will be announced again
+    // every time the recognition state returns to idle.
+    val dynamicStatus = when (micState) {
+        MicState.LISTENING -> stringResource(R.string.listening_status)
+        MicState.PROCESSING -> stringResource(R.string.voice_processing_status)
+        MicState.RECOGNIZED,
+        MicState.ERROR -> statusMessage
+        MicState.IDLE -> statusMessage.ifBlank { dataStatusMessage.orEmpty() }
     }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
+            .semantics { paneTitle = paneTitleText }
             .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
@@ -270,57 +327,8 @@ fun VoiceLocationInputScreen(
         Column(modifier = Modifier.fillMaxWidth()) {
             VoiceNavHeader(
                 title = screenTitle,
-                onBack = onBack,
-                trailingContent = if (onOpenDeveloperZone != null) {
-                    {
-                        IconButton(
-                            onClick = onOpenDeveloperZone,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .semantics {
-                                    role = Role.Button
-                                    contentDescription = "Chuyển sang chế độ chẩn đoán kỹ thuật"
-                                },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_brand_symbol_dark),
-                                contentDescription = null,
-                                tint = palette.Muted,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                    }
-                } else null,
+                titleSemantics = false,
             )
-
-            // In destination mode: Display existing selected origin
-            if (target == VoiceInputTarget.DESTINATION && otherEndpointPoi != null) {
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = palette.Surface,
-                    border = BorderStroke(1.dp, palette.BorderDivider),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_origin_marker),
-                            contentDescription = null,
-                            tint = palette.Accent,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Text(
-                            text = "Điểm xuất phát: ${otherEndpointPoi.nameVi}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = palette.Muted,
-                        )
-                    }
-                }
-            }
         }
 
         // Center Area: Large Microphone Button & Guidance States
@@ -338,34 +346,65 @@ fun VoiceLocationInputScreen(
                 ),
                 color = palette.Text,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier
+                    .padding(horizontal = 8.dp)
+                    .semantics { heading() },
             )
 
-            Spacer(Modifier.height(16.dp))
+            if (micState != MicState.RECOGNIZED) {
+                Spacer(Modifier.height(8.dp))
+                // Static explanatory content: accessible through normal
+                // traversal, never a live region.
+                Text(
+                    text = guideHint,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                    color = palette.Muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                )
+            }
 
-            // State hint text
-            Text(
-                text = when (micState) {
-                    MicState.LISTENING -> stringResource(R.string.listening_status)
-                    MicState.RECOGNIZED -> statusMessage
-                    MicState.UNRECOGNIZED -> statusMessage
-                    else -> guideHint
-                },
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 16.sp,
-                    fontWeight = if (micState == MicState.LISTENING) FontWeight.SemiBold else FontWeight.Normal,
-                ),
-                color = when (micState) {
-                    MicState.LISTENING -> palette.Accent
-                    MicState.RECOGNIZED -> palette.Accent
-                    MicState.UNRECOGNIZED -> palette.Muted
-                    else -> palette.Muted
-                },
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            Spacer(Modifier.height(12.dp))
 
-            Spacer(Modifier.height(36.dp))
+            // Dynamic status and error area. Only this stable node is a live
+            // region, and it never contains the static onboarding paragraph.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = if (dynamicStatus.isBlank()) 0.dp else 56.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = dynamicStatus,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = 16.sp,
+                        fontWeight = when {
+                            micState == MicState.LISTENING ||
+                                micState == MicState.PROCESSING ||
+                                micState == MicState.ERROR -> FontWeight.SemiBold
+                            micState == MicState.IDLE && dataStatusMessage != null && isDataError -> FontWeight.SemiBold
+                            else -> FontWeight.Normal
+                        },
+                    ),
+                    color = when {
+                        micState == MicState.ERROR -> palette.Text
+                        micState == MicState.IDLE && isDataError -> palette.Text
+                        micState == MicState.LISTENING ||
+                            micState == MicState.PROCESSING ||
+                            micState == MicState.RECOGNIZED -> palette.Accent
+                        micState == MicState.IDLE && dataStatusMessage != null -> palette.Accent
+                        else -> palette.Muted
+                    },
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+
+            Spacer(Modifier.height(24.dp))
 
             // Large Microphone Button
             VoiceMicButton(
@@ -373,110 +412,122 @@ fun VoiceLocationInputScreen(
                 onClick = { handleMicClick() },
             )
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(24.dp))
 
-            // Recognized Success Card (State 3)
+            // Recognized Success Card
             AnimatedVisibility(
                 visible = micState == MicState.RECOGNIZED && recognizedPoi != null,
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
                 recognizedPoi?.let { poi ->
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = palette.Raised,
-                            border = BorderStroke(2.dp, palette.Accent),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_check),
-                                    contentDescription = null,
-                                    tint = palette.Accent,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = poi.nameVi,
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            fontSize = 18.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        ),
-                                        color = palette.Text,
-                                    )
-                                    if (poi.zone.isNotBlank()) {
-                                        Text(
-                                            text = poi.zone,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = palette.Muted,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(16.dp))
-
-                        VoiceNavButton(
-                            text = stringResource(R.string.confirm_point_action),
-                            onClick = { onLocationConfirmed(poi.id) },
-                            isPrimary = true,
-                        )
-                    }
-                }
-            }
-
-            // Unrecognized Notice with Action (State 4)
-            AnimatedVisibility(
-                visible = micState == MicState.UNRECOGNIZED,
-                enter = fadeIn(),
-                exit = fadeOut(),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = palette.Surface,
-                    border = BorderStroke(1.dp, palette.BorderDivider),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.unrecognized_location_message),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = palette.Text,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        VoiceNavButton(
-                            text = stringResource(R.string.choose_from_list),
-                            onClick = onOpenListPicker,
-                            isPrimary = true,
-                            height = 48.dp,
-                        )
-                    }
+                    RecognizedPlaceConfirmation(
+                        poi = poi,
+                        onConfirm = { onLocationConfirmed(poi.id) },
+                    )
                 }
             }
         }
 
-        // Bottom Action: Always accessible "Chọn bằng danh sách" button
+        // Bottom Action: The single, always available list fallback.
         Column(modifier = Modifier.fillMaxWidth()) {
             VoiceNavButton(
                 text = stringResource(R.string.choose_from_list),
                 onClick = onOpenListPicker,
                 isPrimary = false,
-                contentDescription = "Chọn địa điểm từ danh sách",
+                contentDescription = stringResource(R.string.choose_from_list_description),
             )
             Spacer(Modifier.height(8.dp))
         }
     }
+}
+
+/**
+ * Visual confirmation panel for a matched place.
+ *
+ * The panel itself is deliberately decorative for accessibility: the stable
+ * status live region carries the recognized place and the confirm button is a
+ * separate accessible action. This avoids announcing the same result twice
+ * when AnimatedVisibility inserts the card.
+ */
+@Composable
+internal fun RecognizedPlaceConfirmation(
+    poi: PoiSummary,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = MaterialTheme.voicePalette
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = palette.Raised,
+            border = BorderStroke(2.dp, palette.Accent),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics { },
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    tint = palette.Accent,
+                    modifier = Modifier.size(24.dp),
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = poi.nameVi,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                        color = palette.Text,
+                    )
+                    if (poi.zone.isNotBlank()) {
+                        Text(
+                            text = poi.zone,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.Muted,
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        VoiceNavButton(
+            text = stringResource(R.string.confirm_point_action),
+            onClick = onConfirm,
+            isPrimary = true,
+            contentDescription = stringResource(R.string.confirm_point_description, poi.nameVi),
+        )
+    }
+}
+
+internal fun recognizedPlaceStatusMessage(context: Context, poi: PoiSummary): String {
+    return if (poi.zone.isNotBlank()) {
+        context.getString(R.string.voice_match_confirmed_zone_action, poi.nameVi, poi.zone)
+    } else {
+        context.getString(R.string.voice_match_confirmed_action, poi.nameVi)
+    }
+}
+
+private fun VoiceFailure.messageRes(): Int = when (this) {
+    VoiceFailure.PERMISSION_DENIED -> R.string.voice_permission_denied
+    VoiceFailure.RECOGNITION_UNAVAILABLE -> R.string.voice_recognition_unavailable
+    VoiceFailure.NO_SPEECH -> R.string.voice_no_speech_detected
+    VoiceFailure.TIMEOUT -> R.string.voice_recognition_timeout
+    VoiceFailure.NETWORK -> R.string.voice_network_error
+    VoiceFailure.SERVICE -> R.string.voice_service_error
+    VoiceFailure.UNRECOGNIZED_SPEECH -> R.string.voice_unrecognized_speech
+    VoiceFailure.NO_MATCHING_LOCATION -> R.string.unrecognized_location_message
+    VoiceFailure.AMBIGUOUS_LOCATION -> R.string.voice_ambiguous_location
 }

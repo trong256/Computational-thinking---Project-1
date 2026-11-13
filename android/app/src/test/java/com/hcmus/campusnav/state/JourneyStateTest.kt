@@ -530,4 +530,111 @@ class JourneyStateTest {
         val stateStep2 = JourneyState(route = route, currentStepIndex = 2)
         assertTrue(stateStep2.isJourneyCompleted)
     }
+
+    // --- Route readiness / guidance gating tests ---
+
+    @Test
+    fun `route readiness is idle when no route and no error exist`() {
+        val state = JourneyState(originId = "N01", destinationId = "N02")
+
+        assertEquals(RouteReadiness.IDLE, state.routeReadiness)
+        assertFalse(state.canStartGuidance)
+    }
+
+    @Test
+    fun `route readiness is loading while calculation is pending`() {
+        val state = JourneyState(
+            originId = "N01",
+            destinationId = "N02",
+            isLoading = true,
+        )
+
+        assertEquals(RouteReadiness.LOADING, state.routeReadiness)
+        assertFalse(state.canStartGuidance)
+    }
+
+    @Test
+    fun `route readiness is failed when calculation produced an error`() {
+        val state = JourneyState(
+            originId = "N01",
+            destinationId = "N02",
+            errorMessage = "Không tìm thấy tuyến",
+        )
+
+        assertEquals(RouteReadiness.FAILED, state.routeReadiness)
+        assertFalse(state.canStartGuidance)
+    }
+
+    @Test
+    fun `route readiness is ready only for a successful non-empty route with matching endpoints`() {
+        val route = sampleRouteWithSteps(2)
+        val state = JourneyState(
+            originId = "N01",
+            destinationId = "N02",
+            route = route,
+        )
+
+        assertTrue(state.hasUsableRoute)
+        assertEquals(RouteReadiness.READY, state.routeReadiness)
+        assertTrue(state.canStartGuidance)
+    }
+
+    @Test
+    fun `empty route is blocked from guidance`() {
+        val route = sampleRouteWithSteps(0)
+        val state = JourneyState(
+            originId = "N01",
+            destinationId = "N02",
+            route = route,
+        )
+
+        assertEquals(RouteReadiness.EMPTY, state.routeReadiness)
+        assertFalse(state.canStartGuidance)
+    }
+
+    @Test
+    fun `route with blank instruction is invalid and blocked from guidance`() {
+        val route = sampleRouteWithSteps(2)
+        val blankRoute = route.copy(
+            steps = listOf(route.steps.first().copy(instructionVi = " ")),
+        )
+        val state = JourneyState(
+            originId = "N01",
+            destinationId = "N02",
+            route = blankRoute,
+        )
+
+        assertEquals(RouteReadiness.INVALID, state.routeReadiness)
+        assertFalse(state.canStartGuidance)
+    }
+
+    @Test
+    fun `route belonging to stale endpoints is invalid and blocked from guidance`() {
+        val route = sampleRouteWithSteps(2)
+        val state = JourneyState(
+            originId = "N03",
+            destinationId = "N02",
+            route = route,
+        )
+
+        assertEquals(RouteReadiness.INVALID, state.routeReadiness)
+        assertFalse(state.canStartGuidance)
+    }
+
+    @Test
+    fun `route trigger requires both endpoints and a fresh idle state`() {
+        val originOnly = JourneyState(
+            engineStatus = EngineStatus.READY,
+            originId = "N01",
+        )
+        assertFalse(originOnly.shouldCalculateRoute)
+
+        val bothEndpoints = originOnly.copy(destinationId = "N02")
+        assertTrue(bothEndpoints.shouldCalculateRoute)
+
+        assertFalse(bothEndpoints.copy(destinationId = null).shouldCalculateRoute)
+        assertFalse(bothEndpoints.copy(isLoading = true).shouldCalculateRoute)
+        assertFalse(bothEndpoints.copy(errorMessage = "Không tìm thấy tuyến").shouldCalculateRoute)
+        assertFalse(bothEndpoints.copy(route = sampleRouteWithSteps(1)).shouldCalculateRoute)
+    }
 }
