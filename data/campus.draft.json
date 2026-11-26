@@ -1,0 +1,1199 @@
+{
+  "metadata": {
+    "dataset_status": "DRAFT",
+    "navigation_enabled": false,
+    "synthetic": false,
+    "provenance": "surveyed",
+    "dataset_identifier": "VoiceNavigator-Campus-Surveyed-Draft-v0.1.0",
+    "version": "0.1.0-draft",
+    "extracted_at": "2026-11-13T02:00:00Z",
+    "campus_name_vi": "Trường Đại học Khoa học Tự nhiên - ĐHQG-HCM, Cơ sở 1",
+    "campus_address_vi": "227 Nguyễn Văn Cừ, Phường 4, Quận 5, TP. Hồ Chí Minh",
+    "source_materials": [
+      "D:/Trong/2. My project/0. Project 1/docs/map-survey/campus-survey.xlsx",
+      "D:/Trong/2. My project/0. Project 1/docs/map-survey/Đỉnh/",
+      "D:/Trong/2. My project/0. Project 1/docs/map-survey/Cạnh_chụp theo hướng di chuyển/"
+    ],
+    "user_confirmed_corrections": [
+      "Đỉnh 8 is Tòa A, not Tòa B: Node N13 is Lối vào hành lang Tòa A; Edge E10 (N09_N13) connects to Tòa A. Confirmed by user 2026-11-12 and corroborated by Cạnh/19 and Cạnh/20.",
+      "2026-11-26: N09 is confirmed as the right-hand planter corner (Góc bồn cây bên tay phải). The duplicate Excel Nodes Row 19 N09 (Rìa vỉa hè giảng đường 1) is not a separate node; artificial N18 is removed. Its photo (8.đỉnh / 8.đinh) is attached to edge E10 (N09_N13) as route evidence toward Hành lang A.",
+      "2026-11-26: Owner confirmed N07 (Cột cờ) connectivity: bidirectional connections to N10 and N13 only (E21-E24, OWNER_CONFIRMED). Legacy Excel edges E19 (N08->N07) and E20 (N09->N07) are REJECTED because diagonal N07-N08/N09 paths lack suitable support points for blind-user navigation.",
+      "2026-11-26: Owner corrected N17 identity — it is an intermediate waypoint on the LEFT N06-N09 path, not the Lecture Hall 1 entrance. Added N18 as the actual Lecture Hall 1 entrance node (owner-confirmed, PREVIEW_ONLY). Split left path into E18 (N06->N17) and E07 (N17->N09); E08 remains the direct right path N06->N09; added E25 (N17->N18) horizontal branch. Promoted N10, N14, N16 to POIs."
+    ],
+    "summary_counts": {
+      "total_nodes": 18,
+      "surveyed_gate_nodes": 2,
+      "surveyed_building_entrances": 4,
+      "surveyed_junctions": 11,
+      "total_pois": 9,
+      "total_edges": 25,
+      "edges_with_distance": 0,
+      "edges_with_missing_distance": 25,
+      "bidirectional_pairs": 2,
+      "unidirectional_edges": 21,
+      "topological_sinks": [
+        "N15",
+        "N18"
+      ],
+      "topological_sources": [
+        "N01",
+        "N02"
+      ]
+    },
+    "accessibility_summary": {
+      "wheelchair_inaccessible_barriers": [
+        "Node N15 / Edge E17 (N14_N15): Flight of 9 red terrazzo stairs leading to Building E foyer."
+      ],
+      "wheelchair_obstacles_with_bypass": [
+        "Edge E11 (N10_N14_corridor): Single ~15cm entrance step at ATM fork; accessible bypass available via Edge E12 (N10_N14_outdoor driveway)."
+      ],
+      "ramped_transitions": [
+        "Edge E16 (N16_N14): Textured non-slip red concrete ramp at Biology wing transition."
+      ],
+      "curb_barriers": [
+        "Quad sidewalks (E01, E03, E06, E08, E10, E13): 15-20cm vertical concrete curbs without dropped curb ramps."
+      ]
+    },
+    "operational_notice": "DRAFT AND DISPLAY-ONLY DATASET. Real physical edge distances were unmeasured in field survey and are strictly null. Turn-by-turn navigation is disabled (navigation_enabled=false). Under strict safety rules, real-world turn-by-turn routing must NOT be activated until Phase 4 physical distance measurement and reverse-path survey are conducted.",
+    "branch_summary": {
+      "PREVIEW_ONLY_locations": [
+        "N07 (Cột cờ)",
+        "N18 (Lối vào Giảng đường 1 — owner-confirmed, not independently field-surveyed)"
+      ],
+      "NEEDS_SURVEY_branches": [
+        "B04 (GD1: N06->N17->N09 left path, N06->N09 right path, N17->N18 branch to GD1 entrance, all NEEDS_SURVEY)"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "N01",
+      "name_vi": "Cổng phụ trái",
+      "aliases": [
+        "cổng phụ trái",
+        "cổng phụ 1",
+        "cổng bên trái"
+      ],
+      "zone": "Khu vực cổng phụ",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại Cổng phụ trái, quay mặt vào khuôn viên trường theo hướng nam.",
+      "arrival_cue": "Trụ cổng sơn trắng và thanh chắn barrier tự động của Cổng phụ 1.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 7,
+        "category": "lối_vào",
+        "landmark_vi": "Bức tường của cổng phụ 1, trụ cổng trắng",
+        "photo_ref_excel": "2.đỉnh",
+        "photo_file_disk": "Đỉnh/2. Mốc cửa phụ trái.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "collision_resolved": "Resolved collision with template mock N01 (Row 3, Cổng chính)."
+      }
+    },
+    {
+      "id": "N02",
+      "name_vi": "Cổng phụ phải",
+      "aliases": [
+        "cổng phụ phải",
+        "cổng phụ 2",
+        "cổng bên phải"
+      ],
+      "zone": "Khu vực cổng phụ",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại Cổng phụ phải, quay mặt vào khuôn viên trường theo hướng nam.",
+      "arrival_cue": "Trụ cổng sơn trắng có đèn cầu và gờ tường của Cổng phụ 2.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 6,
+        "category": "lối_vào",
+        "landmark_vi": "Bức tường của cổng phụ 2, trụ cổng trắng có đèn cầu",
+        "photo_ref_excel": "1.đỉnh",
+        "photo_file_disk": "Đỉnh/1. Mốc cửa phụ phải.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "collision_resolved": "Resolved collision with template mock N02 (Row 4, Ngã ba NDH)."
+      }
+    },
+    {
+      "id": "N03",
+      "name_vi": "Gốc vỉa hè cổng phụ trái",
+      "aliases": [
+        "vỉa hè cổng phụ trái",
+        "ngã rẽ cổng phụ trái"
+      ],
+      "zone": "Khu vực cổng phụ",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 9,
+        "category": "giao_lộ",
+        "landmark_vi": "Mốc vỉa hè cổng phụ trái, ghế đá; bảng thông báo hội nghị không dùng làm mốc cố định",
+        "photo_ref_excel": "4.đỉnh",
+        "photo_file_disk": "Đỉnh/4. Mốc nối giữa toà I và cửa phụ trái.HEIC",
+        "photo_duplicate_pair": "PAIR_1 (Identical to Cạnh/3. Đường đi cổng phụ bên trái.HEIC)",
+        "status": "VISUALLY_OBSERVED",
+        "collision_resolved": "Resolved collision with template mock N03 (Row 5, Sảnh Tòa A1).",
+        "correction_note": "2026-11-26: Left-side sidewalk is the cane landmark; conference notice board is temporary/unreliable."
+      }
+    },
+    {
+      "id": "N04",
+      "name_vi": "Bồn cây Tòa I",
+      "aliases": [
+        "bồn cây tòa i",
+        "ngã ba trước tòa i"
+      ],
+      "zone": "Khu vực Tòa I",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 8,
+        "category": "giao_lộ",
+        "landmark_vi": "Bồn cây phân chia làn đường hành lang và đường ngoài Tòa I",
+        "photo_ref_excel": "3.đỉnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo reference in Excel (3.đỉnh missing on disk)."
+      }
+    },
+    {
+      "id": "N05",
+      "name_vi": "Vỉa hè cổng phụ phải",
+      "aliases": [
+        "vỉa hè cổng phụ phải",
+        "lối đi vỉa hè cổng phụ phải"
+      ],
+      "zone": "Khu vực cổng phụ",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 11,
+        "category": "giao_lộ",
+        "landmark_vi": "Vỉa hè cổng phụ phải, vỉa hè bên phải dùng gậy dò đường",
+        "photo_ref_excel": "12.đỉnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo reference in Excel (12.đỉnh missing on disk).",
+        "correction_note": "2026-11-26: Right-side sidewalk landmark, analogous to N03."
+      }
+    },
+    {
+      "id": "N06",
+      "name_vi": "Bồn cây Giảng đường 1",
+      "aliases": [
+        "bồn cây giảng đường 1",
+        "ngã ba giảng đường 1"
+      ],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 10,
+        "category": "giao_lộ",
+        "landmark_vi": "Bồn cây phân chia vỉa hè GD1 và đường đi ngoài GD1",
+        "photo_ref_excel": "12.đỉnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo reference in Excel (12.đỉnh missing on disk)."
+      }
+    },
+    {
+      "id": "N07",
+      "name_vi": "Cột cờ trung tâm",
+      "aliases": [
+        "cột cờ",
+        "sân cột cờ"
+      ],
+      "zone": "Khu vực sân trung tâm",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 12,
+        "category": "giao_lộ",
+        "landmark_vi": "Trụ cột cờ bằng thép trên bệ tròn trung tâm sân trường",
+        "photo_ref_excel": "5.đỉnh",
+        "photo_file_disk": "Đỉnh/5. Cột cờ và hai mốc nối giữa cột cờ với toà I và giảng đường 1.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "topological_role": "Owner-confirmed connections to N10 and N13 (E21-E24, OWNER_CONFIRMED). Legacy incoming paths from N08 and N09 (E19, E20) are REJECTED per owner decision.",
+        "correction_note": "2026-11-26 owner confirmation: N07 connects bidirectionally to N10 and N13 only. N07-N08 and N07-N09 connections are excluded."
+      }
+    },
+    {
+      "id": "N08",
+      "name_vi": "Góc bồn cây Tòa I bên tay trái",
+      "aliases": [
+        "góc bồn cây tòa i bên tay trái",
+        "bồn cây tòa i",
+        "ngã ba tòa i"
+      ],
+      "zone": "Khu vực Tòa I",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 14,
+        "category": "giao_lộ",
+        "landmark_vi": "Góc bồn cây Tòa I bên tay trái, dọc theo dãy bồn cây dài bên Tòa I",
+        "photo_ref_excel": "5.đỉnh",
+        "photo_file_disk": "Đỉnh/5. Cột cờ và hai mốc nối giữa cột cờ với toà I và giảng đường 1.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N08 is the left-side planter near Building I. Removed distant flagpole references from name and landmark."
+      }
+    },
+    {
+      "id": "N09",
+      "name_vi": "Góc bồn cây bên tay phải",
+      "aliases": [
+        "bồn cây gd1 gần cột cờ",
+        "góc bồn cây bên tay phải",
+        "ngã ba gd1 cột cờ"
+      ],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 13,
+        "category": "giao_lộ",
+        "landmark_vi": "Bồn cây Giảng đường 1 gần cột cờ nối Tòa A và cột cờ",
+        "photo_ref_excel": "5.đỉnh",
+        "photo_file_disk": "Đỉnh/5. Cột cờ và hai mốc nối giữa cột cờ với toà I và giảng đường 1.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "Excel Nodes Row 13 N09 is the right-hand planter corner of Giảng đường 1. The duplicate Row 19 N09 (Rìa vỉa hè giảng đường 1 / 8.đinh) is not a separate node; its photo evidence is attached to edge E10 (N09->N13)."
+      }
+    },
+    {
+      "id": "N10",
+      "name_vi": "Bồn cây trước Tòa B",
+      "aliases": [
+        "bồn cây trước tòa b",
+        "lối vào tòa b"
+      ],
+      "zone": "Khu vực Tòa B",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại bồn cây trước Tòa B, quay mặt vào tường Tòa B. Chậu cây nằm ngay trước mặt, cần đi vòng qua chậu cây để tiến vào hành lang.",
+      "arrival_cue": "Bồn cây trước Tòa B, tường Tòa B phía sau. Đường lên hành lang Tòa B cao hơn mặt đường, hãy quay mặt vào tòa nhà khi bước lên.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 15,
+        "category": "giao_lộ",
+        "landmark_vi": "Bồn cây Tòa B gần cột cờ, ngã ba rẽ vào hành lang hoặc đường ngoài Tòa B",
+        "photo_ref_excel": "6.đỉnh",
+        "photo_file_disk": "Đỉnh/6. Mốc nối giữa toà I, toad B và cột cờ.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N10 is the planter immediately in front of Building B and a selectable POI."
+      }
+    },
+    {
+      "id": "N11",
+      "name_vi": "Lối vào Tòa I gần Tòa C",
+      "aliases": [
+        "lối vào tòa i gần tòa c",
+        "sảnh tòa i",
+        "tòa i"
+      ],
+      "zone": "Khu vực Tòa I",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại lối vào Tòa I gần Tòa C, nhìn về phía bậc thang Tòa C.",
+      "arrival_cue": "Cửa vào Tòa I, dãy ghế đá và hành lang Tòa I.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 16,
+        "category": "tòa_nhà",
+        "landmark_vi": "Ghế đá Tòa I và hành lang, bậc thang Tòa C",
+        "photo_ref_excel": "7a.đỉnh",
+        "photo_file_disk": "Đỉnh/7a. Mốc nôi giữa toà C và toà I.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N11 is the Building I entrance."
+      }
+    },
+    {
+      "id": "N12",
+      "name_vi": "Lối vào Tòa C",
+      "aliases": [
+        "lối vào tòa c",
+        "sảnh tòa c",
+        "tòa c"
+      ],
+      "zone": "Khu vực Tòa C",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại sảnh lối vào Tòa C.",
+      "arrival_cue": "Cửa vào hành lang Tòa C, đối diện Tòa I; bậc thang Tòa C ở phía trước.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 17,
+        "category": "tòa_nhà",
+        "landmark_vi": "Bậc thang sảnh Tòa C",
+        "photo_ref_excel": "7.đỉnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo 7.đỉnh in Excel; corroborated by 7a.đỉnh and Cạnh/11.",
+        "correction_note": "2026-11-26: Owner confirmed N12 is the Hallway C entrance, opposite N11."
+      }
+    },
+    {
+      "id": "N13",
+      "name_vi": "Lối vào hành lang Tòa A",
+      "aliases": [
+        "lối vào tòa a",
+        "hành lang tòa a",
+        "sảnh tòa a",
+        "tòa a"
+      ],
+      "zone": "Khu vực Tòa A",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại lối vào hành lang Tòa A, quay lưng về phía bãi xe và đối diện hàng cột Tòa A.",
+      "arrival_cue": "Hàng cột chắn inox giữa bãi xe và lối vào hành lang mái vòm kiểu Pháp của Tòa A.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 18,
+        "category": "tòa_nhà",
+        "landmark_vi": "Lối vào hành lang Tòa A. Hàng cột chắn inox bên phải N13, chạy thẳng xuống tầm N09, dùng làm mốc dò đường bằng gậy, không phải node độc lập.",
+        "photo_ref_excel": "8.đỉnh",
+        "photo_file_disk": "Đỉnh/8. Mốc nối giữa giảng đường 1 và toà B.HEIC",
+        "photo_duplicate_pair": "PAIR_2 (Identical to Cạnh/19.Đường đi đến toà A khi xuất phát từ giảng đường 1.HEIC)",
+        "status": "USER_CONFIRMED",
+        "confirmed_correction": "Surveyor filename 8.đỉnh mistakenly wrote toà B; destination formally user-confirmed as TÒA A. Corroborated by Cạnh/19, Cạnh/20 (Hành lang Tòa A), and Photos observation notes.",
+        "topological_role": "TOPOLOGICAL_SINK (Incoming path from N09; zero outgoing paths surveyed)",
+        "correction_note": "2026-11-26: Owner confirmed bollard row is a tactile landmark to the right of N13, not a separate node."
+      }
+    },
+    {
+      "id": "N14",
+      "name_vi": "Giao Tòa B và Tòa F",
+      "aliases": [
+        "giao tòa b và f",
+        "ngã ba b f",
+        "điểm nối b f"
+      ],
+      "zone": "Khu vực Tòa B-F",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại điểm giao Tòa B và Tòa F, trong hành lang Tòa F. Có thể đến đây bằng đường hành lang Tòa B thẳng hoặc đường ngoài rẽ trái vào hành lang.",
+      "arrival_cue": "Điểm giao Tòa B và Tòa F trong hành lang, tường gạch và cột tròn.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 20,
+        "category": "tòa_nhà",
+        "landmark_vi": "Tường gạch, vỉa hè và cột tròn tại điểm giao Tòa B và Tòa F, bình cứu hỏa đỏ",
+        "photo_ref_excel": "10.đỉnh, 10c.đỉnh",
+        "photo_file_disk": "Đỉnh/10. Mốc nối giữa toà B và F.HEIC",
+        "photo_duplicate_pair": "PAIR_3 (Identical to Cạnh/21. hành lang toà F và cũng là điểm giao toà B và F.HEIC)",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N14 POI identity."
+      }
+    },
+    {
+      "id": "N15",
+      "name_vi": "Giao Tòa F và Tòa E",
+      "aliases": [
+        "giao tòa f và e",
+        "cầu thang tòa e",
+        "lối lên tòa e"
+      ],
+      "zone": "Khu vực Tòa E-F",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 21,
+        "category": "tòa_nhà",
+        "landmark_vi": "Cầu thang 9 bậc đá mài đỏ dẫn lên sảnh Tòa E, tay vịn ống kim loại trắng",
+        "photo_ref_excel": "11.đỉnh",
+        "photo_file_disk": "Đỉnh/11. Mốc nối giữa toà F và E.HEIC",
+        "photo_duplicate_pair": "PAIR_4 (Identical to Cạnh/23. Toà E khi xuất phát tại điểm giao toà E và toà F.HEIC)",
+        "status": "VISUALLY_OBSERVED",
+        "accessibility_barrier": "Flight of 9 red terrazzo steps. Strictly WHEELCHAIR INACCESSIBLE. No ramp or lift present.",
+        "topological_role": "TOPOLOGICAL_SINK (Incoming path from N14; zero outgoing paths surveyed)"
+      }
+    },
+    {
+      "id": "N16",
+      "name_vi": "Giao Tòa C và Tòa F",
+      "aliases": [
+        "giao tòa c và f",
+        "ngã ba c f",
+        "điểm nối c f"
+      ],
+      "zone": "Khu vực Tòa C-F",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại điểm giao Tòa C và Tòa F, trong hành lang Tòa F. Khi đi từ Tòa C, hai cột trụ bê tông nằm hai bên.",
+      "arrival_cue": "Hai cột trụ bê tông hai bên hành lang, điểm giao Tòa C và Tòa F.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 22,
+        "category": "tòa_nhà",
+        "landmark_vi": "Điểm giao Tòa C và Tòa F; hai cột trụ bê tông hai bên khi đi từ Tòa C",
+        "photo_ref_excel": "14.cạnh",
+        "photo_file_disk": "Cạnh/14 hành lang nối toà C và toà F.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N16 POI identity and two-pillar landmark."
+      }
+    },
+    {
+      "id": "N17",
+      "name_vi": "Khe giữa hai bồn cây Giảng đường 1 (nhánh trái)",
+      "aliases": [
+        "khe giữa hai bồn cây giảng đường 1",
+        "nhánh trái giảng đường 1",
+        "điểm rẽ ngang gd1"
+      ],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 23,
+        "category": "lối_vào",
+        "landmark_vi": "Khe giữa hai đoạn bồn cây trên đường trái Giảng đường 1; từ đây nhánh ngang sang phải dẫn đến cửa Giảng đường 1.",
+        "photo_ref_excel": "8a.cạnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo 8a.cạnh in Excel; verified topologically as secondary entrance to GD1.",
+        "topological_role": "Intermediate waypoint on the LEFT N06-N09 path; start of horizontal branch to N18 (actual GD1 entrance).",
+        "correction_note": "2026-11-26: Owner corrected N17 identity. N17 is an intermediate point on the LEFT parallel path between N06 and N09, NOT the Lecture Hall 1 entrance. It is recognized by the gap separating two planter sections."
+      },
+      "status": "READY"
+    },
+    {
+      "id": "N18",
+      "name_vi": "Lối vào Giảng đường 1",
+      "aliases": [
+        "lối vào giảng đường 1",
+        "cửa giảng đường 1",
+        "gd1"
+      ],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại lối vào Giảng đường 1, quay mặt vào cửa chính của giảng đường.",
+      "arrival_cue": "Cửa chính Giảng đường 1 phía trước, tiếp cận thẳng từ lối rẽ ngang.",
+      "surveyed_at": "2026-11-12",
+      "status": "PREVIEW_ONLY",
+      "metadata": {
+        "excel_row": null,
+        "category": "lối_vào",
+        "landmark_vi": "Cửa chính Giảng đường 1, lối vào thẳng từ nhánh ngang N17",
+        "photo_ref_excel": "8a.cạnh",
+        "photo_file_disk": null,
+        "status": "OWNER_CONFIRMED",
+        "notes": "Owner-confirmed actual Lecture Hall 1 entrance, reached from N17 horizontal branch. Not independently field-surveyed.",
+        "provenance": "project_owner_connectivity_confirmation_2026_11_26"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E01",
+      "from_id": "N01",
+      "to_id": "N03",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Dọc bồn cây và vỉa hè bên trái"
+        }
+      ],
+      "accessibility_note": "Vỉa hè có gờ bó bê tông cao 15-20cm so với mặt đường.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 5,
+        "original_id": "N01_N03",
+        "photo_refs": [
+          "Cạnh/2. Cổng phụ bên trái.HEIC",
+          "Cạnh/3. Đường đi cổng phụ bên trái.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "VISUALLY_OBSERVED"
+      }
+    },
+    {
+      "id": "E02",
+      "from_id": "N03",
+      "to_id": "N04",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Vỉa hè trái và bồn cây Tòa I phía trước"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng bằng phẳng, chú ý xe máy lưu thông.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 6,
+        "original_id": "N03_N04",
+        "photo_refs": [
+          "5.cạnh (ghost)"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "NEEDS_FIELD_VERIFICATION"
+      }
+    },
+    {
+      "id": "E03",
+      "from_id": "N02",
+      "to_id": "N05",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Dọc vỉa hè bên phải"
+        }
+      ],
+      "accessibility_note": "Vỉa hè bên phải có gờ bó.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 7,
+        "original_id": "N02_N05",
+        "photo_refs": [
+          "Cạnh/1. Cổng phụ bên phải.HEIC",
+          "Cạnh/4. Đường đi cổng phụ bên phải.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "VISUALLY_OBSERVED"
+      }
+    },
+    {
+      "id": "E04",
+      "from_id": "N05",
+      "to_id": "N06",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Vỉa hè phải và bồn cây Giảng đường 1"
+        }
+      ],
+      "accessibility_note": "Đường sân thoáng rộng, lưu lượng xe máy qua lại.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 8,
+        "original_id": "N05_N06",
+        "photo_refs": [
+          "12.đỉnh (ghost)"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "NEEDS_FIELD_VERIFICATION"
+      }
+    },
+    {
+      "id": "E05",
+      "from_id": "N04",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Bồn cây ở hai đầu, bồn cây bên trái"
+        }
+      ],
+      "accessibility_note": "Đường đi ngoài bằng phẳng (song song với vỉa hè E06).",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 9,
+        "original_id": "N04_N08",
+        "photo_refs": [
+          "Cạnh/6. Đường đi trái.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "parallel_edge_ref": "E06 (N04_N08_curb)",
+        "status": "VISUALLY_OBSERVED"
+      }
+    },
+    {
+      "id": "E06",
+      "from_id": "N04",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Vỉa hè Tòa I, bên phải là bồn cây hoặc sát tường Tòa I bên trái"
+        }
+      ],
+      "accessibility_note": "Vỉa hè nâng cao 15-20cm, không có đường dốc tiếp cận xe lăn.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 10,
+        "original_id": "N04-N08*",
+        "photo_refs": [
+          "5.cạnh (ghost)"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "parallel_edge_ref": "E05 (N04_N08)",
+        "status": "NEEDS_FIELD_VERIFICATION"
+      }
+    },
+    {
+      "id": "E07",
+      "from_id": "N17",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Tiếp tục đường trái Giảng đường 1 từ khe bồn cây, bồn cây bên phải, đến góc bồn cây bên tay phải (N09)"
+        }
+      ],
+      "accessibility_note": "Đường sân ngoài bằng phẳng, bồn cây ở bên phải.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 11,
+        "original_id": "N06_N09",
+        "photo_refs": [
+          "Cạnh/7. Đường đi phải.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "parallel_edge_ref": "E08 (N06_N09_curb)",
+        "status": "VISUALLY_OBSERVED",
+        "photos_corroborating": [
+          "Cạnh/7. Đường đi phải.HEIC"
+        ],
+        "photo_keys_excel": [
+          "7.cạnh"
+        ],
+        "branch_assignment": "B04-left (N17 -> N09 on left GD1 path)",
+        "correction_note": "2026-11-26: Reassigned from direct N06->N09 to the second half of the LEFT path (N17->N09). Left path must pass through N17 per owner correction."
+      },
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null
+    },
+    {
+      "id": "E08",
+      "from_id": "N06",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Đường phải Giảng đường 1, sát tường Giảng đường 1 bên phải, bồn cây bên trái"
+        }
+      ],
+      "accessibility_note": "Vỉa hè nâng cao 15-20cm sát tường GD1, không có lối dốc hạ thấp.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 12,
+        "original_id": "N06_N09*",
+        "photo_refs": [
+          "8.cạnh (ghost)"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "parallel_edge_ref": "E07 (N06_N09)",
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "photos_corroborating": [],
+        "photo_keys_excel": [
+          "8.cạnh"
+        ],
+        "branch_assignment": "B04-right (N06 -> N09 direct on right GD1 sidewalk)",
+        "correction_note": "2026-11-26: Confirmed as the direct RIGHT path N06->N09. Owner says 8.cạnh = RIGHT path. Original routing_status preserved as READY."
+      },
+      "routing_status": "READY",
+      "unit_cost": 1.0
+    },
+    {
+      "id": "E09",
+      "from_id": "N08",
+      "to_id": "N10",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Bồn cây Tòa I và bồn cây Tòa B"
+        }
+      ],
+      "accessibility_note": "Mặt đường nhựa phẳng ngang qua khoảng sân giữa Tòa I và Tòa B.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 13,
+        "original_id": "N08_N10",
+        "photo_refs": [
+          "10.cạnh (ghost)"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "correction_note": "2026-11-26: Kept as NEEDS_SURVEY connector N08->N10 pending field verification."
+      }
+    },
+    {
+      "id": "E10",
+      "from_id": "N09",
+      "to_id": "N13",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ N09 rẽ phải về hàng cột chắn inox, đi thẳng đến cột chắn, sau đó rẽ phải giữ cột chắn bên phải để đến lối vào hành lang Tòa A"
+        }
+      ],
+      "accessibility_note": "Mặt đường bằng phẳng, chú ý xe máy đậu trong bãi xe bên phải và cọc tiêu cảnh báo.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 14,
+        "original_id": "N09_N13",
+        "photo_refs": [
+          "Cạnh/19.Đường đi đến toà A khi xuất phát từ giảng đường 1.HEIC",
+          "Cạnh/20. Hàng lang toà A.HEIC",
+          "Đỉnh/8. Mốc nối giữa giảng đường 1 và toà B.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "destination_building": "TÒA A (USER_CONFIRMED)",
+        "status": "USER_CONFIRMED",
+        "correction_note": "2026-11-26: Owner confirmed bollard-row approach to N13: right turn from N09 toward bollards, then right turn keeping bollards on the right."
+      }
+    },
+    {
+      "id": "E11",
+      "from_id": "N10",
+      "to_id": "N14",
+      "length_m": null,
+      "action": "enter_door",
+      "way_type": "corridor_wall",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Đi thẳng qua hành lang Tòa B, tường bên trái và cột tròn"
+        }
+      ],
+      "accessibility_note": "Đi thẳng trong hành lang Tòa B. Chú ý bậc tam cấp cao ~15cm tại khúc rẽ ATM.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 15,
+        "original_id": "N10_N14",
+        "photo_refs": [
+          "Cạnh/15. Lựa chọn đường đi ngoài hoặc hành lang toà B.HEIC",
+          "Cạnh/15b. Hành làng toà B.HEIC",
+          "Cạnh/15c. Hàng làng toà B.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "parallel_edge_ref": "E12 (N10_N14_outdoor)",
+        "barrier": "SINGLE_STEP (~15cm threshold)",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed alternative A — direct passage through Building B hallway."
+      }
+    },
+    {
+      "id": "E12",
+      "from_id": "N10",
+      "to_id": "N14",
+      "length_m": null,
+      "action": "bear_left",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Đi đường ngoài dọc hành lang Tòa B, gần Tòa B thì rẽ trái vào hành lang để đến N14"
+        }
+      ],
+      "accessibility_note": "Đường nhựa phẳng ngoài trờI chạy dọc Tòa B, sau đó rẽ trái vào hành lang để tránh bậc thềm trong nhà.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 16,
+        "original_id": "N10_N14*",
+        "photo_refs": [
+          "Cạnh/15a. Đường đi ngoài toà B.HEIC",
+          "Cạnh/16. Đường đi ngoài toà B đến toà F.HEIC",
+          "Cạnh/17a. Điểm giao giữa toà B và toà F khi đi đường ngoài.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "parallel_edge_ref": "E11 (N10_N14_corridor)",
+        "accessible_bypass_for": "E11",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed alternative B — outside road alongside Hallway B, then turn LEFT into the hallway. Changed action from bear_right to bear_left."
+      }
+    },
+    {
+      "id": "E13",
+      "from_id": "N08",
+      "to_id": "N11",
+      "length_m": null,
+      "action": "turn_left_90",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Tại N08 rẽ phải theo vỉa hè Tòa I, ghế đá bên trái, đi đến cửa Tòa I (N11)"
+        }
+      ],
+      "accessibility_note": "Lối đi vỉa hè có dãy ghế đá bên trái.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 17,
+        "original_id": "N08_N11",
+        "photo_refs": [
+          "Cạnh/11. Đường đi toà C và tới toà I.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed turn right at N08 to reach N11."
+      }
+    },
+    {
+      "id": "E14",
+      "from_id": "N11",
+      "to_id": "N12",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ lối vào Tòa I thẳng tới bậc thang hành lang Tòa C"
+        }
+      ],
+      "accessibility_note": "Khoảng sân chuyển tiếp bằng phẳng giữa Tòa I và sảnh Tòa C.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 18,
+        "original_id": "N11_N12",
+        "photo_refs": [
+          "7.đỉnh (ghost)",
+          "Đỉnh/7a. Mốc nôi giữa toà C và toà I.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "VISUALLY_OBSERVED"
+      }
+    },
+    {
+      "id": "E15",
+      "from_id": "N12",
+      "to_id": "N16",
+      "length_m": null,
+      "action": "enter_door",
+      "way_type": "corridor_wall",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Dọc tường hành lang Tòa C bên trái"
+        }
+      ],
+      "accessibility_note": "Hành lang trong nhà có mái che, mặt sàn gạch men.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 19,
+        "original_id": "N12_N16",
+        "photo_refs": [
+          "Cạnh/14 hành lang nối toà C và toà F.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "VISUALLY_OBSERVED"
+      }
+    },
+    {
+      "id": "E16",
+      "from_id": "N16",
+      "to_id": "N14",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "corridor_wall",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Hành lang Tòa F, bồn cây tại điểm giao Tòa B và F"
+        }
+      ],
+      "accessibility_note": "Có đoạn dốc bề mặt nhám màu đỏ tại chuyển tiếp Tòa Sinh học. Xe lăn có thể di chuyển.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 20,
+        "original_id": "N16_N14",
+        "photo_refs": [
+          "Cạnh/18. Đường đi đến toà C khi xuất phát từ 17B hoặc 17.HEIC",
+          "Cạnh/21. hành lang toà F và cũng là điểm giao toà B và F.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "accessibility_feature": "RAMPED_TRANSITION (Non-slip red concrete ramp)",
+        "status": "VISUALLY_OBSERVED"
+      }
+    },
+    {
+      "id": "E17",
+      "from_id": "N14",
+      "to_id": "N15",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "corridor_wall",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Tường bên trái và cầu thang Tòa E bên phải"
+        }
+      ],
+      "accessibility_note": "CẦU THANG 9 BẬC ĐÁ MÀI ĐỎ. HOÀN TOÀN KHÔNG TIẾP CẬN ĐƯỢC BẰNG XE LĂN.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 21,
+        "original_id": "N14_N15",
+        "photo_refs": [
+          "Cạnh/22. Hàng làng toà F và điểm giao toà F và toà E. HEIC",
+          "Cạnh/23. Toà E khi xuất phát tại điểm giao toà E và toà F.HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "barrier": "STAIRWAY (9 steps)",
+        "wheelchair_accessible": false,
+        "status": "VISUALLY_OBSERVED",
+        "status_guard_note": "2026-11-26: Kept REJECTED. Owner noted two very high steps at N15, conflicting with earlier nine-step record; no authorization to enable routing for blind pedestrians."
+      },
+      "routing_status": "REJECTED",
+      "unit_cost": null
+    },
+    {
+      "id": "E18",
+      "from_id": "N06",
+      "to_id": "N17",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Đi thẳng trên đường trái Giảng đường 1, bồn cây bên phải, đến khe giữa hai đoạn bồn cây (N17)"
+        }
+      ],
+      "accessibility_note": "Đường sân ngoài bằng phẳng, bồn cây ở bên phải.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 22,
+        "original_id": "N06_N17",
+        "photo_refs": [
+          "8a.cạnh (ghost)"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "photos_corroborating": [
+          "Cạnh/7. Đường đi phải.HEIC"
+        ],
+        "photo_keys_excel": [
+          "7.cạnh"
+        ],
+        "branch_assignment": "B04-left (N06 -> N17 on left GD1 path)",
+        "correction_note": "2026-11-26: Reinterpreted as the first half of the LEFT N06-N09 path. Owner confirmed N17 lies on the left path, recognized by the gap between two planter sections."
+      },
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null
+    },
+    {
+      "id": "E19",
+      "from_id": "N08",
+      "to_id": "N07",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ bồn cây Tòa I thẳng tới bệ Cột cờ"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng, không bậc thềm.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 23,
+        "original_id": "N08_N07",
+        "photo_refs": [
+          "Cạnh/9. Đường đi trái và phải đến cổng (đứng tại cột cờ).HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "REJECTED",
+        "rejected_reason": "Owner decision 2026-11-26: N07 must NOT connect to N08. Walking diagonally between N07 and N08 lacks a suitable support point for blind-user navigation.",
+        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26"
+      },
+      "routing_status": "REJECTED",
+      "unit_cost": null
+    },
+    {
+      "id": "E20",
+      "from_id": "N09",
+      "to_id": "N07",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ bồn cây Giảng đường 1 thẳng tới bệ Cột cờ"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng, không bậc thềm.",
+      "surveyed_at": "2026-11-12",
+      "metadata": {
+        "excel_row": 24,
+        "original_id": "N09_N07",
+        "photo_refs": [
+          "Cạnh/9. Đường đi trái và phải đến cổng (đứng tại cột cờ).HEIC"
+        ],
+        "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
+        "status": "REJECTED",
+        "rejected_reason": "Owner decision 2026-11-26: N07 must NOT connect to N09. Walking diagonally between N07 and N09 lacks a suitable support point for blind-user navigation.",
+        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26"
+      },
+      "routing_status": "REJECTED",
+      "unit_cost": null
+    },
+    {
+      "id": "E21",
+      "from_id": "N07",
+      "to_id": "N10",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ bệ Cột cờ thẳng tới bồn cây Tòa B"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng, chưa đo đạc và chưa kiểm chứng độ an toàn thực địa.",
+      "surveyed_at": "2026-11-26",
+      "metadata": {
+        "excel_row": null,
+        "original_id": "OWNER_N07_N10",
+        "photo_refs": [],
+        "direction_semantics": "BIDIRECTIONAL (Owner-confirmed; reverse edge E22)",
+        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26",
+        "status": "OWNER_CONFIRMED",
+        "notes": "Owner-confirmed connection. Not independently field-safety-verified."
+      },
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null
+    },
+    {
+      "id": "E22",
+      "from_id": "N10",
+      "to_id": "N07",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ bồn cây Tòa B thẳng tới bệ Cột cờ"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng, chưa đo đạc và chưa kiểm chứng độ an toàn thực địa.",
+      "surveyed_at": "2026-11-26",
+      "metadata": {
+        "excel_row": null,
+        "original_id": "OWNER_N10_N07",
+        "photo_refs": [],
+        "direction_semantics": "BIDIRECTIONAL (Owner-confirmed; reverse edge E21)",
+        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26",
+        "status": "OWNER_CONFIRMED",
+        "notes": "Owner-confirmed connection. Not independently field-safety-verified."
+      },
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null
+    },
+    {
+      "id": "E23",
+      "from_id": "N07",
+      "to_id": "N13",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ bệ Cột cờ thẳng tới lối vào hành lang Tòa A"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng, chưa đo đạc và chưa kiểm chứng độ an toàn thực địa.",
+      "surveyed_at": "2026-11-26",
+      "metadata": {
+        "excel_row": null,
+        "original_id": "OWNER_N07_N13",
+        "photo_refs": [],
+        "direction_semantics": "BIDIRECTIONAL (Owner-confirmed; reverse edge E24)",
+        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26",
+        "status": "OWNER_CONFIRMED",
+        "notes": "Owner-confirmed connection. Not independently field-safety-verified."
+      },
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null
+    },
+    {
+      "id": "E24",
+      "from_id": "N13",
+      "to_id": "N07",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ lối vào hành lang Tòa A thẳng tới bệ Cột cờ"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng, chưa đo đạc và chưa kiểm chứng độ an toàn thực địa.",
+      "surveyed_at": "2026-11-26",
+      "metadata": {
+        "excel_row": null,
+        "original_id": "OWNER_N13_N07",
+        "photo_refs": [],
+        "direction_semantics": "BIDIRECTIONAL (Owner-confirmed; reverse edge E23)",
+        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26",
+        "status": "OWNER_CONFIRMED",
+        "notes": "Owner-confirmed connection. Not independently field-safety-verified."
+      },
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null
+    },
+    {
+      "id": "E25",
+      "from_id": "N17",
+      "to_id": "N18",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Nhánh ngang từ khe bồn cây sang phải, không có bồn cây, đi thẳng đến cửa Giảng đường 1"
+        }
+      ],
+      "accessibility_note": "Lối đi ngang phẳng, không có bồn cây, tiếp cận thẳng cửa Giảng đường 1.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null,
+      "metadata": {
+        "branch_assignment": "B04-branch (N17 -> N18 horizontal branch to GD1 entrance)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [
+          "8a.cạnh"
+        ],
+        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26",
+        "notes": "Owner-confirmed horizontal branch from N17 (left path) toward the right path and the actual Lecture Hall 1 entrance (N18). Not independently field-surveyed."
+      }
+    }
+  ]
+}
