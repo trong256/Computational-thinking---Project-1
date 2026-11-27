@@ -405,6 +405,7 @@ internal fun directionIconRes(
         normalizedAction.contains("right") -> R.drawable.ic_direction_right
         normalizedAction.contains("left") -> R.drawable.ic_direction_left
         normalizedAction.contains("arrive") || normalizedAction == "arrival" -> R.drawable.ic_pin
+        normalizedAction == "follow_path" -> R.drawable.ic_pin
         normalizedAction.contains("straight") ||
             normalizedAction == "orientation" ||
             normalizedAction == "enter_door" -> R.drawable.ic_direction_straight

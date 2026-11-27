@@ -42,6 +42,7 @@ class EdgeAction(str, Enum):
     not implemented in M1B. Their geometric interpretation remains unresolved.
     """
 
+    FOLLOW_PATH = "follow_path"
     GO_STRAIGHT = "go_straight"
     TURN_LEFT_90 = "turn_left_90"
     TURN_RIGHT_90 = "turn_right_90"

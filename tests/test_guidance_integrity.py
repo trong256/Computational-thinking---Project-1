@@ -77,10 +77,10 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
             statuses[st] = statuses.get(st, 0) + 1
             self.assertIsNone(edge["length_m"])
 
-        self.assertEqual(len(nodes), 18)
-        self.assertEqual(len(edges), 26)
+        self.assertEqual(len(nodes), 19)
+        self.assertEqual(len(edges), 43)
         self.assertEqual(pois, ["N01", "N02", "N10", "N11", "N12", "N13", "N18"])
-        self.assertEqual(statuses, {"READY": 16, "NEEDS_SURVEY": 7, "REJECTED": 3})
+        self.assertEqual(statuses, {"READY": 36, "NEEDS_SURVEY": 4, "REJECTED": 3})
 
     def test_validators_pass_surveyed_and_synthetic_datasets(self) -> None:
         surveyed_opts = ValidationOptions(
@@ -128,11 +128,17 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                     self.assertEqual(res["status"], "NO_ROUTE")
                     no_route_count += 1
 
-        self.assertEqual(len(ok_routes), 15)
-        self.assertEqual(no_route_count, 27)
+        self.assertEqual(len(ok_routes), 42)
+        self.assertEqual(no_route_count, 0)
         self.assertEqual(ok_routes[("N01", "N11")]["edge_ids"], ["E01", "E02", "E05", "E13"])
         self.assertEqual(ok_routes[("N01", "N12")]["edge_ids"], ["E01", "E02", "E05", "E13", "E14"])
-        self.assertEqual(ok_routes[("N02", "N13")]["edge_ids"], ["E03", "E04", "E08", "E10"])
+        self.assertIn(ok_routes[("N02", "N13")]["edge_ids"], (["E03", "E04", "E08", "E40", "E10"], ["E03", "E04", "E18", "E07", "E10"]))
+        self.assertEqual(ok_routes[("N02", "N18")]["edge_ids"], ["E03", "E04", "E08", "E42"])
+        for (origin, dest), route in ok_routes.items():
+            if dest == "N18":
+                self.assertEqual(route["edge_ids"][-1], "E42")
+            if origin == "N18":
+                self.assertEqual(route["edge_ids"][0], "E43")
         self.assertEqual(ok_routes[("N11", "N12")]["edge_ids"], ["E14"])
 
         for route in ok_routes.values():
@@ -495,12 +501,11 @@ class AndroidBridgeSyncAndReachabilityTest(unittest.TestCase):
 
         self.assertEqual(
             ok_pairs,
-            {(origin, dest) for origin in ("N01", "N02", "N10", "N13")
-             for dest in ("N10", "N11", "N12", "N13") if origin != dest} | {("N11", "N12")},
+            {(origin, dest) for origin in poi_ids for dest in poi_ids if origin != dest},
         )
-        self.assertEqual(len(no_route_pairs), 27)
+        self.assertEqual(len(no_route_pairs), 0)
         self.assertIsNotNone(n02_n18_entry)
-        self.assertFalse(n02_n18_entry["reachable"])  # type: ignore[index]
+        self.assertTrue(n02_n18_entry["reachable"])  # type: ignore[index]
 
 
 if __name__ == "__main__":

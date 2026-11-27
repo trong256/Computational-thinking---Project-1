@@ -24,6 +24,7 @@ from .errors import InstructionGenerationError
 from .models import CampusData, Edge, EdgeAction, Node, RoutingConfig
 
 ACTION_PHRASES: dict[EdgeAction, str] = {
+    EdgeAction.FOLLOW_PATH: "Tiếp tục",
     EdgeAction.GO_STRAIGHT: "Đi thẳng",
     EdgeAction.TURN_LEFT_90: "Rẽ trái",
     EdgeAction.TURN_RIGHT_90: "Rẽ phải",

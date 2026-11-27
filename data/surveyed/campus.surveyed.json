@@ -21,7 +21,10 @@
       "2026-11-26: N09 is confirmed as the right-hand planter corner (Góc bồn cây bên tay phải). The duplicate Excel Nodes Row 19 N09 (Rìa vỉa hè giảng đường 1) is not a separate node; artificial N18 is removed. Its photo (8.đỉnh / 8.đinh) is attached to edge E10 (N09_N13) as route evidence toward Hành lang A.",
       "2026-11-26: Owner confirmed N07 (Cột cờ) connectivity: bidirectional connections to N10 and N13 only (E21-E24, NEEDS_SURVEY). Legacy Excel edges E19 (N08->N07) and E20 (N09->N07) are REJECTED because diagonal N07-N08/N09 paths lack suitable support points for blind-user navigation.",
       "2026-11-26: Owner corrected N17 identity — it is an intermediate waypoint on the LEFT N06-N09 path, not the Lecture Hall 1 entrance. Added N18 as the actual Lecture Hall 1 entrance node (owner-confirmed, PREVIEW_ONLY). Split left path into E18 (N06->N17) and E07 (N17->N09); E08 remains the direct right path N06->N09; added E25 (N17->N18) horizontal branch. Promoted N10, N14, N16 to POIs.",
-      "2026-11-27: Owner confirmed field survey in both directions for N08–N10, N10–N07 and N07–N13. Hide N14–N16 from endpoint selection."
+      "2026-11-27: Owner confirmed field survey in both directions for N08–N10, N10–N07 and N07–N13. Hide N14–N16 from endpoint selection.",
+      "2026-11-27: Tất cả đường đỏ trên sơ đồ là đường hai chiều đã khảo sát. N18 là Giảng đường 1; N17 là điểm trung gian trên lối qua khe bồn cây.",
+      "N18 nằm ở điểm giao giữa đường từ N17 và hành lang Giảng đường 1.",
+      "Phương án B: N18 ở cuối nhánh ngang phía Giảng đường 1. N19 là mã nội bộ cho giao điểm giữa nhánh ngang và vỉa hè."
     ],
     "routing_weight_model": {
       "model_name": "topological_unit_step_count",
@@ -58,6 +61,7 @@
             "E03",
             "E04",
             "E08",
+            "E40",
             "E10"
           ]
         },
@@ -85,17 +89,27 @@
             "E09",
             "E26"
           ]
+        },
+        {
+          "id": "B04",
+          "name": "Lối qua khe bồn cây đến Giảng đường 1, hai chiều",
+          "edges": [
+            "E18",
+            "E07",
+            "E25",
+            "E33",
+            "E38",
+            "E39",
+            "E42",
+            "E43"
+          ]
         }
       ],
-      "PREVIEW_ONLY_locations": [
-        "N18 (Lối vào Giảng đường 1 — owner-confirmed, not independently field-surveyed)"
-      ],
+      "PREVIEW_ONLY_locations": [],
       "NEEDS_SURVEY_branches": [
-        "B04 (Cổng phụ phải -> GD1)",
         "B06 (Tòa B hành lang ATM)",
         "B07 (Tòa B đường ngoài)",
-        "B08 (Tòa C-F sang B-F)",
-        "B04 (GD1: N06->N17->N09 left path and N17->N18 branch to GD1 entrance are NEEDS_SURVEY; E08 N06->N09 right path remains READY)"
+        "B08 (Tòa C-F sang B-F)"
       ],
       "REJECTED_branches": [
         "B09 (Tòa F -> Tòa E qua 9 bậc thang đỏ)",
@@ -496,7 +510,7 @@
     },
     {
       "id": "N17",
-      "name_vi": "Khe giữa hai bồn cây Giảng đường 1 (nhánh trái)",
+      "name_vi": "Lối vào Giảng đường 1 qua khe bồn cây",
       "aliases": [
         "khe giữa hai bồn cây giảng đường 1",
         "nhánh trái giảng đường 1",
@@ -516,7 +530,7 @@
         "photo_file_disk": null,
         "status": "NEEDS_FIELD_VERIFICATION",
         "notes": "Ghost photo 8a.cạnh in Excel; verified topologically as secondary entrance to GD1.",
-        "topological_role": "Intermediate waypoint on the LEFT N06-N09 path; start of horizontal branch to N18 (actual GD1 entrance).",
+        "topological_role": "Điểm trung gian trên lối đến điểm giao với hành lang Giảng đường 1.",
         "correction_note": "2026-11-26: Owner corrected N17 identity. N17 is an intermediate point on the LEFT parallel path between N06 and N09, NOT the Lecture Hall 1 entrance. It is recognized by the gap separating two planter sections."
       }
     },
@@ -524,25 +538,39 @@
       "id": "N18",
       "name_vi": "Giảng đường 1",
       "aliases": [
+        "giảng đường một",
         "lối vào giảng đường 1",
-        "cửa giảng đường 1",
         "gd1"
       ],
       "zone": "Khu vực Giảng đường 1",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang đứng tại lối vào Giảng đường 1, quay mặt vào cửa chính của giảng đường.",
-      "arrival_cue": "Cửa chính Giảng đường 1 phía trước, tiếp cận thẳng từ lối rẽ ngang.",
+      "orientation_anchor": "Bạn đang ở cuối lối ngang, phía Giảng đường 1.",
+      "arrival_cue": "Cuối lối ngang, phía tòa nhà Giảng đường 1.",
       "surveyed_at": "2026-11-12",
-      "status": "PREVIEW_ONLY",
+      "status": "READY",
       "metadata": {
         "excel_row": null,
-        "category": "lối_vào",
-        "landmark_vi": "Cửa chính Giảng đường 1, lối vào thẳng từ nhánh ngang N17",
+        "category": "điểm_đến",
+        "landmark_vi": "Cuối lối ngang, phía tòa nhà Giảng đường 1.",
         "photo_ref_excel": "8a.cạnh",
         "photo_file_disk": null,
         "status": "OWNER_CONFIRMED",
-        "notes": "Owner-confirmed actual Lecture Hall 1 entrance, reached from N17 horizontal branch. Not independently field-surveyed.",
-        "provenance": "project_owner_connectivity_confirmation_2026_11_26"
+        "notes": "N18 là đích hiển thị Giảng đường 1.",
+        "provenance": "project_owner_location_confirmation_2026_11_27"
+      }
+    },
+    {
+      "id": "N19",
+      "name_vi": "Giao lối ngang và vỉa hè Giảng đường 1",
+      "aliases": [],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "topological_role": "Mốc rẽ nội bộ theo phương án B."
       }
     }
   ],
@@ -567,7 +595,8 @@
       "metadata": {
         "branch_assignment": "B01,B02",
         "photos_corroborating": [],
-        "photo_keys_excel": []
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -590,7 +619,8 @@
       "metadata": {
         "branch_assignment": "B01,B02",
         "photos_corroborating": [],
-        "photo_keys_excel": []
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -613,7 +643,8 @@
       "metadata": {
         "branch_assignment": "B03",
         "photos_corroborating": [],
-        "photo_keys_excel": []
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -636,7 +667,8 @@
       "metadata": {
         "branch_assignment": "B03",
         "photos_corroborating": [],
-        "photo_keys_excel": []
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -659,7 +691,8 @@
       "metadata": {
         "branch_assignment": "B01,B02 (flat road)",
         "photos_corroborating": [],
-        "photo_keys_excel": []
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -682,7 +715,8 @@
       "metadata": {
         "branch_assignment": "B01,B02 (sidewalk curb)",
         "photos_corroborating": [],
-        "photo_keys_excel": []
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -700,8 +734,8 @@
       ],
       "accessibility_note": "Đường sân ngoài bằng phẳng, bồn cây ở bên phải.",
       "surveyed_at": "2026-11-12",
-      "routing_status": "NEEDS_SURVEY",
-      "unit_cost": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
       "metadata": {
         "branch_assignment": "B04-left (N17 -> N09 on left GD1 path)",
         "photos_corroborating": [
@@ -710,20 +744,21 @@
         "photo_keys_excel": [
           "7.cạnh"
         ],
-        "correction_note": "2026-11-26: Reassigned from direct N06->N09 to the second half of the LEFT path (N17->N09). Left path must pass through N17 per owner correction."
+        "correction_note": "2026-11-26: Reassigned from direct N06->N09 to the second half of the LEFT path (N17->N09). Left path must pass through N17 per owner correction.",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
       "id": "E08",
       "from_id": "N06",
-      "to_id": "N09",
+      "to_id": "N19",
       "length_m": null,
-      "action": "go_straight",
+      "action": "follow_path",
       "way_type": "sidewalk_curb",
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Đường phải Giảng đường 1, sát tường Giảng đường 1 bên phải, bồn cây bên trái"
+          "text_vi": "vỉa hè tới giao điểm với lối ngang"
         }
       ],
       "accessibility_note": "Vỉa hè nâng cao 15-20cm sát tường GD1, không có lối dốc hạ thấp.",
@@ -731,12 +766,7 @@
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
-        "branch_assignment": "B04-right (N06 -> N09 direct on right GD1 sidewalk)",
-        "photos_corroborating": [],
-        "photo_keys_excel": [
-          "8.cạnh"
-        ],
-        "correction_note": "2026-11-26: Confirmed as the direct RIGHT path N06->N09. Owner says 8.cạnh = RIGHT path. Original routing_status preserved as READY."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -790,7 +820,8 @@
           "19.cạnh",
           "8.đỉnh"
         ],
-        "correction_note": "2026-11-26: Owner confirmed bollard-row approach to N13: right turn from N09 toward bollards, then right turn keeping bollards on the right."
+        "correction_note": "2026-11-26: Owner confirmed bollard-row approach to N13: right turn from N09 toward bollards, then right turn keeping bollards on the right.",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -862,7 +893,8 @@
         "branch_assignment": "B01,B02 (Tòa I walkway)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "correction_note": "2026-11-26: Owner confirmed turn right at N08 on left branch (or locate right-side sidewalk with cane from outer branch) to reach N11; updated action from turn_left_90 to turn_right_90."
+        "correction_note": "2026-11-26: Owner confirmed turn right at N08 on left branch (or locate right-side sidewalk with cane from outer branch) to reach N11; updated action from turn_left_90 to turn_right_90.",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -885,7 +917,8 @@
       "metadata": {
         "branch_assignment": "B02,B05 (Tòa I to Tòa C yard)",
         "photos_corroborating": [],
-        "photo_keys_excel": []
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -973,8 +1006,8 @@
       ],
       "accessibility_note": "Đường sân ngoài bằng phẳng, bồn cây ở bên phải.",
       "surveyed_at": "2026-11-12",
-      "routing_status": "NEEDS_SURVEY",
-      "unit_cost": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
       "metadata": {
         "branch_assignment": "B04-left (N06 -> N17 on left GD1 path)",
         "photos_corroborating": [
@@ -983,7 +1016,8 @@
         "photo_keys_excel": [
           "7.cạnh"
         ],
-        "correction_note": "2026-11-26: Reinterpreted as the first half of the LEFT N06-N09 path. Owner confirmed N17 lies on the left path, recognized by the gap between two planter sections."
+        "correction_note": "2026-11-26: Reinterpreted as the first half of the LEFT N06-N09 path. Owner confirmed N17 lies on the left path, recognized by the gap between two planter sections.",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -1135,28 +1169,22 @@
     {
       "id": "E25",
       "from_id": "N17",
-      "to_id": "N18",
+      "to_id": "N19",
       "length_m": null,
-      "action": "go_straight",
+      "action": "follow_path",
       "way_type": "open_yard",
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Nhánh ngang từ khe bồn cây sang phải, không có bồn cây, đi thẳng đến cửa Giảng đường 1"
+          "text_vi": "lối ngang từ khe bồn cây tới giao điểm với vỉa hè"
         }
       ],
-      "accessibility_note": "Lối đi ngang phẳng, không có bồn cây, tiếp cận thẳng cửa Giảng đường 1.",
+      "accessibility_note": "Lối đi ngang bằng phẳng.",
       "surveyed_at": "2026-11-12",
-      "routing_status": "NEEDS_SURVEY",
-      "unit_cost": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
       "metadata": {
-        "branch_assignment": "B04-branch (N17 -> N18 horizontal branch to GD1 entrance)",
-        "photos_corroborating": [],
-        "photo_keys_excel": [
-          "8a.cạnh"
-        ],
-        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26",
-        "notes": "Owner-confirmed horizontal branch from N17 (left path) toward the right path and the actual Lecture Hall 1 entrance (N18). Not independently field-surveyed."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
       }
     },
     {
@@ -1181,6 +1209,378 @@
         "photos_corroborating": [],
         "photo_keys_excel": [],
         "evidence_provenance": "owner_field_survey_confirmation_2026_11_27"
+      }
+    },
+    {
+      "id": "E27",
+      "from_id": "N03",
+      "to_id": "N01",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè đến Cổng phụ trái"
+        }
+      ],
+      "accessibility_note": "Vỉa hè có gờ bó bê tông cao 15-20cm so với mặt đường.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E01",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E28",
+      "from_id": "N04",
+      "to_id": "N03",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "mép sân đến vỉa hè trái"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng bằng phẳng, chú ý xe máy lưu thông.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E02",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E29",
+      "from_id": "N05",
+      "to_id": "N02",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè đến Cổng phụ phải"
+        }
+      ],
+      "accessibility_note": "Vỉa hè có gờ bó.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E03",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E30",
+      "from_id": "N06",
+      "to_id": "N05",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "mép sân đến vỉa hè phải"
+        }
+      ],
+      "accessibility_note": "Đường sân thoáng rộng, lưu lượng xe máy qua lại.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E04",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E31",
+      "from_id": "N08",
+      "to_id": "N04",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối sân ngoài đến đầu bồn cây trái"
+        }
+      ],
+      "accessibility_note": "Đường đi ngoài bằng phẳng (song song với vỉa hè E06).",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E05",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E32",
+      "from_id": "N08",
+      "to_id": "N04",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè Tòa I đến đầu bồn cây trái"
+        }
+      ],
+      "accessibility_note": "Vỉa hè nâng cao 15-20cm, không có đường dốc tiếp cận xe lăn.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E06",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E33",
+      "from_id": "N09",
+      "to_id": "N17",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "bồn cây đến khe dẫn vào Giảng đường 1"
+        }
+      ],
+      "accessibility_note": "Mặt sân ngoài bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E07",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E34",
+      "from_id": "N19",
+      "to_id": "N06",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè tới đầu bồn cây phải"
+        }
+      ],
+      "accessibility_note": "Vỉa hè nâng cao 15-20cm sát tường GD1, không có lối dốc hạ thấp.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "reverse_of": "E08"
+      }
+    },
+    {
+      "id": "E35",
+      "from_id": "N13",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "hàng cột chắn inox rồi theo lối sân đến cuối bồn cây phải"
+        }
+      ],
+      "accessibility_note": "Chú ý xe máy và cọc tiêu ở khu vực bãi xe.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E10",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E36",
+      "from_id": "N11",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè Tòa I đến cuối bồn cây trái"
+        }
+      ],
+      "accessibility_note": "Chú ý mép vỉa hè tại bồn cây.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E13",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E37",
+      "from_id": "N12",
+      "to_id": "N11",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "khoảng sân nối Tòa C với Tòa I"
+        }
+      ],
+      "accessibility_note": "Khoảng sân chuyển tiếp bằng phẳng giữa Tòa I và sảnh Tòa C.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E14",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E38",
+      "from_id": "N17",
+      "to_id": "N06",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "bồn cây phía sân đến đầu bồn cây phải"
+        }
+      ],
+      "accessibility_note": "Mặt sân ngoài bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E18",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E39",
+      "from_id": "N19",
+      "to_id": "N17",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối ngang tới khe giữa hai bồn cây"
+        }
+      ],
+      "accessibility_note": "Lối đi ngang bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "reverse_of": "E25"
+      }
+    },
+    {
+      "id": "E40",
+      "from_id": "N19",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè tới cuối bồn cây phải"
+        }
+      ],
+      "accessibility_note": "Vỉa hè nâng cao 15-20cm sát tường GD1, không có lối dốc hạ thấp.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E41",
+      "from_id": "N09",
+      "to_id": "N19",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè tới giao điểm với lối ngang"
+        }
+      ],
+      "accessibility_note": "Vỉa hè nâng cao 15-20cm sát tường GD1, không có lối dốc hạ thấp.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "reverse_of": "E40"
+      }
+    },
+    {
+      "id": "E42",
+      "from_id": "N19",
+      "to_id": "N18",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "nhánh ngang về phía tòa nhà Giảng đường 1"
+        }
+      ],
+      "accessibility_note": "Lối đi ngang bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+      }
+    },
+    {
+      "id": "E43",
+      "from_id": "N18",
+      "to_id": "N19",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối ngang từ phía tòa nhà tới giao điểm với vỉa hè"
+        }
+      ],
+      "accessibility_note": "Lối đi ngang bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "reverse_of": "E42"
       }
     }
   ]
