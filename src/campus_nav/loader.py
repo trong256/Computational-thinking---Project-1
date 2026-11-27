@@ -74,16 +74,21 @@ def _build_node(raw: Mapping[str, Any]) -> Node:
         orientation_anchor=raw.get("orientation_anchor"),
         arrival_cue=raw.get("arrival_cue"),
         surveyed_at=date.fromisoformat(surveyed_at) if surveyed_at else None,
+        status=raw.get("status", "READY"),
     )
 
 
 def _build_edge(raw: Mapping[str, Any]) -> Edge:
     surveyed_at = raw.get("surveyed_at")
+    raw_len = raw.get("length_m")
+    length_m = float(raw_len) if raw_len is not None else None
+    raw_cost = raw.get("unit_cost")
+    unit_cost = float(raw_cost) if raw_cost is not None else None
     return Edge(
         id=raw["id"],
         from_id=raw["from_id"],
         to_id=raw["to_id"],
-        length_m=float(raw["length_m"]),
+        length_m=length_m,
         action=EdgeAction(raw["action"]),
         way_type=WayType(raw["way_type"]),
         landmarks=tuple(
@@ -92,6 +97,8 @@ def _build_edge(raw: Mapping[str, Any]) -> Edge:
         ),
         accessibility_note=raw.get("accessibility_note"),
         surveyed_at=date.fromisoformat(surveyed_at) if surveyed_at else None,
+        routing_status=raw.get("routing_status", "READY"),
+        unit_cost=unit_cost,
     )
 
 

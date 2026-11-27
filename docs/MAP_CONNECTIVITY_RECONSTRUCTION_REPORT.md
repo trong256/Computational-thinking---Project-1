@@ -501,3 +501,10 @@ After the survey-team questionnaire was completed, the owner decisions were impl
 - `E02/E04/E06/E08` `READY`-vs-`NEEDS_FIELD_VERIFICATION` source metadata discrepancy.
 
 See `docs/FINAL_MAP_DATA_UPDATE_REPORT.md` for the complete before/after summary.
+
+---
+
+## 14. Phase 3A Addendum — Exact Status Breakdown & Guidance Integrity (2026-11-26)
+
+- **Exact edge status counts across the 25 edges (`E01`–`E25`):** **`10 READY`** (`E01–E06, E08, E10, E13, E14`), **`12 NEEDS_SURVEY`** (`E07, E09, E11, E12, E15, E16, E18, E21–E25`), and **`3 REJECTED`** (`E17, E19, E20`), superseding the earlier 24-edge (`11 READY / 10 NEEDS_SURVEY / 3 REJECTED`) counts in §12.
+- **Phase 3A guidance updates:** Fixed `E13` turn-direction contradiction (`turn_right_90`), preserved `E10` bollard cues within the 30-word limit, tightened `N10`/`N14` orientation anchors to ≤30 words, and prepared `docs/EDGE_SURVEY_QUESTIONNAIRE.md` for field verification. See `docs/PHASE_3A_GUIDANCE_INTEGRITY_REPORT.md`.

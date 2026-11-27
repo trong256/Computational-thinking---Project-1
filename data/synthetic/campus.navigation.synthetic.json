@@ -1,4 +1,13 @@
 {
+  "metadata": {
+    "dataset_status": "DRAFT",
+    "navigation_enabled": false,
+    "synthetic": true,
+    "version": "0.1.0-synthetic-scaffold",
+    "description": "Synthetic M1 fixture — NOT REAL CAMPUS DATA. Preserved for Android UI scaffolding until Phase 4 surveyed runtime integration.",
+    "survey_reconciled_dataset": "data/synthetic/campus.draft.json",
+    "user_confirmed_correction_note": "User formally confirmed Đỉnh 8 is Tòa A, not Tòa B. See data/synthetic/campus.draft.json for reconciled ground-truth survey graph."
+  },
   "nodes": [
     {
       "id": "N01",

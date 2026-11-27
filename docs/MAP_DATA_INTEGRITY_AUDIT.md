@@ -389,3 +389,10 @@ The survey-team decisions were implemented in the active surveyed datasets. This
 - The `E02/E04/E06/E08` `READY`-vs-source-metadata discrepancy remains an open audit/policy issue.
 
 See `docs/FINAL_MAP_DATA_UPDATE_REPORT.md` for the complete implementation report.
+
+---
+
+## 13. Phase 3A Count & Guidance Integrity Addendum (2026-11-26)
+
+1. **Correction to §12 edge-status counts:** In `data/surveyed/campus.surveyed.json` (commit `f227c89`), the 25 edges comprise **`10 READY`, `12 NEEDS_SURVEY`, and `3 REJECTED`** (not `11 READY, 11 NEEDS_SURVEY, 3 REJECTED`), because `E07` (`N17→N09`) was demoted from `READY` to `NEEDS_SURVEY` while `E25` (`N17→N18`) was added as `NEEDS_SURVEY`.
+2. **Phase 3A guidance fixes:** `E13.action` was corrected from `turn_left_90` to `turn_right_90` (with explicit outer-branch cane guidance), `E10` (`N09→N13`) now preserves its complete bollard maneuver sequence without exceeding `max_words_per_step = 30`, `N10` and `N14` `orientation_anchor` strings were tightened to ≤30 words, and `RouteInstructionGenerator` now splits overlong multi-clause/multi-sentence guidance instead of silently dropping landmarks or failing with `INSTRUCTION_ERROR`. No edge routing statuses or topology connections were changed. See `docs/PHASE_3A_GUIDANCE_INTEGRITY_REPORT.md`.

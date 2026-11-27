@@ -48,6 +48,7 @@ from .routing import (
     PRD_C_WAY,
     RouteResult,
     RouteStatus,
+    TopologicalCostModel,
     WeightedCostModel,
 )
 from .validator import OrphanPolicy, ValidationOptions, validate_campus_data, validate_routing_config
@@ -79,6 +80,7 @@ __all__ = [
     "RouteStep",
     "RoutingConfig",
     "Severity",
+    "TopologicalCostModel",
     "UnresolvedRoutingDecision",
     "ValidationIssue",
     "ValidationOptions",

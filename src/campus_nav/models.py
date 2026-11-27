@@ -84,6 +84,7 @@ class Node:
     orientation_anchor: str | None
     arrival_cue: str | None
     surveyed_at: date | None
+    status: str = "READY"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -95,6 +96,7 @@ class Node:
             "orientation_anchor": self.orientation_anchor,
             "arrival_cue": self.arrival_cue,
             "surveyed_at": self.surveyed_at.isoformat() if self.surveyed_at else None,
+            "status": self.status,
         }
 
 
@@ -105,12 +107,14 @@ class Edge:
     id: str
     from_id: str
     to_id: str
-    length_m: float
+    length_m: float | None
     action: EdgeAction
     way_type: WayType
     landmarks: tuple[Landmark, ...]
     accessibility_note: str | None
     surveyed_at: date | None
+    routing_status: str = "READY"
+    unit_cost: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -123,6 +127,8 @@ class Edge:
             "landmarks": [landmark.to_dict() for landmark in self.landmarks],
             "accessibility_note": self.accessibility_note,
             "surveyed_at": self.surveyed_at.isoformat() if self.surveyed_at else None,
+            "routing_status": self.routing_status,
+            "unit_cost": self.unit_cost,
         }
 
 

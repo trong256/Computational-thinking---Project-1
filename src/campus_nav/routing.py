@@ -129,7 +129,37 @@ class DistanceCostModel:
     )
 
     def cost(self, edge: Edge, previous_edge: Edge | None) -> float:
+        if edge.routing_status in ("NEEDS_SURVEY", "REJECTED"):
+            raise NonPositiveEdgeCostError(
+                f"edge {edge.id!r} is not eligible for navigation (status={edge.routing_status})"
+            )
+        if edge.length_m is None or edge.length_m <= 0:
+            raise NonPositiveEdgeCostError(
+                f"edge {edge.id!r} has no measured distance for distance-based routing"
+            )
         return edge.length_m
+
+
+@dataclass(frozen=True)
+class TopologicalCostModel:
+    """Documented unit edge cost model for topological demo routing.
+
+    Used when physical distances are unmeasured in surveyed materials.
+    Excludes edges with routing_status != 'READY'.
+    """
+
+    name: str = "topological_unit_step_count"
+    provisional_notes: tuple[str, ...] = (
+        "topological_routing_unit_edge_cost",
+        "physical_distances_unmeasured_topological_route_only",
+    )
+
+    def cost(self, edge: Edge, previous_edge: Edge | None) -> float:
+        if edge.routing_status != "READY":
+            raise NonPositiveEdgeCostError(
+                f"edge {edge.id!r} is not eligible for navigation (status={edge.routing_status})"
+            )
+        return edge.unit_cost if (edge.unit_cost is not None and edge.unit_cost > 0) else 1.0
 
 
 PRD_C_WAY: dict[WayType, float] = {
@@ -236,8 +266,9 @@ class CampusGraph:
                 )
             if edge.from_id == edge.to_id:
                 raise GraphIntegrityError(f"edge {edge.id!r} is a self-loop")
-            if not math.isfinite(edge.length_m) or edge.length_m <= 0:
-                raise GraphIntegrityError(f"edge {edge.id!r} has a non-positive length")
+            if edge.length_m is not None:
+                if not math.isfinite(edge.length_m) or edge.length_m <= 0:
+                    raise GraphIntegrityError(f"edge {edge.id!r} has a non-positive length")
             self.edges[edge.id] = edge
             adjacency[edge.from_id].append(edge)
 
@@ -296,7 +327,12 @@ class NavigationEngine:
             return self._failure(
                 RouteStatus.INSTRUCTION_ERROR, origin_id, destination_id
             )
-        total_distance = sum(edge.length_m for edge in edges)
+        total_distance = sum(edge.length_m for edge in edges if edge.length_m is not None)
+        message_vi = (
+            "Tìm thấy tuyến khảo sát (định tuyến topo)."
+            if self.campus.provenance is Provenance.SURVEYED
+            else STATUS_MESSAGES_VI[RouteStatus.OK]
+        )
         provisional = tuple(
             dict.fromkeys(
                 (
@@ -311,7 +347,7 @@ class NavigationEngine:
             status=RouteStatus.OK,
             origin_id=origin_id,
             destination_id=destination_id,
-            message_vi=STATUS_MESSAGES_VI[RouteStatus.OK],
+            message_vi=message_vi,
             node_ids=node_ids,
             edge_ids=tuple(edge.id for edge in edges),
             total_distance_m=total_distance,
@@ -332,11 +368,18 @@ class NavigationEngine:
     def _failure(
         self, status: RouteStatus, origin_id: str, destination_id: str
     ) -> RouteResult:
+        if self.campus.provenance is Provenance.SURVEYED and status is RouteStatus.NO_ROUTE:
+            message_vi = (
+                "Tuyến đường giữa hai địa điểm này chưa được khảo sát thực địa đầy đủ "
+                "hoặc chưa đủ điều kiện an toàn tiếp cận. Vui lòng chọn tuyến khác."
+            )
+        else:
+            message_vi = STATUS_MESSAGES_VI[status]
         return RouteResult(
             status=status,
             origin_id=origin_id,
             destination_id=destination_id,
-            message_vi=STATUS_MESSAGES_VI[status],
+            message_vi=message_vi,
             cost_policy=self.cost_model.name,
             provisional=self.cost_model.provisional_notes,
             data_provenance=self.campus.provenance,
@@ -369,6 +412,8 @@ class NavigationEngine:
                 self.graph.edges[incoming_edge_id] if incoming_edge_id else None
             )
             for edge in self.graph.adjacency[node_id]:
+                if edge.routing_status != "READY":
+                    continue
                 step_cost = self.cost_model.cost(edge, previous_edge)
                 if not math.isfinite(step_cost) or step_cost <= 0:
                     raise NonPositiveEdgeCostError(
@@ -414,5 +459,6 @@ __all__ = [
     "RouteResult",
     "RouteStatus",
     "STATUS_MESSAGES_VI",
+    "TopologicalCostModel",
     "WeightedCostModel",
 ]

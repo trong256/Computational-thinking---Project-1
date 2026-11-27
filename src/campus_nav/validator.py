@@ -53,6 +53,7 @@ class ValidationOptions:
     enforce_poi_count: bool = False
     orphan_policy: OrphanPolicy = OrphanPolicy.SKIP
     require_reverse_edges: bool = False
+    allow_null_length: bool = False
 
 
 def _add(
@@ -346,14 +347,16 @@ def validate_campus_data(
     result.node_count = len(nodes_raw)
     result.edge_count = len(edges_raw)
 
-    if options.enforce_node_count and not (options.min_nodes <= result.node_count <= options.max_nodes):
+    should_enforce_node_count = options.enforce_node_count and (provenance is not Provenance.SURVEYED)
+    if should_enforce_node_count and not (options.min_nodes <= result.node_count <= options.max_nodes):
         _add(
             result,
             "NODE_COUNT",
             "nodes",
             f"Số nút phải nằm trong khoảng {options.min_nodes}-{options.max_nodes}; hiện có {result.node_count}.",
         )
-    if options.enforce_edge_count and not (options.min_edges <= result.edge_count <= options.max_edges):
+    should_enforce_edge_count = options.enforce_edge_count and (provenance is not Provenance.SURVEYED)
+    if should_enforce_edge_count and not (options.min_edges <= result.edge_count <= options.max_edges):
         _add(
             result,
             "EDGE_COUNT",
@@ -430,17 +433,23 @@ def validate_campus_data(
             reverse_pairs.add((from_id, to_id))
             connected_node_ids.update((from_id, to_id))
 
-        length_m = _parse_number(edge, "length_m", path, result)
-        if length_m is not None:
-            if length_m <= 0:
-                _add(result, "INVALID_LENGTH", f"{path}.length_m", "length_m phải lớn hơn 0.")
-            elif not math.isclose(length_m % 5, 0.0, abs_tol=1e-9):
-                _add(
-                    result,
-                    "INVALID_LENGTH_STEP",
-                    f"{path}.length_m",
-                    "length_m phải là bội số của 5 m.",
-                )
+        if "length_m" not in edge:
+            _add(result, "MISSING_FIELD", f"{path}.length_m", "Thiếu trường bắt buộc 'length_m'.")
+        elif edge["length_m"] is None:
+            if not options.allow_null_length and provenance is not Provenance.SURVEYED:
+                _add(result, "FIELD_TYPE", f"{path}.length_m", "'length_m' phải là số.")
+        else:
+            length_m = _parse_number(edge, "length_m", path, result)
+            if length_m is not None:
+                if length_m <= 0:
+                    _add(result, "INVALID_LENGTH", f"{path}.length_m", "length_m phải lớn hơn 0.")
+                elif not math.isclose(length_m % 5, 0.0, abs_tol=1e-9):
+                    _add(
+                        result,
+                        "INVALID_LENGTH_STEP",
+                        f"{path}.length_m",
+                        "length_m phải là bội số của 5 m.",
+                    )
 
         _required_enum(edge, "action", tuple(member.value for member in EdgeAction), path, result)
         _required_enum(edge, "way_type", tuple(member.value for member in WayType), path, result)

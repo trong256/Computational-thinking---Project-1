@@ -217,3 +217,13 @@ The following remain unresolved and are explicitly **not** pushed as verified:
 - They are **not** labeled as independently field-surveyed or accessibility-verified.
 - No distances, coordinates, or safety claims were fabricated.
 - The graph remains a topological rehearsal graph; `READY` edges are routing-eligible under the current policy, not certified safe routes.
+
+---
+
+## 8. Phase 3A Addendum — Edge Status Counts, 4th Routable Pair & Guidance Fixes (2026-11-26)
+
+Without altering the historical record above, Phase 3A verification clarifies two factual details in §4 and records subsequent guidance fixes:
+
+1. **Exact edge status breakdown (25 edges):** Reassigning `E07` (`N17→N09`) from `READY` to `NEEDS_SURVEY` and adding `E25` (`N17→N18`, `NEEDS_SURVEY`) shifted the active edge status counts from `11 READY / 10 NEEDS_SURVEY / 3 REJECTED` (24 edges) to **`10 READY` / `12 NEEDS_SURVEY` / `3 REJECTED` (25 edges)**.
+2. **Exact 4 `OK` POI pairs:** The 4th routable pair alongside `N01 → N11`, `N01 → N12`, and `N02 → N13` is **`N11 → N12` (`E14`)**.
+3. **Guidance integrity updates (Phase 3A):** Corrected `E13.action` (`turn_left_90` → `turn_right_90`) with explicit outer-branch cane guidance, aligned `E10` (`turn_right_90`) and preserved its bollard maneuver cues within the 30-word step limit, tightened `N10` and `N14` `orientation_anchor` texts to ≤30 words, and updated `metadata.branch_summary` (`B03` uses `E08`; `B04` notes `E08` remains `READY`). See `docs/PHASE_3A_GUIDANCE_INTEGRITY_REPORT.md`.

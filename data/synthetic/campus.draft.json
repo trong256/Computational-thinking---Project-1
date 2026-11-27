@@ -61,7 +61,7 @@
         "N18 (Lối vào Giảng đường 1 — owner-confirmed, not independently field-surveyed)"
       ],
       "NEEDS_SURVEY_branches": [
-        "B04 (GD1: N06->N17->N09 left path, N06->N09 right path, N17->N18 branch to GD1 entrance, all NEEDS_SURVEY)"
+        "B04 (GD1: N06->N17->N09 left path and N17->N18 branch to GD1 entrance are NEEDS_SURVEY; E08 N06->N09 right path remains READY)"
       ]
     }
   },
@@ -281,7 +281,7 @@
       ],
       "zone": "Khu vực Tòa B",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang đứng tại bồn cây trước Tòa B, quay mặt vào tường Tòa B. Chậu cây nằm ngay trước mặt, cần đi vòng qua chậu cây để tiến vào hành lang.",
+      "orientation_anchor": "Bạn đứng tại bồn cây trước Tòa B, quay mặt vào tường Tòa B. Chậu cây chắn ngay trước mặt, hãy đi vòng qua để vào hành lang.",
       "arrival_cue": "Bồn cây trước Tòa B, tường Tòa B phía sau. Đường lên hành lang Tòa B cao hơn mặt đường, hãy quay mặt vào tòa nhà khi bước lên.",
       "surveyed_at": "2026-11-12",
       "metadata": {
@@ -378,7 +378,7 @@
       ],
       "zone": "Khu vực Tòa B-F",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang đứng tại điểm giao Tòa B và Tòa F, trong hành lang Tòa F. Có thể đến đây bằng đường hành lang Tòa B thẳng hoặc đường ngoài rẽ trái vào hành lang.",
+      "orientation_anchor": "Bạn đứng tại điểm giao Tòa B và Tòa F trong hành lang Tòa F. Nơi đây nối thẳng hành lang Tòa B hoặc đường ngoài rẽ trái vào.",
       "arrival_cue": "Điểm giao Tòa B và Tòa F trong hành lang, tường gạch và cột tròn.",
       "surveyed_at": "2026-11-12",
       "metadata": {
@@ -748,12 +748,12 @@
       "from_id": "N09",
       "to_id": "N13",
       "length_m": null,
-      "action": "go_straight",
+      "action": "turn_right_90",
       "way_type": "sidewalk_curb",
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Từ N09 rẽ phải về hàng cột chắn inox, đi thẳng đến cột chắn, sau đó rẽ phải giữ cột chắn bên phải để đến lối vào hành lang Tòa A"
+          "text_vi": "hướng hàng cột chắn inox, đi thẳng tới cột chắn rồi rẽ phải giữ cột bên phải đến lối vào hành lang Tòa A"
         }
       ],
       "accessibility_note": "Mặt đường bằng phẳng, chú ý xe máy đậu trong bãi xe bên phải và cọc tiêu cảnh báo.",
@@ -837,15 +837,15 @@
       "from_id": "N08",
       "to_id": "N11",
       "length_m": null,
-      "action": "turn_left_90",
+      "action": "turn_right_90",
       "way_type": "sidewalk_curb",
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Tại N08 rẽ phải theo vỉa hè Tòa I, ghế đá bên trái, đi đến cửa Tòa I (N11)"
+          "text_vi": "vỉa hè Tòa I đến cửa Tòa I, ghế đá bên trái"
         }
       ],
-      "accessibility_note": "Lối đi vỉa hè có dãy ghế đá bên trái.",
+      "accessibility_note": "Nếu đi nhánh ngoài, tại N08 dùng gậy dò vỉa hè bên phải.",
       "surveyed_at": "2026-11-12",
       "metadata": {
         "excel_row": 17,
@@ -855,7 +855,7 @@
         ],
         "direction_semantics": "UNIDIRECTIONAL (No reverse edge surveyed)",
         "status": "VISUALLY_OBSERVED",
-        "correction_note": "2026-11-26: Owner confirmed turn right at N08 to reach N11."
+        "correction_note": "2026-11-26: Owner confirmed turn right at N08 on left branch (or locate right-side sidewalk with cane from outer branch) to reach N11; updated action from turn_left_90 to turn_right_90."
       }
     },
     {
