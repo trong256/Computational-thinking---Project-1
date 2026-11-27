@@ -22,18 +22,6 @@ import org.junit.Test
  */
 class SurveyedDatasetJourneyTest {
 
-    private val finalizedPois = listOf(
-        PoiSummary("N01", "Cổng phụ trái", listOf("cổng phụ trái", "cổng phụ 1", "cổng bên trái"), "Khu vực cổng phụ", true, "Trụ cổng sơn trắng và thanh chắn barrier tự động của Cổng phụ 1."),
-        PoiSummary("N02", "Cổng phụ phải", listOf("cổng phụ phải", "cổng phụ 2", "cổng bên phải"), "Khu vực cổng phụ", true, "Trụ cổng sơn trắng có đèn cầu và gờ tường của Cổng phụ 2."),
-        PoiSummary("N10", "Bồn cây trước Tòa B", listOf("bồn cây trước tòa b", "lối vào tòa b"), "Khu vực Tòa B", true, "Bồn cây trước Tòa B, tường Tòa B phía sau."),
-        PoiSummary("N11", "Lối vào Tòa I gần Tòa C", listOf("lối vào tòa i gần tòa c", "sảnh tòa i", "tòa i"), "Khu vực Tòa I", true, "Cửa vào Tòa I, dãy ghế đá và hành lang Tòa I."),
-        PoiSummary("N12", "Lối vào Tòa C", listOf("lối vào tòa c", "sảnh tòa c", "tòa c"), "Khu vực Tòa C", true, "Cửa vào hành lang Tòa C, đối diện Tòa I; bậc thang Tòa C ở phía trước."),
-        PoiSummary("N13", "Lối vào hành lang Tòa A", listOf("lối vào tòa a", "hành lang tòa a", "sảnh tòa a", "tòa a"), "Khu vực Tòa A", true, "Hàng cột chắn inox giữa bãi xe và lối vào hành lang mái vòm kiểu Pháp của Tòa A."),
-        PoiSummary("N14", "Giao Tòa B và Tòa F", listOf("giao tòa b và f", "ngã ba b f", "điểm nối b f"), "Khu vực Tòa B-F", true, "Điểm giao Tòa B và Tòa F trong hành lang, tường gạch và cột tròn."),
-        PoiSummary("N16", "Giao Tòa C và Tòa F", listOf("giao tòa c và f", "ngã ba c f", "điểm nối c f"), "Khu vực Tòa C-F", true, "Giao Tòa C và Tòa F, hai cột bê tông hai bên khi đi từ Tòa C."),
-        PoiSummary("N18", "Lối vào Giảng đường 1", listOf("lối vào giảng đường 1", "cửa giảng đường 1", "gd1"), "Khu vực Giảng đường 1", true, "Cửa chính Giảng đường 1 phía trước, tiếp cận thẳng từ lối rẽ ngang."),
-    )
-
     private class SurveyedBridgeFakeEngine(
         private var failLoadsRemaining: Int = 0,
     ) : NavigationEngine {
@@ -258,5 +246,19 @@ class SurveyedDatasetJourneyTest {
 
         vm.resetRoute()
         assertTrue(vm.state.value.destinationAvailability.isEmpty())
+    }
+
+    companion object {
+        private val finalizedPois = listOf(
+            PoiSummary("N01", "Cổng phụ trái", listOf("cổng phụ trái", "cổng phụ 1", "cổng bên trái"), "Khu vực cổng phụ", true, "Trụ cổng sơn trắng và thanh chắn barrier tự động của Cổng phụ 1."),
+            PoiSummary("N02", "Cổng phụ phải", listOf("cổng phụ phải", "cổng phụ 2", "cổng bên phải"), "Khu vực cổng phụ", true, "Trụ cổng sơn trắng có đèn cầu và gờ tường của Cổng phụ 2."),
+            PoiSummary("N10", "Bồn cây trước Tòa B", listOf("bồn cây trước tòa b", "lối vào tòa b"), "Khu vực Tòa B", true, "Bồn cây trước Tòa B, tường Tòa B phía sau."),
+            PoiSummary("N11", "Lối vào Tòa I gần Tòa C", listOf("lối vào tòa i gần tòa c", "sảnh tòa i", "tòa i"), "Khu vực Tòa I", true, "Cửa vào Tòa I, dãy ghế đá và hành lang Tòa I."),
+            PoiSummary("N12", "Lối vào Tòa C", listOf("lối vào tòa c", "sảnh tòa c", "tòa c"), "Khu vực Tòa C", true, "Cửa vào hành lang Tòa C, đối diện Tòa I; bậc thang Tòa C ở phía trước."),
+            PoiSummary("N13", "Lối vào hành lang Tòa A", listOf("lối vào tòa a", "hành lang tòa a", "sảnh tòa a", "tòa a"), "Khu vực Tòa A", true, "Hàng cột chắn inox giữa bãi xe và lối vào hành lang mái vòm kiểu Pháp của Tòa A."),
+            PoiSummary("N14", "Giao Tòa B và Tòa F", listOf("giao tòa b và f", "ngã ba b f", "điểm nối b f"), "Khu vực Tòa B-F", true, "Điểm giao Tòa B và Tòa F trong hành lang, tường gạch và cột tròn."),
+            PoiSummary("N16", "Giao Tòa C và Tòa F", listOf("giao tòa c và f", "ngã ba c f", "điểm nối c f"), "Khu vực Tòa C-F", true, "Giao Tòa C và Tòa F, hai cột bê tông hai bên khi đi từ Tòa C."),
+            PoiSummary("N18", "Lối vào Giảng đường 1", listOf("lối vào giảng đường 1", "cửa giảng đường 1", "gd1"), "Khu vực Giảng đường 1", true, "Cửa chính Giảng đường 1 phía trước, tiếp cận thẳng từ lối rẽ ngang."),
+        )
     }
 }
