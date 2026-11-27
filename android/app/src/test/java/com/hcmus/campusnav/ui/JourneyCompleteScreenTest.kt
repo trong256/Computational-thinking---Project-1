@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.hcmus.campusnav.R
 import com.hcmus.campusnav.navigation.PoiSummary
 import org.junit.Assert.assertFalse
@@ -57,8 +58,11 @@ class JourneyCompleteScreenTest {
         showScreen()
 
         composeRule.onNodeWithText("Bạn đã hoàn thành lộ trình").assertIsDisplayed()
-        composeRule.onNodeWithText("Thư viện").assertIsDisplayed()
+
+        // On compact screens, the context scrolls above the fixed actions.
+        composeRule.onNodeWithText("Thư viện").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Bạn đã xem hết 3 bước hướng dẫn của hành trình.")
+            .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithText("Hoàn tất").assertIsDisplayed()
         composeRule.onNodeWithText("Bắt đầu hành trình khác").assertIsDisplayed()

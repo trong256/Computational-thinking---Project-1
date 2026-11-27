@@ -462,8 +462,7 @@ fun ProvenanceInfo(
             bannerText = stringResource(R.string.unknown_banner)
         }
     }
-    val label = dataLabel.takeIf { it.isNotBlank() }
-        ?: stringResource(R.string.unknown_banner)
+    val label = dataLabel.ifBlank { bannerText }
 
     Surface(
         color = containerColor,
@@ -482,10 +481,12 @@ fun ProvenanceInfo(
                     fontWeight = FontWeight.Bold,
                 ),
             )
-            Text(
-                text = bannerText,
-                style = MaterialTheme.typography.bodySmall,
-            )
+            if (label != bannerText) {
+                Text(
+                    text = bannerText,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }
