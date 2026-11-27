@@ -28,8 +28,11 @@ class JourneyViewModel(
     val state: StateFlow<JourneyState> = _state.asStateFlow()
 
     private var calculationJob: Job? = null
+    private var reachabilityJob: Job? = null
     private var nextRequestId: Long = 0L
     private var activeRequestId: Long = 0L
+    private var nextAvailabilityRequestId: Long = 0L
+    private var activeAvailabilityRequestId: Long = 0L
 
     init {
         loadCampus()
@@ -41,6 +44,8 @@ class JourneyViewModel(
 
     fun loadCampus() {
         if (_state.value.isLoading) return
+        activeAvailabilityRequestId = ++nextAvailabilityRequestId
+        reachabilityJob?.cancel()
 
         scope.launch {
             _state.update {
@@ -50,6 +55,7 @@ class JourneyViewModel(
                     route = null,
                     currentStepIndex = 0,
                     errorMessage = null,
+                    destinationAvailability = emptyMap(),
                 )
             }
             try {
@@ -61,9 +67,14 @@ class JourneyViewModel(
                         provenance = campus.provenance,
                         costPolicy = campus.costPolicy,
                         pois = campus.pois,
+                        dataSha256 = campus.dataSha256,
                         isLoading = false,
                         errorMessage = null,
+                        destinationAvailability = emptyMap(),
                     )
+                }
+                _state.value.originId?.let { origin ->
+                    refreshDestinationAvailability(origin)
                 }
             } catch (error: NavigationEngineException) {
                 _state.update {
@@ -90,9 +101,12 @@ class JourneyViewModel(
     }
 
     fun selectOrigin(id: String) {
-        if (_state.value.originId != id) {
+        val originChanged = _state.value.originId != id
+        if (originChanged) {
             activeRequestId = ++nextRequestId
             calculationJob?.cancel()
+            activeAvailabilityRequestId = ++nextAvailabilityRequestId
+            reachabilityJob?.cancel()
         }
         _state.update {
             if (it.originId == id) it else it.copy(
@@ -102,7 +116,11 @@ class JourneyViewModel(
                 errorMessage = null,
                 isLoading = false,
                 journeyId = null,
+                destinationAvailability = emptyMap(),
             )
+        }
+        if (originChanged || _state.value.destinationAvailability.isEmpty()) {
+            refreshDestinationAvailability(id)
         }
     }
 
@@ -130,7 +148,12 @@ class JourneyViewModel(
     fun swapEndpoints() {
         activeRequestId = ++nextRequestId
         calculationJob?.cancel()
+        activeAvailabilityRequestId = ++nextAvailabilityRequestId
+        reachabilityJob?.cancel()
         _state.update { it.withSwappedEndpoints() }
+        _state.value.originId?.let { swappedOrigin ->
+            refreshDestinationAvailability(swappedOrigin)
+        }
     }
 
     fun findRoute() {
@@ -183,12 +206,11 @@ class JourneyViewModel(
                     if (requestId != activeRequestId) {
                         current
                     } else {
+                        // Route-calculation exceptions are treated as route
+                        // failures, not campus-data failures. The engine status
+                        // is left unchanged so the user can choose another
+                        // destination and calculate a new route.
                         current.copy(
-                            engineStatus = if (error is EngineDataException) {
-                                EngineStatus.ERROR
-                            } else {
-                                EngineStatus.UNAVAILABLE
-                            },
                             route = null,
                             currentStepIndex = 0,
                             isLoading = false,
@@ -202,7 +224,6 @@ class JourneyViewModel(
                         current
                     } else {
                         current.copy(
-                            engineStatus = EngineStatus.ERROR,
                             route = null,
                             currentStepIndex = 0,
                             isLoading = false,
@@ -244,6 +265,8 @@ class JourneyViewModel(
     fun resetRoute() {
         activeRequestId = ++nextRequestId
         calculationJob?.cancel()
+        activeAvailabilityRequestId = ++nextAvailabilityRequestId
+        reachabilityJob?.cancel()
         _state.update {
             it.copy(
                 originId = null,
@@ -253,6 +276,7 @@ class JourneyViewModel(
                 errorMessage = null,
                 isLoading = false,
                 journeyId = null,
+                destinationAvailability = emptyMap(),
             )
         }
     }
@@ -275,6 +299,46 @@ class JourneyViewModel(
                 isLoading = false,
                 journeyId = null,
             )
+        }
+        val currentState = _state.value
+        if (currentState.originId != null && currentState.destinationAvailability.isEmpty()) {
+            refreshDestinationAvailability(currentState.originId)
+        }
+    }
+
+    private fun refreshDestinationAvailability(originId: String) {
+        val snapshot = _state.value
+        if (snapshot.engineStatus != EngineStatus.READY || snapshot.pois.isEmpty() || originId.isBlank()) {
+            return
+        }
+        val destinationIds = snapshot.pois
+            .asSequence()
+            .map { it.id }
+            .filter { it != originId }
+            .toList()
+        if (destinationIds.isEmpty()) {
+            return
+        }
+
+        val requestId = ++nextAvailabilityRequestId
+        activeAvailabilityRequestId = requestId
+        reachabilityJob?.cancel()
+        reachabilityJob = scope.launch {
+            try {
+                val availability = engine.probeReachableDestinations(originId, destinationIds)
+                _state.update { current ->
+                    if (requestId != activeAvailabilityRequestId || current.originId != originId) {
+                        current
+                    } else {
+                        current.copy(destinationAvailability = availability)
+                    }
+                }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                // Non-fatal reachability metadata failure: leave availability empty so
+                // route lookup still runs normally when a destination is confirmed.
+            }
         }
     }
 

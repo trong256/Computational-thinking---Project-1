@@ -237,8 +237,15 @@ object VoiceNavigatorPalette {
     val Text = Color(0xFFF3F7FF)
     val Muted = Color(0xFFAEC1D6)
     val BorderDivider = Color(0xFF354C65)
+    val ControlOutline = Color(0xFF6E89A8)
     val OnAccent = Color(0xFF062737)
     val Success = Color(0xFF76DDF0)
+    val CautionContainer = Color(0xFF3E2800)
+    val OnCautionContainer = Color(0xFFFFDDB0)
+    val CautionBorder = Color(0xFF8F681E)
+    val InfoContainer = Color(0xFF0E2F66)
+    val OnInfoContainer = Color(0xFFDCE8FD)
+    val InfoBorder = Color(0xFF3E6BB8)
 }
 
 val LocalVoiceNavigatorPalette = staticCompositionLocalOf { VoiceNavigatorPalette }

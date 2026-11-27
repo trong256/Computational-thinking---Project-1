@@ -9,17 +9,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +49,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -50,7 +57,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hcmus.campusnav.R
+import com.hcmus.campusnav.navigation.DestinationAvailability
 import com.hcmus.campusnav.navigation.PoiSummary
+import com.hcmus.campusnav.state.EngineStatus
 
 /**
  * Full-screen accessible POI Location Picker.
@@ -68,32 +77,52 @@ fun LocationPickerScreen(
     selectedId: String?,
     otherEndpointId: String?,
     onSelect: (String) -> Unit,
+    engineStatus: EngineStatus = EngineStatus.READY,
+    onRetryLoadCampus: () -> Unit = {},
     modifier: Modifier = Modifier,
+    destinationStatuses: Map<String, DestinationAvailability> = emptyMap(),
 ) {
     val palette = MaterialTheme.voicePalette
     val focusManager = LocalFocusManager.current
-    var searchQuery by remember { mutableStateOf("") }
-    var currentSelection by remember { mutableStateOf(selectedId) }
-    var confirmationPoi by remember { mutableStateOf<PoiSummary?>(null) }
+    var searchQuery by rememberSaveable(target) { mutableStateOf("") }
+    var currentSelection by rememberSaveable(target, selectedId) { mutableStateOf(selectedId) }
+    var confirmationPoiId by rememberSaveable(target) { mutableStateOf<String?>(null) }
+    val confirmationPoi = remember(confirmationPoiId, pois) {
+        pois.firstOrNull { it.id == confirmationPoiId }
+    }
 
     val titleText = if (target == VoiceInputTarget.ORIGIN) {
         stringResource(R.string.select_origin_title)
     } else {
         stringResource(R.string.select_destination_title)
     }
+    val pickerPaneTitle = stringResource(R.string.choose_poi)
     val confirmationPaneTitle = stringResource(R.string.poi_confirmation_pane_title)
 
     // From the confirmation state, system Back returns to the list instead of
     // leaving the picker. The parent BackHandler still handles the list state.
     BackHandler(enabled = confirmationPoi != null) {
-        confirmationPoi = null
+        confirmationPoiId = null
     }
 
-    val filteredPois = remember(searchQuery, pois) {
-        if (searchQuery.isBlank()) {
+    val filteredPois = remember(searchQuery, pois, target, destinationStatuses, otherEndpointId) {
+        val matches = if (searchQuery.isBlank()) {
             pois
         } else {
             pois.filter { poi -> VietnameseTextMatcher.matches(searchQuery, poi) }
+        }
+        if (target == VoiceInputTarget.DESTINATION && destinationStatuses.isNotEmpty()) {
+            matches.sortedWith(
+                compareBy { poi ->
+                    when {
+                        poi.id == otherEndpointId -> 2
+                        destinationStatuses[poi.id]?.reachable == true -> 0
+                        else -> 1
+                    }
+                },
+            )
+        } else {
+            matches
         }
     }
 
@@ -103,225 +132,334 @@ fun LocationPickerScreen(
         }
     }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
-            // Mark the confirmation state as a pane change so TalkBack can
-            // start at the first control instead of treating it as an
-            // in-place list update.
+            .imePadding()
+            // Distinguish picker and confirmation pane titles from the heading,
+            // and announce confirmation entry as a pane change.
             .semantics {
-                if (confirmationPoi != null) {
-                    paneTitle = confirmationPaneTitle
+                paneTitle = if (confirmationPoi != null) {
+                    confirmationPaneTitle
+                } else {
+                    pickerPaneTitle
                 }
-            }
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            },
+        contentAlignment = Alignment.TopCenter,
     ) {
-        VoiceNavHeader(
-            title = titleText,
-            titleSemantics = confirmationPoi == null,
-        )
-
-        val selectedPoi = confirmationPoi
-        if (selectedPoi != null) {
-            SelectedPoiConfirmation(
-                poi = selectedPoi,
-                onConfirm = { onSelect(selectedPoi.id) },
-                onChooseAgain = {
-                    confirmationPoi = null
-                },
-                modifier = Modifier.weight(1f),
+        Column(
+            modifier = Modifier
+                .widthIn(max = rememberResponsiveMaxWidth())
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+        ) {
+            VoiceNavHeader(
+                title = titleText,
+                titleSemantics = confirmationPoi == null,
             )
-        } else {
+
+            val selectedPoi = confirmationPoi
+            if (selectedPoi != null) {
+                SelectedPoiConfirmation(
+                    poi = selectedPoi,
+                    onConfirm = { onSelect(selectedPoi.id) },
+                    onChooseAgain = {
+                        confirmationPoiId = null
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
             Spacer(Modifier.height(8.dp))
 
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = {
-                    Text(
-                        text = stringResource(R.string.search_poi_hint),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = palette.Muted,
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_search),
-                        contentDescription = null,
-                        tint = palette.Muted,
-                        modifier = Modifier.size(24.dp),
-                    )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(
-                            onClick = { searchQuery = "" },
-                            modifier = Modifier.size(48.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_close),
-                                contentDescription = stringResource(R.string.clear_search),
-                                tint = palette.Muted,
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                shape = RoundedCornerShape(10.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = palette.Text,
-                    unfocusedTextColor = palette.Text,
-                    focusedBorderColor = palette.Accent,
-                    unfocusedBorderColor = palette.BorderDivider,
-                    focusedContainerColor = palette.Surface,
-                    unfocusedContainerColor = palette.Surface,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp),
-            )
+            if (pois.isEmpty()) {
+                // Distinguish loading, error, and empty campus data; never show
+                // an empty search field or list that could be mistaken for a
+                // valid alternative.
+                val statusText = when {
+                    engineStatus == EngineStatus.STARTING -> stringResource(R.string.voice_engine_loading)
+                    engineStatus == EngineStatus.ERROR || engineStatus == EngineStatus.UNAVAILABLE ->
+                        stringResource(R.string.voice_engine_unavailable)
+                    else -> stringResource(R.string.no_pois)
+                }
+                val showRetry = engineStatus != EngineStatus.STARTING
 
-            Spacer(Modifier.height(16.dp))
-
-            if (filteredPois.isEmpty()) {
-                Box(
+                Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                 ) {
                     Text(
-                        text = stringResource(R.string.no_matching_pois, searchQuery),
+                        text = statusText,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = palette.Muted,
+                        color = palette.Text,
                         textAlign = TextAlign.Center,
                     )
+                    if (showRetry) {
+                        VoiceNavButton(
+                            text = stringResource(R.string.retry),
+                            onClick = onRetryLoadCampus,
+                            isPrimary = false,
+                        )
+                    }
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentPadding = PaddingValues(bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    groupedPois.forEach { (zoneName, zonePois) ->
-                        item(key = "header_$zoneName") {
-                            Text(
-                                text = zoneName.uppercase(),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                                color = palette.Muted,
-                                modifier = Modifier
-                                    .padding(top = 8.dp, bottom = 4.dp)
-                                    .semantics { heading() },
-                            )
-                        }
-
-                        items(
-                            items = zonePois,
-                            key = { it.id },
-                        ) { poi ->
-                            val isSelected = poi.id == currentSelection
-                            val isOtherEndpoint = poi.id == otherEndpointId
-                            val selectedStateLabel = stringResource(R.string.poi_selected_state)
-
-                            val otherEndpointLabel = if (target == VoiceInputTarget.ORIGIN) {
-                                "Điểm đến hiện tại"
-                            } else {
-                                "Điểm xuất phát hiện tại"
-                            }
-
-                            val accessibleName = buildString {
-                                append(poi.nameVi)
-                                if (poi.zone.isNotBlank()) {
-                                    append(", ${poi.zone}")
-                                }
-                                when {
-                                    isOtherEndpoint -> append(". $otherEndpointLabel")
-                                    isSelected -> append(". $selectedStateLabel")
-                                }
-                            }
-
-                            val containerColor = if (isSelected) palette.Raised else palette.Surface
-                            val border = if (isSelected) {
-                                BorderStroke(2.dp, palette.Accent)
-                            } else {
-                                BorderStroke(1.dp, palette.BorderDivider.copy(alpha = 0.5f))
-                            }
-
-                            Surface(
-                                onClick = {
-                                    if (!isOtherEndpoint) {
-                                        currentSelection = poi.id
-                                        confirmationPoi = poi
-                                    }
-                                },
-                                enabled = !isOtherEndpoint,
-                                shape = RoundedCornerShape(14.dp),
-                                color = containerColor,
-                                border = border,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 72.dp)
-                                    .semantics {
-                                        role = Role.RadioButton
-                                        contentDescription = accessibleName
-                                    },
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    label = {
+                        Text(
+                            text = stringResource(R.string.search_poi_label),
+                            color = palette.Muted,
+                        )
+                    },
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.search_poi_hint),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = palette.Muted,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_search),
+                            contentDescription = null,
+                            tint = palette.Muted,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = { searchQuery = "" },
+                                modifier = Modifier.size(48.dp),
                             ) {
-                                Row(
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_close),
+                                    contentDescription = stringResource(R.string.clear_search),
+                                    tint = palette.Muted,
+                                )
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = palette.Text,
+                        unfocusedTextColor = palette.Text,
+                        focusedBorderColor = palette.Accent,
+                        unfocusedBorderColor = palette.ControlOutline,
+                        focusedContainerColor = palette.Surface,
+                        unfocusedContainerColor = palette.Surface,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp),
+                )
+
+                if (target == VoiceInputTarget.DESTINATION && destinationStatuses.isNotEmpty()) {
+                    val candidatePois = pois.filter { it.id != otherEndpointId }
+                    val reachableCount = candidatePois.count {
+                        destinationStatuses[it.id]?.reachable == true
+                    }
+                    val unavailableCount = (candidatePois.size - reachableCount).coerceAtLeast(0)
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = if (reachableCount > 0) {
+                            stringResource(
+                                R.string.destination_availability_summary,
+                                reachableCount,
+                                unavailableCount,
+                            )
+                        } else {
+                            stringResource(
+                                R.string.destination_availability_none,
+                                unavailableCount,
+                            )
+                        },
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                        color = if (reachableCount > 0) palette.Accent else palette.Muted,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                if (filteredPois.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.no_matching_pois, searchQuery),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = palette.Muted,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentPadding = PaddingValues(bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        groupedPois.forEach { (zoneName, zonePois) ->
+                            item(key = "header_$zoneName") {
+                                Text(
+                                    text = zoneName.uppercase(),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                    ),
+                                    color = palette.Muted,
+                                    modifier = Modifier
+                                        .padding(top = 8.dp, bottom = 4.dp)
+                                        .semantics { heading() },
+                                )
+                            }
+
+                            items(
+                                items = zonePois,
+                                key = { it.id },
+                            ) { poi ->
+                                val isSelected = poi.id == currentSelection
+                                val isOtherEndpoint = poi.id == otherEndpointId
+                                val selectedStateLabel = stringResource(R.string.poi_selected_state)
+                                val availability = if (
+                                    target == VoiceInputTarget.DESTINATION && !isOtherEndpoint
+                                ) {
+                                    destinationStatuses[poi.id]
+                                } else {
+                                    null
+                                }
+                                val availabilityLabel = availability?.let { status ->
+                                    if (status.reachable) {
+                                        stringResource(
+                                            R.string.destination_available_badge,
+                                            status.stepCount,
+                                        )
+                                    } else {
+                                        stringResource(R.string.destination_unavailable_badge)
+                                    }
+                                }
+
+                                val otherEndpointLabel = if (target == VoiceInputTarget.ORIGIN) {
+                                    "Điểm đến hiện tại"
+                                } else {
+                                    "Điểm xuất phát hiện tại"
+                                }
+
+                                val accessibleName = buildString {
+                                    append(poi.nameVi)
+                                    if (poi.zone.isNotBlank()) {
+                                        append(", ${poi.zone}")
+                                    }
+                                    if (!availabilityLabel.isNullOrBlank()) {
+                                        append(", $availabilityLabel")
+                                    }
+                                    when {
+                                        isOtherEndpoint -> append(". $otherEndpointLabel")
+                                        isSelected -> append(". $selectedStateLabel")
+                                    }
+                                }
+
+                                val containerColor = if (isSelected) palette.Raised else palette.Surface
+                                val border = if (isSelected) {
+                                    BorderStroke(2.dp, palette.Accent)
+                                } else {
+                                    BorderStroke(1.dp, palette.ControlOutline.copy(alpha = 0.75f))
+                                }
+
+                                Surface(
+                                    onClick = {
+                                        if (!isOtherEndpoint) {
+                                            currentSelection = poi.id
+                                            confirmationPoiId = poi.id
+                                        }
+                                    },
+                                    enabled = !isOtherEndpoint,
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = containerColor,
+                                    border = border,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                        .heightIn(min = 72.dp)
+                                        .semantics {
+                                            role = Role.RadioButton
+                                            selected = isSelected
+                                            contentDescription = accessibleName
+                                        },
                                 ) {
-                                    Icon(
-                                        painter = painterResource(
-                                            if (target == VoiceInputTarget.ORIGIN) {
-                                                R.drawable.ic_origin_marker
-                                            } else {
-                                                R.drawable.ic_dest_marker
-                                            },
-                                        ),
-                                        contentDescription = null,
-                                        tint = if (isSelected) palette.Accent else palette.Muted,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = poi.nameVi,
-                                            style = MaterialTheme.typography.titleMedium.copy(
-                                                fontSize = 17.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                            ),
-                                            color = if (isOtherEndpoint) palette.Muted else palette.Text,
-                                        )
-                                        Text(
-                                            text = when {
-                                                isOtherEndpoint -> otherEndpointLabel
-                                                isSelected -> selectedStateLabel
-                                                poi.zone.isNotBlank() -> poi.zone
-                                                else -> "Khuôn viên"
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (isSelected) palette.Accent else palette.Muted,
-                                        )
-                                    }
-
-                                    if (isSelected) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.ic_check),
+                                            painter = painterResource(
+                                                if (target == VoiceInputTarget.ORIGIN) {
+                                                    R.drawable.ic_origin_marker
+                                                } else {
+                                                    R.drawable.ic_dest_marker
+                                                }
+                                            ),
                                             contentDescription = null,
-                                            tint = palette.Accent,
+                                            tint = if (isSelected) palette.Accent else palette.Muted,
                                             modifier = Modifier.size(24.dp),
                                         )
+
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = poi.nameVi,
+                                                style = MaterialTheme.typography.titleMedium.copy(
+                                                    fontSize = 17.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                ),
+                                                color = if (isOtherEndpoint) palette.Muted else palette.Text,
+                                            )
+                                            Text(
+                                                text = when {
+                                                    isOtherEndpoint -> otherEndpointLabel
+                                                    isSelected && !availabilityLabel.isNullOrBlank() ->
+                                                        "$selectedStateLabel · $availabilityLabel"
+                                                    isSelected -> selectedStateLabel
+                                                    poi.zone.isNotBlank() && !availabilityLabel.isNullOrBlank() ->
+                                                        "${poi.zone} · $availabilityLabel"
+                                                    !availabilityLabel.isNullOrBlank() -> availabilityLabel
+                                                    poi.zone.isNotBlank() -> poi.zone
+                                                    else -> "Khuôn viên"
+                                                },
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = when {
+                                                    isSelected -> palette.Accent
+                                                    availability?.reachable == true -> palette.Accent
+                                                    else -> palette.Muted
+                                                },
+                                            )
+                                        }
+
+                                        if (isSelected) {
+                                            Icon(
+                                                painter = painterResource(R.drawable.ic_check),
+                                                contentDescription = null,
+                                                tint = palette.Accent,
+                                                modifier = Modifier.size(24.dp),
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -330,6 +468,7 @@ fun LocationPickerScreen(
                 }
             }
         }
+    }
     }
 }
 
@@ -341,11 +480,13 @@ private fun SelectedPoiConfirmation(
     modifier: Modifier = Modifier,
 ) {
     val palette = MaterialTheme.voicePalette
+    val scrollState = rememberScrollState()
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 8.dp),
+            .verticalScroll(scrollState)
+            .padding(top = 8.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

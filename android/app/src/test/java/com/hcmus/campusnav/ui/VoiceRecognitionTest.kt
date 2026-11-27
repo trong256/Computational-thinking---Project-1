@@ -176,4 +176,45 @@ class VoiceRecognitionTest {
             voiceFailureForSpeechError(-1),
         )
     }
+
+    @Test
+    fun `finalized nine surveyed POIs resolve cleanly without N11-N12 collision`() {
+        val surveyedPois = listOf(
+            PoiSummary("N01", "Cổng phụ trái", listOf("cổng phụ trái", "cổng phụ 1", "cổng bên trái"), "Khu vực cổng phụ", true, null),
+            PoiSummary("N02", "Cổng phụ phải", listOf("cổng phụ phải", "cổng phụ 2", "cổng bên phải"), "Khu vực cổng phụ", true, null),
+            PoiSummary("N10", "Bồn cây trước Tòa B", listOf("bồn cây trước tòa b", "lối vào tòa b"), "Khu vực Tòa B", true, null),
+            PoiSummary("N11", "Lối vào Tòa I gần Tòa C", listOf("lối vào tòa i gần tòa c", "sảnh tòa i", "tòa i"), "Khu vực Tòa I", true, null),
+            PoiSummary("N12", "Lối vào Tòa C", listOf("lối vào tòa c", "sảnh tòa c", "tòa c"), "Khu vực Tòa C", true, null),
+            PoiSummary("N13", "Lối vào hành lang Tòa A", listOf("lối vào tòa a", "hành lang tòa a", "sảnh tòa a", "tòa a"), "Khu vực Tòa A", true, null),
+            PoiSummary("N14", "Giao Tòa B và Tòa F", listOf("giao tòa b và f", "ngã ba b f", "điểm nối b f"), "Khu vực Tòa B-F", true, null),
+            PoiSummary("N16", "Giao Tòa C và Tòa F", listOf("giao tòa c và f", "ngã ba c f", "điểm nối c f"), "Khu vực Tòa C-F", true, null),
+            PoiSummary("N18", "Lối vào Giảng đường 1", listOf("lối vào giảng đường 1", "cửa giảng đường 1", "gd1"), "Khu vực Giảng đường 1", true, null),
+        )
+
+        for (poi in surveyedPois) {
+            val byName = VoiceRecognitionMatcher.match(poi.nameVi, surveyedPois)
+            assertTrue("Expected Matched for ${poi.id} name", byName is VoiceMatchResult.Matched)
+            assertEquals(poi.id, (byName as VoiceMatchResult.Matched).poi.id)
+
+            val byId = VoiceRecognitionMatcher.match(poi.id, surveyedPois)
+            assertTrue("Expected Matched for ${poi.id} id", byId is VoiceMatchResult.Matched)
+            assertEquals(poi.id, (byId as VoiceMatchResult.Matched).poi.id)
+        }
+
+        val n11ToN12ByName = VoiceRecognitionMatcher.match("Lối vào Tòa C", surveyedPois, excludedPoiId = "N11")
+        assertTrue(n11ToN12ByName is VoiceMatchResult.Matched)
+        assertEquals("N12", (n11ToN12ByName as VoiceMatchResult.Matched).poi.id)
+
+        val n11ToN12ByAlias = VoiceRecognitionMatcher.match("sanh toa c", surveyedPois, excludedPoiId = "N11")
+        assertTrue(n11ToN12ByAlias is VoiceMatchResult.Matched)
+        assertEquals("N12", (n11ToN12ByAlias as VoiceMatchResult.Matched).poi.id)
+
+        val gd1 = VoiceRecognitionMatcher.match("gd1", surveyedPois, excludedPoiId = "N02")
+        assertTrue(gd1 is VoiceMatchResult.Matched)
+        assertEquals("N18", (gd1 as VoiceMatchResult.Matched).poi.id)
+
+        assertSame(VoiceMatchResult.Ambiguous, VoiceRecognitionMatcher.match("cổng phụ", surveyedPois))
+        assertSame(VoiceMatchResult.Ambiguous, VoiceRecognitionMatcher.match("tòa c", surveyedPois))
+        assertSame(VoiceMatchResult.NoMatchingPoi, VoiceRecognitionMatcher.match("N17", surveyedPois))
+    }
 }

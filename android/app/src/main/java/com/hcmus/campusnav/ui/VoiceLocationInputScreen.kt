@@ -21,13 +21,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -93,7 +99,9 @@ fun VoiceLocationInputScreen(
     engineErrorMessage: String? = null,
     onLocationConfirmed: (String) -> Unit,
     onOpenListPicker: () -> Unit,
+    onRetryEngine: () -> Unit = {},
     modifier: Modifier = Modifier,
+    datasetSummary: String? = null,
 ) {
     val context = LocalContext.current
     val palette = MaterialTheme.voicePalette
@@ -117,21 +125,30 @@ fun VoiceLocationInputScreen(
         stringResource(R.string.tap_to_speak_dest)
     }
 
-    val paneTitleText = screenTitle
+    val paneTitleText = if (target == VoiceInputTarget.ORIGIN) {
+        stringResource(R.string.select_origin_title)
+    } else {
+        stringResource(R.string.select_destination_title)
+    }
+    val scrollState = rememberScrollState()
 
     // Startup data loading or failure is surfaced here rather than being
     // hidden behind an indefinite splash. The origin remains in state for
     // route calculation and endpoint-conflict detection, but is not repeated
     // as extra visible content on the destination screen.
-    val dataStatusMessage = when (engineStatus) {
-        EngineStatus.STARTING -> stringResource(R.string.voice_engine_loading)
-        EngineStatus.ERROR,
-        EngineStatus.UNAVAILABLE -> engineErrorMessage?.takeIf { it.isNotBlank() }
-            ?: stringResource(R.string.voice_engine_unavailable)
-        EngineStatus.READY -> null
+    val dataStatusMessage = when {
+        engineStatus == EngineStatus.STARTING -> stringResource(R.string.voice_engine_loading)
+        engineStatus == EngineStatus.ERROR || engineStatus == EngineStatus.UNAVAILABLE ->
+            engineErrorMessage?.takeIf { it.isNotBlank() }
+                ?: stringResource(R.string.voice_engine_unavailable)
+        pois.isEmpty() -> stringResource(R.string.no_pois)
+        else -> null
     }
     val isDataError = engineStatus == EngineStatus.ERROR ||
         engineStatus == EngineStatus.UNAVAILABLE
+    val isCampusDataEmpty = engineStatus == EngineStatus.READY && pois.isEmpty()
+    val hasUsablePois = pois.isNotEmpty()
+    val showMainInput = engineStatus == EngineStatus.READY && hasUsablePois
 
     fun showFailure(failure: VoiceFailure) {
         attemptTracker.invalidate()
@@ -314,130 +331,193 @@ fun VoiceLocationInputScreen(
         MicState.IDLE -> statusMessage.ifBlank { dataStatusMessage.orEmpty() }
     }
 
-    Column(
+    val showLoadingSpinner =
+        (engineStatus == EngineStatus.STARTING && micState == MicState.IDLE) ||
+            micState == MicState.PROCESSING
+
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
-            .semantics { paneTitle = paneTitleText }
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
+            .semantics { paneTitle = paneTitleText },
+        contentAlignment = Alignment.TopCenter,
     ) {
-        // Top Header
-        Column(modifier = Modifier.fillMaxWidth()) {
-            VoiceNavHeader(
-                title = screenTitle,
-                titleSemantics = false,
-            )
-        }
-
-        // Center Area: Large Microphone Button & Guidance States
         Column(
+            modifier = Modifier
+                .widthIn(max = rememberResponsiveMaxWidth())
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Hero Title
-            Text(
-                text = screenTitle,
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                color = palette.Text,
-                textAlign = TextAlign.Center,
+            // Center Area: Hero Question, Microphone Button & Guidance States.
+            // Vertically scrollable so 200% font scaling and landscape viewports
+            // never clip the microphone or recognition confirmation action.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .padding(horizontal = 8.dp)
-                    .semantics { heading() },
-            )
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(scrollState),
+            ) {
+                if (target == VoiceInputTarget.ORIGIN && showMainInput && micState != MicState.RECOGNIZED) {
+                    Text(
+                        text = stringResource(R.string.rehearsal_purpose_subtitle),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                        color = palette.Muted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
 
-            if (micState != MicState.RECOGNIZED) {
-                Spacer(Modifier.height(8.dp))
-                // Static explanatory content: accessible through normal
-                // traversal, never a live region.
+                // Single Hero Question Heading (no duplicate top-bar question).
                 Text(
-                    text = guideHint,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                    color = palette.Muted,
+                    text = screenTitle,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 28.sp,
+                        lineHeight = 36.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = palette.Text,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp)
+                        .semantics { heading() },
+                )
+
+                if (showMainInput && micState != MicState.RECOGNIZED) {
+                    Spacer(Modifier.height(8.dp))
+                    // Static explanatory content: accessible through normal
+                    // traversal, never a live region.
+                    Text(
+                        text = guideHint,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                        color = palette.Muted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                    )
+                    if (!datasetSummary.isNullOrBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = datasetSummary,
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                            color = palette.Muted,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // Dynamic status and error area. Only this stable node is a live
+                // region, and it never contains the static onboarding paragraph.
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = if (dynamicStatus.isBlank()) 0.dp else 56.dp)
                         .padding(horizontal = 16.dp),
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            // Dynamic status and error area. Only this stable node is a live
-            // region, and it never contains the static onboarding paragraph.
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = if (dynamicStatus.isBlank()) 0.dp else 56.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = dynamicStatus,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = 16.sp,
-                        fontWeight = when {
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (showLoadingSpinner) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = palette.Accent,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    Text(
+                        text = dynamicStatus,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = 16.sp,
+                            fontWeight = when {
+                                micState == MicState.LISTENING ||
+                                    micState == MicState.PROCESSING ||
+                                    micState == MicState.ERROR -> FontWeight.SemiBold
+                                micState == MicState.IDLE && dataStatusMessage != null && isDataError -> FontWeight.SemiBold
+                                else -> FontWeight.Normal
+                            },
+                        ),
+                        color = when {
+                            micState == MicState.ERROR -> palette.Text
+                            micState == MicState.IDLE && isDataError -> palette.Text
                             micState == MicState.LISTENING ||
                                 micState == MicState.PROCESSING ||
-                                micState == MicState.ERROR -> FontWeight.SemiBold
-                            micState == MicState.IDLE && dataStatusMessage != null && isDataError -> FontWeight.SemiBold
-                            else -> FontWeight.Normal
+                                micState == MicState.RECOGNIZED -> palette.Accent
+                            micState == MicState.IDLE && dataStatusMessage != null -> palette.Accent
+                            else -> palette.Muted
                         },
-                    ),
-                    color = when {
-                        micState == MicState.ERROR -> palette.Text
-                        micState == MicState.IDLE && isDataError -> palette.Text
-                        micState == MicState.LISTENING ||
-                            micState == MicState.PROCESSING ||
-                            micState == MicState.RECOGNIZED -> palette.Accent
-                        micState == MicState.IDLE && dataStatusMessage != null -> palette.Accent
-                        else -> palette.Muted
-                    },
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .semantics { liveRegion = LiveRegionMode.Polite },
-                )
-            }
-
-            Spacer(Modifier.height(24.dp))
-
-            // Large Microphone Button
-            VoiceMicButton(
-                isListening = micState == MicState.LISTENING,
-                onClick = { handleMicClick() },
-            )
-
-            Spacer(Modifier.height(24.dp))
-
-            // Recognized Success Card
-            AnimatedVisibility(
-                visible = micState == MicState.RECOGNIZED && recognizedPoi != null,
-                enter = fadeIn(),
-                exit = fadeOut(),
-            ) {
-                recognizedPoi?.let { poi ->
-                    RecognizedPlaceConfirmation(
-                        poi = poi,
-                        onConfirm = { onLocationConfirmed(poi.id) },
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
-            }
-        }
 
-        // Bottom Action: The single, always available list fallback.
-        Column(modifier = Modifier.fillMaxWidth()) {
-            VoiceNavButton(
-                text = stringResource(R.string.choose_from_list),
-                onClick = onOpenListPicker,
-                isPrimary = false,
-                contentDescription = stringResource(R.string.choose_from_list_description),
-            )
-            Spacer(Modifier.height(8.dp))
+                // Campus-data failure or empty state: a clear retry action and no
+                // misleading mic/list fallback.
+                if (isDataError || isCampusDataEmpty) {
+                    Spacer(Modifier.height(16.dp))
+                    VoiceNavButton(
+                        text = stringResource(R.string.retry),
+                        onClick = onRetryEngine,
+                        isPrimary = false,
+                    )
+                }
+
+                if (showMainInput) {
+                    Spacer(Modifier.height(24.dp))
+
+                    // Large Microphone Button
+                    VoiceMicButton(
+                        isListening = micState == MicState.LISTENING,
+                        enabled = micState != MicState.PROCESSING,
+                        isProcessing = micState == MicState.PROCESSING,
+                        onClick = { handleMicClick() },
+                    )
+
+                    Spacer(Modifier.height(24.dp))
+
+                    // Recognized Success Card
+                    AnimatedVisibility(
+                        visible = micState == MicState.RECOGNIZED && recognizedPoi != null,
+                        enter = fadeIn(),
+                        exit = fadeOut(),
+                    ) {
+                        recognizedPoi?.let { poi ->
+                            RecognizedPlaceConfirmation(
+                                poi = poi,
+                                onConfirm = { onLocationConfirmed(poi.id) },
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Bottom Action: list fallback only when usable POIs are available.
+            if (showMainInput) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    VoiceNavButton(
+                        text = stringResource(R.string.choose_from_list),
+                        onClick = onOpenListPicker,
+                        isPrimary = false,
+                        contentDescription = stringResource(R.string.choose_from_list_description),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
         }
     }
 }

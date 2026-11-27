@@ -77,9 +77,9 @@ android {
 
     sourceSets {
         getByName("main") {
-            // The existing synthetic fixture is the only data source for this foundation.
-            // Do not copy or invent campus data here.
+            // Bundles both the synthetic demo fixture and verified real surveyed campus data.
             assets.srcDir(rootProject.projectDir.resolve("../data/synthetic"))
+            assets.srcDir(rootProject.projectDir.resolve("../data/surveyed"))
         }
     }
 }

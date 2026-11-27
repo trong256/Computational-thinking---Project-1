@@ -9,6 +9,11 @@ interface NavigationEngine {
     suspend fun loadCampus(): CampusSnapshot
 
     suspend fun findRoute(originId: String, destinationId: String): RouteResultDto
+
+    suspend fun probeReachableDestinations(
+        originId: String,
+        destinationIds: List<String>,
+    ): Map<String, DestinationAvailability> = emptyMap()
 }
 
 sealed class NavigationEngineException(

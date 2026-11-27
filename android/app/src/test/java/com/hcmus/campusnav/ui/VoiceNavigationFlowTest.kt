@@ -221,7 +221,7 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
-    fun `demo and synthetic warning labels are removed from public screen files`() {
+    fun `demo warning labels are removed from public screen files`() {
         val screenFiles = listOf(
             resolveSourceFile("ui/VoiceLocationInputScreen.kt"),
             resolveSourceFile("ui/LocationPickerScreen.kt"),
@@ -239,10 +239,6 @@ class VoiceNavigationFlowTest {
             assertFalse(
                 "${file.name} must not contain demo notice banner",
                 text.contains("BẢN DEMO"),
-            )
-            assertFalse(
-                "${file.name} must not contain synthetic banner",
-                text.contains("synthetic_banner"),
             )
         }
     }
@@ -294,20 +290,20 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
-    fun `step guidance announces through its pane title instead of a live region`() {
+    fun `step guidance announces through a single polite live region with a static pane title`() {
         val guidanceFile = resolveSourceFile("ui/StepGuidanceScreen.kt")
         val content = guidanceFile.readText()
 
         assertTrue(
-            "Step summary must be carried by the pane title",
-            content.contains("guidance_step_pane_title"),
+            "Pane title must remain static destination context",
+            content.contains("guidance_pane_title"),
         )
         assertTrue(
             "Pane title must be applied to the guidance root",
             content.contains("paneTitle = paneTitleText"),
         )
-        assertFalse(
-            "Instruction must not be a polite live region",
+        assertTrue(
+            "Step summary must be announced through a polite live region",
             content.contains("liveRegion = LiveRegionMode.Polite"),
         )
         assertFalse(

@@ -114,6 +114,14 @@ class StepGuidanceAccessibilityTest {
             useUnmergedTree = true,
         ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
 
+    private fun liveRegionText(): String {
+        val node = composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode()
+        return node.config[SemanticsProperties.Text].joinToString(" ") { it.text }
+    }
+
     private fun clickableLabels(): List<String> =
         composeRule.onAllNodes(hasClickAction())
             .fetchSemanticsNodes()
@@ -255,7 +263,7 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `guidance pane title carries destination and first step summary`() {
+    fun `guidance pane title is static destination context and live region carries step summary`() {
         composeRule.setContent {
             StepGuidanceScreen(
                 destinationPoi = destination,
@@ -270,14 +278,23 @@ class StepGuidanceAccessibilityTest {
         }
 
         val title = paneTitle()
-        assertTrue(title.contains("Hướng dẫn đến Thư viện"))
-        assertTrue(title.contains("Bước 1 trên 2"))
-        assertTrue(title.contains("Đi thẳng đến thư viện"))
-        assertTrue(title.contains("Khoảng 12 mét"))
+        assertEquals("Hướng dẫn đến Thư viện", title)
+
+        val announcement = liveRegionText()
+        assertTrue(announcement.contains("Bước 1 trên 2"))
+        assertTrue(announcement.contains("Đi thẳng đến thư viện"))
+        assertTrue(announcement.contains("Khoảng 12 mét"))
         assertEquals(
             1,
             composeRule.onAllNodes(
                 SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+                useUnmergedTree = true,
+            ).fetchSemanticsNodes().size,
+        )
+        assertEquals(
+            1,
+            composeRule.onAllNodes(
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion),
                 useUnmergedTree = true,
             ).fetchSemanticsNodes().size,
         )
@@ -329,7 +346,7 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `guidance shows only the current step in its single announcement`() {
+    fun `guidance shows only the current step in its single live region announcement`() {
         composeRule.setContent {
             StepGuidanceScreen(
                 destinationPoi = destination,
@@ -343,11 +360,13 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        val title = paneTitle()
-        assertTrue(title.contains("Bước 2 trên 3"))
-        assertTrue(title.contains("Rẽ phải tại sảnh"))
-        assertFalse(title.contains("Đi thẳng đến thư viện"))
-        assertFalse(title.contains("Đi thẳng đến cổng"))
+        assertEquals("Hướng dẫn đến Thư viện", paneTitle())
+
+        val announcement = liveRegionText()
+        assertTrue(announcement.contains("Bước 2 trên 3"))
+        assertTrue(announcement.contains("Rẽ phải tại sảnh"))
+        assertFalse(announcement.contains("Đi thẳng đến thư viện"))
+        assertFalse(announcement.contains("Đi thẳng đến cổng"))
         assertTrue(
             composeRule.onAllNodesWithText("Rẽ phải tại sảnh").fetchSemanticsNodes().isEmpty(),
         )
@@ -374,11 +393,11 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        val title = paneTitle()
-        assertTrue(title.contains("Bước 3 trên 3"))
-        assertTrue(title.contains("Khoảng 12 mét"))
-        assertTrue(title.contains("Đây là bước cuối cùng."))
-        assertFalse(title.contains("Bạn đã đến đích"))
+        val announcement = liveRegionText()
+        assertTrue(announcement.contains("Bước 3 trên 3"))
+        assertTrue(announcement.contains("Khoảng 12 mét"))
+        assertTrue(announcement.contains("Đây là bước cuối cùng."))
+        assertFalse(announcement.contains("Bạn đã đến đích"))
     }
 
     @Test
@@ -389,10 +408,11 @@ class StepGuidanceAccessibilityTest {
                 totalSteps = threeSteps.size,
                 onFinish = {},
                 onStartNewJourney = {},
+                onBack = {},
             )
         }
 
-        composeRule.onNodeWithText("Bạn đã đến đích").assertExists()
+        composeRule.onNodeWithText("Bạn đã hoàn thành lộ trình").assertExists()
         assertTrue(
             composeRule.onAllNodesWithText("Đây là bước cuối cùng.").fetchSemanticsNodes().isEmpty(),
         )
@@ -406,6 +426,7 @@ class StepGuidanceAccessibilityTest {
                 totalSteps = threeSteps.size,
                 onFinish = {},
                 onStartNewJourney = {},
+                onBack = {},
             )
         }
 
@@ -413,7 +434,7 @@ class StepGuidanceAccessibilityTest {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
             useUnmergedTree = true,
         ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
-        assertEquals("Bạn đã đến đích: Thư viện", title)
+        assertEquals("Bạn đã xem hết lộ trình đến Thư viện", title)
 
         val actions = clickableLabels()
         assertEquals(2, actions.size)
@@ -445,7 +466,7 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `instruction progress and landmark are not traversal stops`() {
+    fun `instruction progress and landmark are not traversal stops but live region carries them`() {
         val stepWithLandmark = step(
             number = 1,
             instruction = "Đi thẳng đến thư viện",
@@ -475,11 +496,11 @@ class StepGuidanceAccessibilityTest {
         assertTrue(
             composeRule.onAllNodesWithText("MỐC NHẬN DIỆN").fetchSemanticsNodes().isEmpty(),
         )
-        assertTrue(paneTitle().contains("Mốc nhận biết: Cửa chính thư viện"))
+        assertTrue(liveRegionText().contains("Mốc nhận biết: Cửa chính thư viện"))
     }
 
     @Test
-    fun `changing steps changes one pane title and no duplicate instruction node`() {
+    fun `changing steps updates the single live region while the pane title stays static`() {
         setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
         var stepIndex by mutableIntStateOf(0)
 
@@ -496,15 +517,17 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        assertTrue(paneTitle().contains("Bước 1 trên 3"))
+        assertEquals("Hướng dẫn đến Thư viện", paneTitle())
+        assertTrue(liveRegionText().contains("Bước 1 trên 3"))
 
         composeRule.onNodeWithText("Bước tiếp theo").performClick()
         composeRule.waitForIdle()
 
-        val title = paneTitle()
-        assertTrue(title.contains("Bước 2 trên 3"))
-        assertTrue(title.contains("Rẽ phải tại sảnh"))
-        assertFalse(title.contains("Bước 1 trên 3"))
+        assertEquals("Hướng dẫn đến Thư viện", paneTitle())
+        val announcement = liveRegionText()
+        assertTrue(announcement.contains("Bước 2 trên 3"))
+        assertTrue(announcement.contains("Rẽ phải tại sảnh"))
+        assertFalse(announcement.contains("Bước 1 trên 3"))
         assertEquals(
             1,
             composeRule.onAllNodes(
@@ -512,10 +535,12 @@ class StepGuidanceAccessibilityTest {
                 useUnmergedTree = true,
             ).fetchSemanticsNodes().size,
         )
-        assertTrue(
+        assertEquals(
+            1,
             composeRule.onAllNodes(
                 SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion),
-            ).fetchSemanticsNodes().isEmpty(),
+                useUnmergedTree = true,
+            ).fetchSemanticsNodes().size,
         )
         assertTrue(
             composeRule.onAllNodesWithText("Rẽ phải tại sảnh").fetchSemanticsNodes().isEmpty(),
@@ -523,7 +548,7 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `repeat action changes the pane title again`() {
+    fun `repeat action changes the live region announcement again`() {
         setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
 
         composeRule.setContent {
@@ -539,7 +564,8 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        val baseTitle = paneTitle()
+        val baseAnnouncement = liveRegionText()
+        assertEquals("Hướng dẫn đến Thư viện", paneTitle())
         assertTrue(
             actionsFor("Bước tiếp theo")
                 .first { it.label == "Đọc lại bước hiện tại" }
@@ -547,9 +573,9 @@ class StepGuidanceAccessibilityTest {
         )
         composeRule.waitForIdle()
 
-        val repeatedTitle = paneTitle()
-        assertTrue(repeatedTitle.startsWith("Đọc lại."))
-        assertTrue(repeatedTitle.contains(baseTitle))
+        val repeatedAnnouncement = liveRegionText()
+        assertTrue(repeatedAnnouncement.startsWith("Đọc lại."))
+        assertTrue(repeatedAnnouncement.contains(baseAnnouncement))
 
         assertTrue(
             actionsFor("Bước tiếp theo")
@@ -557,7 +583,7 @@ class StepGuidanceAccessibilityTest {
                 .action(),
         )
         composeRule.waitForIdle()
-        assertEquals(baseTitle, paneTitle())
+        assertEquals(baseAnnouncement, liveRegionText())
     }
 
     @Test
@@ -705,7 +731,7 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `step progress is carried by the pane title and not a separate traversal stop`() {
+    fun `step progress is carried by the live region and not a separate traversal stop`() {
         composeRule.setContent {
             StepGuidanceScreen(
                 destinationPoi = destination,
@@ -719,7 +745,7 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        assertTrue(paneTitle().contains("Bước 2 trên 3"))
+        assertTrue(liveRegionText().contains("Bước 2 trên 3"))
         assertTrue(
             composeRule.onAllNodesWithContentDescription("Bước 2 trên 3")
                 .fetchSemanticsNodes().isEmpty(),
@@ -777,6 +803,201 @@ class StepGuidanceAccessibilityTest {
         )
         assertTrue(
             composeRule.onAllNodesWithText("Bước tiếp theo").fetchSemanticsNodes().isEmpty(),
+        )
+    }
+
+    @Test
+    fun `final step without arrival cue does not complete and disables forward action`() {
+        setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
+        val nonArrivalSteps = listOf(
+            step(number = 1, instruction = "Đi thẳng đến thư viện"),
+            step(number = 2, instruction = "Rẽ phải tại sảnh", isArrival = false),
+        )
+        var completed = false
+
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = nonArrivalSteps,
+                currentStepIndex = nonArrivalSteps.lastIndex,
+                onPreviousStep = {},
+                onNextStep = {},
+                onCompleteJourney = { completed = true },
+                onResetRoute = {},
+                onBack = {},
+            )
+        }
+
+        composeRule.onNodeWithText("Bước tiếp theo").assertIsNotEnabled()
+        composeRule.onRoot().performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        assertFalse(completed)
+    }
+
+    @Test
+    fun `final step with arrival cue completes when forward action activated`() {
+        setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
+        var completed = false
+
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = threeSteps,
+                currentStepIndex = threeSteps.lastIndex,
+                onPreviousStep = {},
+                onNextStep = {},
+                onCompleteJourney = { completed = true },
+                onResetRoute = {},
+                onBack = {},
+            )
+        }
+
+        composeRule.onNodeWithText("Hoàn tất hành trình")
+            .assertIsEnabled()
+            .performClick()
+        composeRule.waitForIdle()
+        assertTrue(completed)
+    }
+
+    @Test
+    fun `final step without arrival cue exposes an explanatory message`() {
+        setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
+        val nonArrivalSteps = listOf(
+            step(number = 1, instruction = "Đi thẳng đến thư viện"),
+            step(number = 2, instruction = "Rẽ phải tại sảnh", isArrival = false),
+        )
+
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = nonArrivalSteps,
+                currentStepIndex = nonArrivalSteps.lastIndex,
+                onPreviousStep = {},
+                onNextStep = {},
+                onCompleteJourney = {},
+                onResetRoute = {},
+                onBack = {},
+            )
+        }
+
+        val app = RuntimeEnvironment.getApplication()
+        composeRule.onNodeWithText(app.getString(R.string.guidance_missing_arrival_cue))
+            .assertExists()
+    }
+
+    @Test
+    fun `final step with arrival cue does not expose unavailable completion warning`() {
+        setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
+
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = threeSteps,
+                currentStepIndex = threeSteps.lastIndex,
+                onPreviousStep = {},
+                onNextStep = {},
+                onCompleteJourney = {},
+                onResetRoute = {},
+                onBack = {},
+            )
+        }
+
+        val app = RuntimeEnvironment.getApplication()
+        assertTrue(
+            composeRule.onAllNodesWithText(app.getString(R.string.guidance_missing_arrival_cue))
+                .fetchSemanticsNodes().isEmpty(),
+        )
+    }
+
+    @Test
+    fun `direction icon respects structured action over left or right landmark text`() {
+        assertEquals(
+            R.drawable.ic_direction_straight,
+            directionIconRes(
+                action = "go_straight",
+                instructionVi = "Đi thẳng, dọc theo Dọc bồn cây và vỉa hè bên trái.",
+            ),
+        )
+        assertEquals(
+            R.drawable.ic_direction_straight,
+            directionIconRes(
+                action = "go_straight",
+                instructionVi = "Đi thẳng, dọc theo Đường phải Giảng đường 1, sát tường Giảng đường 1 bên phải, bồn cây bên trái.",
+            ),
+        )
+        assertEquals(
+            R.drawable.ic_direction_straight,
+            directionIconRes(
+                action = "orientation",
+                instructionVi = "Bạn đang đứng tại Cổng phụ phải, quay mặt vào khuôn viên trường theo hướng nam.",
+            ),
+        )
+        assertEquals(
+            R.drawable.ic_direction_left,
+            directionIconRes(action = "turn_left_90", instructionVi = "Rẽ trái."),
+        )
+        assertEquals(
+            R.drawable.ic_direction_right,
+            directionIconRes(action = "bear_right", instructionVi = "Đi chếch sang phải."),
+        )
+        assertEquals(
+            R.drawable.ic_pin,
+            directionIconRes(action = "arrival", instructionVi = "Cửa vào Tòa I."),
+        )
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "qwerty")
+    fun `external hardware keyboard without accessibility service shows controls and suppresses app swipes`() {
+        setAccessibilityState(touchExplorationEnabled = false, serviceEnabled = false)
+        var stepIndex by mutableIntStateOf(0)
+        val accessibilityHint = RuntimeEnvironment.getApplication()
+            .getString(R.string.accessibility_navigation_hint)
+
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = threeSteps,
+                currentStepIndex = stepIndex,
+                onPreviousStep = { if (stepIndex > 0) stepIndex -= 1 },
+                onNextStep = { if (stepIndex < threeSteps.lastIndex) stepIndex += 1 },
+                onCompleteJourney = {},
+                onResetRoute = {},
+                onBack = {},
+            )
+        }
+
+        composeRule.onNodeWithText(accessibilityHint).assertExists()
+        composeRule.onNodeWithText("Bước tiếp theo").assertIsEnabled()
+        composeRule.onRoot().performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        assertEquals(0, stepIndex)
+    }
+
+    @Test
+    fun `surveyed provenance suppresses distance in guidance announcement and visual state`() {
+        assertFalse(shouldShowStepDistance(distanceM = 12.0, provenance = "surveyed"))
+        assertFalse(shouldShowStepDistance(distanceM = 0.0, provenance = "synthetic"))
+        assertFalse(shouldShowStepDistance(distanceM = Double.NaN, provenance = "synthetic"))
+        assertTrue(shouldShowStepDistance(distanceM = 12.0, provenance = "synthetic"))
+
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = steps,
+                currentStepIndex = 0,
+                onPreviousStep = {},
+                onNextStep = {},
+                onCompleteJourney = {},
+                onResetRoute = {},
+                onBack = {},
+                provenance = "surveyed",
+            )
+        }
+
+        assertFalse(liveRegionText().contains("Khoảng 12 mét"))
+        assertTrue(
+            composeRule.onAllNodesWithText("12 mét").fetchSemanticsNodes().isEmpty(),
         )
     }
 }

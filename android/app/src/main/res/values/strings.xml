@@ -59,8 +59,11 @@
     <string name="swap_disabled_hint">Cần chọn cả điểm đi và điểm đến để đổi chiều</string>
     <string name="find_route_disabled_hint">Cần chọn cả điểm đi và điểm đến khác nhau để tìm tuyến</string>
     <string name="route_step_count">Số bước di chuyển: %1$d bước</string>
-    <string name="journey_arrival_heading">Đã đến nơi</string>
-    <string name="journey_arrival_message">Bạn đã đến đích: %1$s</string>
+    <string name="journey_arrival_heading">Hoàn thành lộ trình</string>
+    <string name="journey_arrival_message">Bạn đã xem hết lộ trình đến %1$s</string>
+    <string name="journey_completed_title">Bạn đã hoàn thành lộ trình</string>
+    <string name="journey_completed_summary">Bạn đã xem hết %1$d bước hướng dẫn của hành trình.</string>
+    <string name="journey_completed_overline">HOÀN THÀNH HÀNH TRÌNH</string>
     <string name="arrival_cue_badge">Dấu hiệu đích đến</string>
     <string name="landmarks_label">Mốc nhận biết: %1$s</string>
 
@@ -107,7 +110,7 @@
     <string name="change_dest_action">Thay đổi điểm đến</string>
     <string name="start_navigation_action">Bắt đầu hướng dẫn</string>
     <string name="guidance_title">Hướng dẫn</string>
-    <string name="guidance_step_pane_title">Hướng dẫn đến %1$s. %2$s</string>
+    <string name="guidance_pane_title">Hướng dẫn đến %1$s</string>
     <string name="guidance_repeat_prefix">Đọc lại.</string>
     <string name="guidance_unavailable_pane_title">Hướng dẫn không khả dụng</string>
     <string name="guidance_unavailable_title">Không thể bắt đầu hướng dẫn</string>
@@ -123,7 +126,7 @@
     <string name="guidance_previous_action">Bước trước</string>
     <string name="guidance_next_action">Bước tiếp theo</string>
     <string name="guidance_complete_action">Hoàn tất hành trình</string>
-    <string name="journey_completed_title">Bạn đã đến đích</string>
+    <string name="guidance_missing_arrival_cue">Lộ trình này chưa có thông tin xác nhận điểm đến. Bạn có thể quay lại hoặc đặt lại hành trình.</string>
     <string name="finish_journey_action">Hoàn tất</string>
     <string name="start_another_journey_action">Bắt đầu hành trình khác</string>
     <string name="landmarks_badge">MỐC NHẬN DIỆN</string>
@@ -137,8 +140,17 @@
     <string name="mic_button_desc">Nút micro nói tên địa điểm</string>
     <string name="mic_listening_desc">Đang nghe giọng nói, chạm để hủy nhận diện</string>
     <string name="reset_route_dialog_title">Đặt lại hành trình?</string>
-    <string name="reset_route_dialog_message">Bạn có chắc chắn muốn dừng và hủy tuyến đường đang đi để chọn lại từ đầu không?</string>
+    <string name="reset_route_dialog_message">Bạn có chắc muốn kết thúc buổi xem lại lộ trình và chọn lại từ đầu không?</string>
     <string name="reset_route_confirm">Đặt lại</string>
-    <string name="reset_route_cancel">Tiếp tục đi</string>
+    <string name="reset_route_cancel">Tiếp tục xem</string>
     <string name="reset_route_action_desc">Đặt lại hành trình</string>
+    <string name="dataset_summary_surveyed">Bản đồ khảo sát thực địa · %1$d địa điểm</string>
+    <string name="dataset_summary_synthetic">Dữ liệu mô phỏng M1 · %1$d địa điểm</string>
+    <string name="destination_availability_summary">%1$d điểm đến đã có tuyến · %2$d điểm chưa hoàn tất khảo sát</string>
+    <string name="destination_availability_none">Từ điểm này hiện chưa có tuyến khả dụng (%1$d điểm chưa hoàn tất khảo sát)</string>
+    <string name="destination_available_badge">Có tuyến (%1$d bước)</string>
+    <string name="destination_unavailable_badge">Chưa có tuyến</string>
+    <string name="mic_processing_desc">Đang xử lý giọng nói, vui lòng đợi</string>
+    <string name="guidance_destination_header">Đến %1$s</string>
+    <string name="rehearsal_purpose_subtitle">Xem trước lộ trình khuôn viên trước khi di chuyển</string>
 </resources>

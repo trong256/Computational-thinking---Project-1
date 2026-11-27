@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -50,12 +51,15 @@ class VoiceScreenAccessibilityTest {
         arrivalCue = null,
     )
 
-    private fun showOrigin(engineStatus: EngineStatus = EngineStatus.READY) {
+    private fun showOrigin(
+        engineStatus: EngineStatus = EngineStatus.READY,
+        pois: List<PoiSummary> = listOf(origin, destination),
+    ) {
         composeRule.setContent {
             VoiceNavigatorTheme {
                 VoiceLocationInputScreen(
                     target = VoiceInputTarget.ORIGIN,
-                    pois = emptyList(),
+                    pois = pois,
                     currentSelectedPoi = null,
                     otherEndpointPoi = null,
                     engineStatus = engineStatus,
@@ -85,7 +89,7 @@ class VoiceScreenAccessibilityTest {
     }
 
     @Test
-    fun `static onboarding stays non-live when engine status changes`() {
+    fun `static onboarding stays non-live and appears only when data is ready`() {
         val app = RuntimeEnvironment.getApplication()
         val instruction = app.getString(R.string.tap_to_speak_origin)
         val loading = app.getString(R.string.voice_engine_loading)
@@ -95,7 +99,7 @@ class VoiceScreenAccessibilityTest {
             VoiceNavigatorTheme {
                 VoiceLocationInputScreen(
                     target = VoiceInputTarget.ORIGIN,
-                    pois = emptyList(),
+                    pois = listOf(origin, destination),
                     currentSelectedPoi = null,
                     otherEndpointPoi = null,
                     engineStatus = engineStatus.value,
@@ -105,9 +109,10 @@ class VoiceScreenAccessibilityTest {
             }
         }
 
-        composeRule.onNodeWithText(instruction)
-            .assertExists()
-            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        // Onboarding is hidden while campus data is still loading.
+        assertTrue(
+            composeRule.onAllNodesWithText(instruction).fetchSemanticsNodes().isEmpty(),
+        )
         composeRule.onNodeWithText(loading)
             .assertExists()
             .assert(
@@ -194,6 +199,67 @@ class VoiceScreenAccessibilityTest {
     }
 
     @Test
+    fun `campus data empty hides mic and list and offers retry`() {
+        var retryCount = 0
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                VoiceLocationInputScreen(
+                    target = VoiceInputTarget.ORIGIN,
+                    pois = emptyList(),
+                    currentSelectedPoi = null,
+                    otherEndpointPoi = null,
+                    engineStatus = EngineStatus.READY,
+                    onLocationConfirmed = {},
+                    onOpenListPicker = {},
+                    onRetryEngine = { retryCount++ },
+                )
+            }
+        }
+
+        val app = RuntimeEnvironment.getApplication()
+        composeRule.onNodeWithText(app.getString(R.string.no_pois)).assertExists()
+        composeRule.onNodeWithText(app.getString(R.string.retry))
+            .assertExists()
+            .performClick()
+        assertEquals(1, retryCount)
+        assertTrue(
+            composeRule.onAllNodesWithText(app.getString(R.string.choose_from_list))
+                .fetchSemanticsNodes().isEmpty(),
+        )
+    }
+
+    @Test
+    fun `campus data error hides mic and list and offers retry`() {
+        var retryCount = 0
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                VoiceLocationInputScreen(
+                    target = VoiceInputTarget.ORIGIN,
+                    pois = emptyList(),
+                    currentSelectedPoi = null,
+                    otherEndpointPoi = null,
+                    engineStatus = EngineStatus.ERROR,
+                    engineErrorMessage = "Không tải được dữ liệu.",
+                    onLocationConfirmed = {},
+                    onOpenListPicker = {},
+                    onRetryEngine = { retryCount++ },
+                )
+            }
+        }
+
+        val app = RuntimeEnvironment.getApplication()
+        composeRule.onNodeWithText("Không tải được dữ liệu.").assertExists()
+        composeRule.onNodeWithText(app.getString(R.string.retry))
+            .assertExists()
+            .performClick()
+        assertEquals(1, retryCount)
+        assertTrue(
+            composeRule.onAllNodesWithText(app.getString(R.string.choose_from_list))
+                .fetchSemanticsNodes().isEmpty(),
+        )
+    }
+
+    @Test
     fun `recognized place panel exposes one place-specific confirmation action`() {
         var confirmed = false
 
@@ -225,5 +291,36 @@ class VoiceScreenAccessibilityTest {
         assertTrue(message.contains(destination.nameVi))
         assertTrue(message.contains(destination.zone))
         assertTrue(message.contains("Dùng điểm này"))
+    }
+
+    @Test
+    fun `origin and destination voice screens keep pane title distinct from hero heading`() {
+        val app = RuntimeEnvironment.getApplication()
+        showOrigin()
+
+        val originPane = composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
+        assertEquals(app.getString(R.string.select_origin_title), originPane)
+    }
+
+    @Test
+    fun `processing mic button exposes busy description and disabled semantics`() {
+        val app = RuntimeEnvironment.getApplication()
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                VoiceMicButton(
+                    isListening = false,
+                    enabled = false,
+                    isProcessing = true,
+                    onClick = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(app.getString(R.string.mic_processing_desc))
+            .assertExists()
+            .assertIsNotEnabled()
     }
 }

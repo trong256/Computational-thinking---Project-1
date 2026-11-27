@@ -1,6 +1,7 @@
 package com.hcmus.campusnav.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -18,11 +19,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,11 +41,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -69,11 +80,13 @@ import com.hcmus.campusnav.navigation.RouteStepDto
  *    Application horizontal gestures are not attached at all.
  * 3. Next is the first accessible control and Previous is the second; the
  *    instruction, progress, and landmark are not traversal stops.
- * 4. The pane title carries progress, instruction, distance, landmark, and
- *    final-step notice. Changing it once per step is the single deliberate
- *    announcement mechanism. A repeat action is available from Next.
+ * 4. The pane title is static destination context, announced once on entry.
+ *    A single polite live-region node owns the changing step summary, distance,
+ *    landmark, and final-step notice. A repeat action is available from Next.
  * 5. One haptic event when entering the final step; completion remains separate.
  * 6. An empty or invalid step list is never rendered as guidance.
+ * 7. Dataset provenance and the no-live-position safety limitation are visible
+ *    on the guidance screen.
  */
 @Composable
 fun StepGuidanceScreen(
@@ -85,6 +98,8 @@ fun StepGuidanceScreen(
     onCompleteJourney: () -> Unit,
     onResetRoute: () -> Unit,
     onBack: () -> Unit,
+    dataLabel: String = "",
+    provenance: String = "",
     modifier: Modifier = Modifier,
 ) {
     val hasUsableSteps = steps.isNotEmpty() && steps.all { it.instructionVi.isNotBlank() }
@@ -97,13 +112,16 @@ fun StepGuidanceScreen(
     }
 
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
     val palette = MaterialTheme.voicePalette
     val scrollState = rememberScrollState()
 
-    var showResetConfirmDialog by remember { mutableStateOf(false) }
+    var showResetConfirmDialog by rememberSaveable { mutableStateOf(false) }
 
-    // Detect TalkBack / Touch Exploration and keep the gesture guard current
-    // if the user enables or disables it while guidance is open.
+    // Detect TalkBack / Touch Exploration, other accessibility services, and
+    // external hardware keyboards (N1 / VN-05) so keyboard-only and Switch Access
+    // users always receive focusable step controls without gesture conflicts.
     val accessibilityManager = remember {
         context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
     }
@@ -113,7 +131,11 @@ fun StepGuidanceScreen(
     var isAccessibilityServiceEnabled by remember {
         mutableStateOf(accessibilityManager?.isEnabled == true)
     }
-    val isAccessibilityActive = isTouchExplorationEnabled || isAccessibilityServiceEnabled
+    val hasHardwareKeyboard =
+        configuration.keyboard == Configuration.KEYBOARD_QWERTY &&
+            configuration.hardKeyboardHidden != Configuration.HARDKEYBOARDHIDDEN_YES
+    val showStepControls =
+        isTouchExplorationEnabled || isAccessibilityServiceEnabled || hasHardwareKeyboard
 
     DisposableEffect(accessibilityManager) {
         val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { enabled ->
@@ -133,19 +155,21 @@ fun StepGuidanceScreen(
     val totalSteps = steps.size
     val safeIndex = currentStepIndex.coerceIn(0, steps.lastIndex)
 
-    val destTitle = destinationPoi?.nameVi ?: "Điểm đến"
+    val destTitle = destinationPoi?.nameVi ?: stringResource(R.string.route_destination_label)
     val isLastStep = safeIndex == steps.lastIndex
 
     val currentStep = steps[safeIndex]
     val currentInstruction = currentStep.instructionVi
-    val currentDistanceMeters = currentStep.distanceM.toInt()
-    val currentLandmarkText = currentStep.landmarkTexts.firstOrNull()
-        ?: currentStep.landmarkTexts.joinToString(", ")
+    val showCurrentDistance = shouldShowStepDistance(currentStep.distanceM, provenance)
+    val currentDistanceMeters = if (showCurrentDistance) currentStep.distanceM.toInt() else 0
+    val currentLandmarkText = currentStep.landmarkTexts
+        .filter { it.isNotBlank() }
+        .joinToString(", ")
     val currentStepSummary = buildString {
         append(stringResource(R.string.step_announcement, safeIndex + 1, totalSteps))
         append(' ')
         append(currentInstruction)
-        if (currentDistanceMeters > 0) {
+        if (showCurrentDistance && currentDistanceMeters > 0) {
             append(". ")
             append(stringResource(R.string.step_distance_announcement, currentDistanceMeters))
         }
@@ -159,18 +183,25 @@ fun StepGuidanceScreen(
         }
     }
 
-    // The pane title carries the current step summary. A pane-title change is
-    // the supported way to announce a significant UI change without adding a
-    // traversal stop or using the deprecated announcement API. Repeating the
-    // instruction toggles a short prefix so the title value changes again.
+    // The pane title is kept static so the destination context is announced
+    // once on entry. The changing step summary is owned by a single polite
+    // live-region node below, which is the only announcement owner for steps.
+    val paneTitleText = stringResource(R.string.guidance_pane_title, destTitle)
+
+    // Repeating the instruction toggles a short prefix so the live-region value
+    // changes and is announced again.
     var repeatAnnouncement by remember(safeIndex) { mutableStateOf(false) }
-    val paneTitleText = buildString {
+    val stepAnnouncementText = buildString {
         if (repeatAnnouncement) {
             append(stringResource(R.string.guidance_repeat_prefix))
             append(' ')
         }
-        append(stringResource(R.string.guidance_step_pane_title, destTitle, currentStepSummary))
+        append(currentStepSummary)
     }
+
+    // Completion is only possible from the final step when it carries an
+    // arrival cue. A route ending without an arrival cue must not claim arrival.
+    val canCompleteJourney = isLastStep && currentStep.isArrivalCue
 
     // One haptic event when the user intentionally enters the final step.
     // The gate also makes initial composition on the final step silent, so
@@ -183,14 +214,17 @@ fun StepGuidanceScreen(
         }
     }
 
-    // Handle next step or complete journey
+    // Handle next step or complete journey. Completion is gated on the arrival
+    // cue so a route that merely ends without one cannot claim physical arrival.
     fun handleForwardAction(): Boolean {
-        return if (isLastStep) {
+        return if (canCompleteJourney) {
             onCompleteJourney()
             true
-        } else {
+        } else if (safeIndex < steps.lastIndex) {
             onNextStep()
             true
+        } else {
+            false
         }
     }
 
@@ -227,12 +261,13 @@ fun StepGuidanceScreen(
         })
     }
 
-    // Horizontal Swipe Gesture Modifier (Only active when no accessibility
-    // service is interacting with the screen).
-    val gestureModifier = if (!isAccessibilityActive) {
+    // Density-aware horizontal swipe gesture (56dp minimum travel), active only
+    // when neither accessibility services nor an external keyboard own navigation.
+    val swipeThresholdPx = with(density) { 56.dp.toPx() }
+    val gestureModifier = if (!showStepControls) {
         var totalDragX by remember { mutableFloatStateOf(0f) }
         var isDragHandled by remember { mutableStateOf(false) }
-        Modifier.pointerInput(safeIndex, isLastStep) {
+        Modifier.pointerInput(safeIndex, isLastStep, swipeThresholdPx) {
             detectHorizontalDragGestures(
                 onDragStart = {
                     totalDragX = 0f
@@ -243,13 +278,12 @@ fun StepGuidanceScreen(
                     totalDragX += dragAmount
                 },
                 onDragEnd = {
-                    val threshold = 96f
                     if (!isDragHandled) {
-                        if (totalDragX < -threshold) {
+                        if (totalDragX <= -swipeThresholdPx) {
                             // Swiped left -> Next step / complete
                             isDragHandled = true
                             handleForwardAction()
-                        } else if (totalDragX > threshold) {
+                        } else if (totalDragX >= swipeThresholdPx) {
                             // Swiped right -> Previous step
                             isDragHandled = true
                             handleBackwardAction()
@@ -263,23 +297,44 @@ fun StepGuidanceScreen(
         Modifier
     }
 
-    Column(
+    val keyboardStepModifier = if (!isTouchExplorationEnabled) {
+        Modifier.onKeyEvent { event ->
+            if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+            when (event.key) {
+                Key.DirectionRight -> handleForwardAction()
+                Key.DirectionLeft -> handleBackwardAction()
+                else -> false
+            }
+        }
+    } else {
+        Modifier
+    }
+
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
             .then(gestureModifier)
-            .semantics { paneTitle = paneTitleText }
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
+            .then(keyboardStepModifier)
+            .semantics { paneTitle = paneTitleText },
+        contentAlignment = Alignment.TopCenter,
     ) {
-        // Top Header with destination title and an unobtrusive visual reset
-        // action. Reset is exposed to accessibility through the custom action
-        // on the first control, not as an earlier focus stop.
-        VoiceNavHeader(
-            title = "Đến $destTitle",
-            titleSemantics = false,
-            trailingContent = {
+        Column(
+            modifier = Modifier
+                .widthIn(max = rememberResponsiveMaxWidth())
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            // Top Header with destination title and an unobtrusive visual reset
+            // action. Reset is exposed to accessibility through the custom action
+            // on the first control, not as an earlier focus stop.
+            VoiceNavHeader(
+                title = stringResource(R.string.guidance_destination_header, destTitle),
+                titleSemantics = false,
+                trailingContent = {
                 IconButton(
                     onClick = { showResetConfirmDialog = true },
                     modifier = Modifier
@@ -296,6 +351,18 @@ fun StepGuidanceScreen(
             },
         )
 
+        Spacer(Modifier.height(8.dp))
+
+        // Dataset provenance and safety limitation are visible and accessible
+        // before the user rehearses the route.
+        ProvenanceInfo(
+            dataLabel = dataLabel,
+            provenance = provenance,
+        )
+        Spacer(Modifier.height(8.dp))
+        SafetyNote()
+        Spacer(Modifier.height(8.dp))
+
         // Main Guidance Area (scrollable on small screens or large font scale)
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -304,6 +371,25 @@ fun StepGuidanceScreen(
                 .verticalScroll(scrollState),
         ) {
             Spacer(Modifier.height(12.dp))
+
+            // Single polite live-region node that owns the changing step
+            // summary. It is the only source for TalkBack step announcements;
+            // the pane title and visual instruction nodes stay static or silent.
+            Text(
+                text = stepAnnouncementText,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
+                color = palette.Text,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+
+            Spacer(Modifier.height(16.dp))
 
             // Step Progress Headline ("BƯỚC 1 / 4")
             Row(
@@ -345,10 +431,12 @@ fun StepGuidanceScreen(
             ) { stepIdx ->
                 val step = steps[stepIdx]
                 val instruction = step.instructionVi
-                val distanceMeters = step.distanceM.toInt()
-                val distanceText = if (distanceMeters > 0) "$distanceMeters mét" else ""
-                val landmarkText = step.landmarkTexts.firstOrNull()
-                    ?: step.landmarkTexts.joinToString(", ")
+                val showDistance = shouldShowStepDistance(step.distanceM, provenance)
+                val distanceMeters = if (showDistance) step.distanceM.toInt() else 0
+                val distanceText = if (showDistance && distanceMeters > 0) "$distanceMeters mét" else ""
+                val landmarkText = step.landmarkTexts
+                    .filter { it.isNotBlank() }
+                    .joinToString(", ")
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -432,18 +520,36 @@ fun StepGuidanceScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (isAccessibilityActive) {
+            // Explain why completion is unavailable when the final step lacks
+            // an arrival cue. This is a static node, not a live region, so it
+            // is only read when the user reaches it and is not repeated on
+            // recomposition.
+            if (isLastStep && !currentStep.isArrivalCue) {
+                Text(
+                    text = stringResource(R.string.guidance_missing_arrival_cue),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                    color = palette.Accent,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+
+            if (showStepControls) {
                 // Next is composed first and aligned to the visual end, so it
                 // is the first accessibility control while Previous remains on
                 // the left visually.
                 Box(modifier = Modifier.fillMaxWidth()) {
                     VoiceNavButton(
-                        text = if (isLastStep) {
+                        text = if (canCompleteJourney) {
                             stringResource(R.string.guidance_complete_action)
                         } else {
                             stringResource(R.string.guidance_next_action)
                         },
                         onClick = { handleForwardAction() },
+                        enabled = canCompleteJourney || safeIndex < steps.lastIndex,
                         isPrimary = true,
                         height = 60.dp,
                         modifier = Modifier
@@ -472,7 +578,7 @@ fun StepGuidanceScreen(
                 text = stringResource(
                     when {
                         isTouchExplorationEnabled -> R.string.talkback_navigation_hint
-                        isAccessibilityActive -> R.string.accessibility_navigation_hint
+                        showStepControls -> R.string.accessibility_navigation_hint
                         else -> R.string.swipe_navigation_hint
                     },
                 ),
@@ -482,6 +588,7 @@ fun StepGuidanceScreen(
                 color = palette.Muted,
                 textAlign = TextAlign.Center,
             )
+        }
         }
     }
 
@@ -594,6 +701,16 @@ private fun GuidanceUnavailableScreen(
             isPrimary = true,
         )
     }
+}
+
+/**
+ * Enforces N4 distance honesty: surveyed datasets never display or announce
+ * distance (even if an unexpected positive value is present), and 0.0, negative,
+ * NaN, or infinite values are treated as unmeasured rather than zero distance.
+ */
+internal fun shouldShowStepDistance(distanceM: Double, provenance: String): Boolean {
+    if (provenance.equals("surveyed", ignoreCase = true)) return false
+    return distanceM.isFinite() && distanceM >= 1.0
 }
 
 /**

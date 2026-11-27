@@ -1,5 +1,6 @@
 package com.hcmus.campusnav.state
 
+import com.hcmus.campusnav.navigation.DestinationAvailability
 import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.navigation.RouteResultDto
 import com.hcmus.campusnav.navigation.RouteStepDto
@@ -43,6 +44,8 @@ data class JourneyState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val journeyId: String? = null,
+    val dataSha256: String = "",
+    val destinationAvailability: Map<String, DestinationAvailability> = emptyMap(),
 ) {
     val currentStep: RouteStepDto?
         get() = route?.steps?.getOrNull(currentStepIndex)
@@ -154,6 +157,7 @@ data class JourneyState(
             errorMessage = null,
             isLoading = false,
             journeyId = null,
+            destinationAvailability = emptyMap(),
         )
     }
 }

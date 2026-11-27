@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -420,6 +421,89 @@ fun SafetyNoteCard() {
             text = stringResource(R.string.not_safe_note),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+/**
+ * Provenance and safety information for the active route-rehearsal flow.
+ *
+ * Provenance is static text; it is not a live region and it is not an error.
+ * The safety limitation is shown separately with caution treatment.
+ */
+@Composable
+fun ProvenanceInfo(
+    dataLabel: String,
+    provenance: String,
+    modifier: Modifier = Modifier,
+) {
+    val palette = MaterialTheme.voicePalette
+    val containerColor: Color
+    val contentColor: Color
+    val borderColor: Color
+    val bannerText: String
+    when (provenance) {
+        "surveyed" -> {
+            containerColor = palette.CautionContainer
+            contentColor = palette.OnCautionContainer
+            borderColor = palette.CautionBorder
+            bannerText = stringResource(R.string.surveyed_banner)
+        }
+        "synthetic" -> {
+            containerColor = palette.InfoContainer
+            contentColor = palette.OnInfoContainer
+            borderColor = palette.InfoBorder
+            bannerText = stringResource(R.string.synthetic_banner)
+        }
+        else -> {
+            containerColor = palette.Raised
+            contentColor = palette.Muted
+            borderColor = palette.ControlOutline
+            bannerText = stringResource(R.string.unknown_banner)
+        }
+    }
+    val label = dataLabel.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.unknown_banner)
+
+    Surface(
+        color = containerColor,
+        contentColor = contentColor,
+        border = BorderStroke(1.dp, borderColor),
+        shape = RoundedCornerShape(10.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
+            Text(
+                text = bannerText,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Composable
+fun SafetyNote(modifier: Modifier = Modifier) {
+    val palette = MaterialTheme.voicePalette
+    Surface(
+        color = palette.Surface,
+        contentColor = palette.Muted,
+        border = BorderStroke(1.dp, palette.CautionBorder),
+        shape = RoundedCornerShape(10.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = stringResource(R.string.not_safe_note),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
         )
     }
 }

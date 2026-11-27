@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hcmus.campusnav.state.JourneyViewModel
 import com.hcmus.campusnav.ui.CampusNavApp
@@ -13,6 +14,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Active VoiceNavigator screens use the Night Navigator dark canvas (#071120),
+        // so status and navigation bar icons must stay light even in system light mode.
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
 
         val container = (application as CampusNavApplication).container
         setContent {

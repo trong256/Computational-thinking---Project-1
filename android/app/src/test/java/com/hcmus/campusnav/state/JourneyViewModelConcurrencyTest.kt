@@ -197,7 +197,7 @@ class JourneyViewModelConcurrencyTest {
     }
 
     @Test
-    fun `test5 active request exception clears loading and applies error`() {
+    fun `test5 active request exception clears loading and applies route error without poisoning engine readiness`() {
         val vm = createViewModel()
 
         vm.findRoute()
@@ -207,9 +207,10 @@ class JourneyViewModelConcurrencyTest {
         fakeEngine.routeRequests[0].deferred.completeExceptionally(EngineDataException("Graph corrupted"))
 
         assertFalse(vm.state.value.isLoading)
-        assertEquals(EngineStatus.ERROR, vm.state.value.engineStatus)
+        assertEquals(EngineStatus.READY, vm.state.value.engineStatus)
         assertEquals("Graph corrupted", vm.state.value.errorMessage)
         assertNull(vm.state.value.route)
+        assertEquals(RouteReadiness.FAILED, vm.state.value.routeReadiness)
     }
 
     @Test

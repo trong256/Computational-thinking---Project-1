@@ -2,6 +2,9 @@ name: Android Debug Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "feature/**"
   pull_request:
     branches:
       - main
@@ -57,6 +60,10 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon :app:testDebugUnitTest --stacktrace
 
+      - name: Run Android lint
+        working-directory: android
+        run: ./gradlew --no-daemon :app:lintDebug --stacktrace
+
       - name: Assemble debug APK
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleDebug --stacktrace
@@ -70,11 +77,46 @@ jobs:
           APK_SIZE=$(ls -lh app/build/outputs/apk/debug/app-debug.apk | awk '{print $5}')
           echo "$APK_SHA  app-debug.apk" > app/build/outputs/apk/debug/app-debug.apk.sha256
           cat app/build/outputs/apk/debug/app-debug.apk.sha256
+          python3 - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          apk = pathlib.Path("app/build/outputs/apk/debug/app-debug.apk")
+          src_surveyed = pathlib.Path("../data/surveyed/campus.surveyed.json")
+          src_config = pathlib.Path("../data/surveyed/routing_config.surveyed.json")
+          src_bridge = pathlib.Path("app/src/main/python/campus_nav_android_bridge.py")
+          src_instr = pathlib.Path("../src/campus_nav/instructions.py")
+          expected_surveyed_sha = hashlib.sha256(src_surveyed.read_bytes()).hexdigest()
+          expected_config_sha = hashlib.sha256(src_config.read_bytes()).hexdigest()
+          with zipfile.ZipFile(apk, "r") as zf:
+              names = set(zf.namelist())
+              assert "assets/campus.surveyed.json" in names, "Missing campus.surveyed.json in APK"
+              assert "assets/routing_config.surveyed.json" in names, "Missing routing_config.surveyed.json in APK"
+              assert "assets/chaquopy/app.imy" in names, "Missing Chaquopy app.imy in APK"
+              apk_surveyed_bytes = zf.read("assets/campus.surveyed.json")
+              apk_config_bytes = zf.read("assets/routing_config.surveyed.json")
+              assert hashlib.sha256(apk_surveyed_bytes).hexdigest() == expected_surveyed_sha, "Surveyed JSON SHA-256 mismatch"
+              assert hashlib.sha256(apk_config_bytes).hexdigest() == expected_config_sha, "Surveyed config SHA-256 mismatch"
+              doc = json.loads(apk_surveyed_bytes.decode("utf-8"))
+              pois = [n["id"] for n in doc["nodes"] if n.get("is_poi")]
+              assert len(doc["nodes"]) == 18 and len(doc["edges"]) == 25 and len(pois) == 9, f"Unexpected counts: {len(doc['nodes'])}/{len(doc['edges'])}/{len(pois)}"
+              with zipfile.ZipFile(zf.open("assets/chaquopy/app.imy"), "r") as imy:
+                  imy_names = set(imy.namelist())
+                  assert "campus_nav_android_bridge.py" in imy_names, "Missing bridge in app.imy"
+                  assert "campus_nav/instructions.py" in imy_names, "Missing instructions.py in app.imy"
+                  norm = lambda b: b.decode("utf-8").replace("\r\n", "\n")
+                  assert norm(imy.read("campus_nav_android_bridge.py")) == norm(src_bridge.read_bytes()), "Bridge source mismatch in app.imy"
+                  assert norm(imy.read("campus_nav/instructions.py")) == norm(src_instr.read_bytes()), "instructions.py mismatch in app.imy"
+          print(f"APK_PACKAGED_SURVEYED_SHA256={expected_surveyed_sha}")
+          print(f"APK_PACKAGED_CONFIG_SHA256={expected_config_sha}")
+          print(f"APK_PACKAGED_POIS={pois}")
+          PY
+          SURVEYED_SHA=$(sha256sum ../data/surveyed/campus.surveyed.json | awk '{print $1}')
           echo "### Android Debug APK Build Verification" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Status:** Build Succeeded" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Commit:** \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Artifact:** \`app-debug.apk\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **File Size:** \`$APK_SIZE\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **SHA-256:** \`$APK_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **APK SHA-256:** \`$APK_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Packaged \`campus.surveyed.json\` SHA-256:** \`$SURVEYED_SHA\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7

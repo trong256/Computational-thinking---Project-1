@@ -3,15 +3,22 @@ package com.hcmus.campusnav.ui
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.hcmus.campusnav.R
+import com.hcmus.campusnav.navigation.DestinationAvailability
 import com.hcmus.campusnav.navigation.PoiSummary
+import com.hcmus.campusnav.state.EngineStatus
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -180,5 +187,177 @@ class LocationPickerAccessibilityTest {
                     .getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
                     .any { it.contains(destination.zone) }
             })
+    }
+
+    @Test
+    fun `empty picker from campus error hides search and offers retry`() {
+        var retryCount = 0
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                LocationPickerScreen(
+                    target = VoiceInputTarget.DESTINATION,
+                    pois = emptyList(),
+                    selectedId = null,
+                    otherEndpointId = null,
+                    onSelect = {},
+                    engineStatus = EngineStatus.ERROR,
+                    onRetryLoadCampus = { retryCount++ },
+                )
+            }
+        }
+
+        val app = RuntimeEnvironment.getApplication()
+        composeRule.onNodeWithText(app.getString(R.string.voice_engine_unavailable))
+            .assertExists()
+        composeRule.onNodeWithText(app.getString(R.string.retry))
+            .assertExists()
+            .performClick()
+        assertEquals(1, retryCount)
+        // Search field should not be offered when there are no POIs.
+        assertTrue(
+            composeRule.onAllNodesWithText(app.getString(R.string.search_poi_hint))
+                .fetchSemanticsNodes().isEmpty(),
+        )
+    }
+
+    @Test
+    fun `loading picker does not show retry`() {
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                LocationPickerScreen(
+                    target = VoiceInputTarget.DESTINATION,
+                    pois = emptyList(),
+                    selectedId = null,
+                    otherEndpointId = null,
+                    onSelect = {},
+                    engineStatus = EngineStatus.STARTING,
+                    onRetryLoadCampus = {},
+                )
+            }
+        }
+
+        val app = RuntimeEnvironment.getApplication()
+        composeRule.onNodeWithText(app.getString(R.string.voice_engine_loading))
+            .assertExists()
+        assertTrue(
+            composeRule.onAllNodesWithText(app.getString(R.string.retry))
+                .fetchSemanticsNodes().isEmpty(),
+        )
+    }
+
+    @Test
+    fun `search field exposes persistent label and POI rows expose selected semantics`() {
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                LocationPickerScreen(
+                    target = VoiceInputTarget.DESTINATION,
+                    pois = listOf(origin, destination),
+                    selectedId = "N02",
+                    otherEndpointId = null,
+                    onSelect = {},
+                )
+            }
+        }
+
+        val app = RuntimeEnvironment.getApplication()
+        composeRule.onNodeWithText(app.getString(R.string.search_poi_label)).assertExists()
+        composeRule.onNodeWithContentDescription("Cổng chính, Khu A").assertIsNotSelected()
+        composeRule.onNodeWithContentDescription("Thư viện, Khu học tập. Đã chọn")
+            .assertIsSelected()
+    }
+
+    @Test
+    fun `all nine finalized surveyed POIs are selectable while N17 waypoint is absent`() {
+        val surveyedPois = listOf(
+            PoiSummary("N01", "Cổng phụ trái", listOf("cổng phụ trái"), "Khu vực cổng phụ", true, null),
+            PoiSummary("N02", "Cổng phụ phải", listOf("cổng phụ phải"), "Khu vực cổng phụ", true, null),
+            PoiSummary("N10", "Bồn cây trước Tòa B", listOf("lối vào tòa b"), "Khu vực Tòa B", true, null),
+            PoiSummary("N11", "Lối vào Tòa I gần Tòa C", listOf("sảnh tòa i"), "Khu vực Tòa I", true, null),
+            PoiSummary("N12", "Lối vào Tòa C", listOf("sảnh tòa c"), "Khu vực Tòa C", true, null),
+            PoiSummary("N13", "Lối vào hành lang Tòa A", listOf("tòa a"), "Khu vực Tòa A", true, null),
+            PoiSummary("N14", "Giao Tòa B và Tòa F", listOf("ngã ba b f"), "Khu vực Tòa B-F", true, null),
+            PoiSummary("N16", "Giao Tòa C và Tòa F", listOf("ngã ba c f"), "Khu vực Tòa C-F", true, null),
+            PoiSummary("N18", "Lối vào Giảng đường 1", listOf("gd1"), "Khu vực Giảng đường 1", true, null),
+        )
+        var chosenId: String? = null
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                LocationPickerScreen(
+                    target = VoiceInputTarget.DESTINATION,
+                    pois = surveyedPois,
+                    selectedId = null,
+                    otherEndpointId = "N02",
+                    onSelect = { chosenId = it },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(
+            RuntimeEnvironment.getApplication().getString(R.string.search_poi_label),
+        ).performTextInput("Giảng đường 1")
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription("Lối vào Giảng đường 1, Khu vực Giảng đường 1")
+            .assertExists()
+            .performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(
+            confirmDescription(surveyedPois.last()),
+        ).performClick()
+
+        assertEquals("N18", chosenId)
+    }
+
+    @Test
+    fun `destination picker summarizes and labels reachable versus unavailable destinations`() {
+        val surveyedPois = listOf(
+            PoiSummary("N01", "Cổng phụ trái", listOf("cổng phụ trái"), "Khu vực cổng phụ", true, null),
+            PoiSummary("N18", "Lối vào Giảng đường 1", listOf("gd1"), "Khu vực Giảng đường 1", true, null),
+            PoiSummary("N11", "Lối vào Tòa I gần Tòa C", listOf("sảnh tòa i"), "Khu vực Tòa I", true, null),
+        )
+        val availability = mapOf(
+            "N11" to DestinationAvailability("N11", reachable = true, stepCount = 6, status = "OK"),
+            "N18" to DestinationAvailability("N18", reachable = false, stepCount = 0, status = "NO_ROUTE"),
+        )
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                LocationPickerScreen(
+                    target = VoiceInputTarget.DESTINATION,
+                    pois = surveyedPois,
+                    selectedId = null,
+                    otherEndpointId = "N01",
+                    onSelect = {},
+                    destinationStatuses = availability,
+                )
+            }
+        }
+
+        val app = RuntimeEnvironment.getApplication()
+        composeRule.onNodeWithText(
+            app.getString(R.string.destination_availability_summary, 1, 1),
+        ).assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Lối vào Tòa I gần Tòa C, Khu vực Tòa I, " +
+                app.getString(R.string.destination_available_badge, 6),
+        ).assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Lối vào Giảng đường 1, Khu vực Giảng đường 1, " +
+                app.getString(R.string.destination_unavailable_badge),
+        ).assertExists()
+    }
+
+    @Test
+    fun `picker mode exposes distinct pane title from heading`() {
+        showPicker()
+        val app = RuntimeEnvironment.getApplication()
+        composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+            useUnmergedTree = true,
+        ).assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.PaneTitle,
+                app.getString(R.string.choose_poi),
+            ),
+        )
     }
 }

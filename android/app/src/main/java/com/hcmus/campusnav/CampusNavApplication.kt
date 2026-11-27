@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
+import com.hcmus.campusnav.data.SurveyedCampusDataSource
 import com.hcmus.campusnav.data.SyntheticCampusDataSource
 import com.hcmus.campusnav.navigation.PythonNavigationEngine
 
@@ -23,13 +24,22 @@ class CampusNavApplication : Application() {
             Log.e(TAG, "Python core startup failed", error)
         }.isSuccess
 
-        val dataSource = SyntheticCampusDataSource(this)
+        val surveyedDataSource = SurveyedCampusDataSource(this)
+        val syntheticDataSource = SyntheticCampusDataSource(this)
+        val surveyedEngine = PythonNavigationEngine(
+            dataSource = surveyedDataSource,
+            pythonAvailable = pythonAvailable,
+        )
+        val syntheticEngine = PythonNavigationEngine(
+            dataSource = syntheticDataSource,
+            pythonAvailable = pythonAvailable,
+        )
+
         container = AppContainer(
-            dataSource = dataSource,
-            navigationEngine = PythonNavigationEngine(
-                dataSource = dataSource,
-                pythonAvailable = pythonAvailable,
-            ),
+            dataSource = surveyedDataSource,
+            navigationEngine = surveyedEngine,
+            syntheticDataSource = syntheticDataSource,
+            syntheticNavigationEngine = syntheticEngine,
         )
     }
 

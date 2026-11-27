@@ -18,11 +18,11 @@ import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.state.RouteReadiness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.robolectric.RuntimeEnvironment
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -55,6 +55,8 @@ class RouteConfirmationAccessibilityTest {
     private fun showScreen(
         readiness: RouteReadiness,
         errorMessage: String? = null,
+        dataLabel: String = "Bản đồ khảo sát thực địa",
+        provenance: String = "surveyed",
         onStart: () -> Unit = {},
     ) {
         composeRule.setContent {
@@ -63,6 +65,8 @@ class RouteConfirmationAccessibilityTest {
                 destinationPoi = destination,
                 routeReadiness = readiness,
                 errorMessage = errorMessage,
+                dataLabel = dataLabel,
+                provenance = provenance,
                 onStartGuidance = onStart,
                 onChooseAgain = {},
             )
@@ -84,8 +88,22 @@ class RouteConfirmationAccessibilityTest {
             }
 
     @Test
-    fun `start is the first action and choose again is the second`() {
+    fun `context is read before actions in accessibility order`() {
         showScreen(RouteReadiness.READY)
+
+        val app = RuntimeEnvironment.getApplication()
+        val originDescription = app.getString(
+            R.string.route_origin_description,
+            origin.nameVi,
+        )
+        val destinationDescription = app.getString(
+            R.string.route_destination_description,
+            destination.nameVi,
+        )
+        val instructions = app.getString(R.string.route_confirmation_instructions)
+        composeRule.onNodeWithContentDescription(
+            "$originDescription. $destinationDescription. $instructions",
+        ).assertExists()
 
         val actions = clickableLabels()
         assertEquals(2, actions.size)
@@ -101,7 +119,6 @@ class RouteConfirmationAccessibilityTest {
             composeRule.onAllNodesWithText("Xác nhận hành trình")
                 .fetchSemanticsNodes().isEmpty(),
         )
-        assertTrue(clickableLabels().first().contains("Bắt đầu hướng dẫn"))
     }
 
     @Test
@@ -216,5 +233,49 @@ class RouteConfirmationAccessibilityTest {
             "Tuyến đường không hợp lệ hoặc không khớp điểm đi và điểm đến. Vui lòng chọn lại lộ trình.",
         ).assertExists()
         composeRule.onNodeWithText("Bắt đầu hướng dẫn").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `provenance and safety note are visible for surveyed data`() {
+        showScreen(
+            readiness = RouteReadiness.READY,
+            dataLabel = "Bản đồ khảo sát thực địa",
+            provenance = "surveyed",
+        )
+
+        composeRule.onNodeWithText("Bản đồ khảo sát thực địa").assertExists()
+        composeRule.onNodeWithText(
+            RuntimeEnvironment.getApplication().getString(R.string.surveyed_banner),
+        ).assertExists()
+        composeRule.onNodeWithText(
+            RuntimeEnvironment.getApplication().getString(R.string.not_safe_note),
+        ).assertExists()
+    }
+
+    @Test
+    fun `provenance banner shows synthetic label for synthetic data`() {
+        showScreen(
+            readiness = RouteReadiness.READY,
+            dataLabel = "Synthetic M1 fixture",
+            provenance = "synthetic",
+        )
+
+        composeRule.onNodeWithText("Synthetic M1 fixture").assertExists()
+        composeRule.onNodeWithText(
+            RuntimeEnvironment.getApplication().getString(R.string.synthetic_banner),
+        ).assertExists()
+    }
+
+    @Test
+    fun `provenance banner shows unknown label for missing provenance`() {
+        showScreen(
+            readiness = RouteReadiness.READY,
+            dataLabel = "",
+            provenance = "",
+        )
+
+        composeRule.onNodeWithText(
+            RuntimeEnvironment.getApplication().getString(R.string.unknown_banner),
+        ).assertExists()
     }
 }

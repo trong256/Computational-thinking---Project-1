@@ -53,25 +53,46 @@ object VoiceRecognitionMatcher {
             return VoiceMatchResult.EmptySpeech
         }
 
-        // Report an explicit endpoint conflict instead of silently filtering
-        // the already-selected opposite endpoint into a generic no-match.
-        val conflictingEndpoint = excludedPoiId?.let { id ->
-            pois.firstOrNull { poi ->
-                poi.id == id && VietnameseTextMatcher.matches(spokenText, poi)
+        // Tier 1: exact canonical name or ID match takes precedence over
+        // cross-field or alias overlap (for example "Lối vào Tòa C" -> N12
+        // rather than colliding with N11 "Lối vào Tòa I gần Tòa C").
+        val exactMatches = pois.filter { VietnameseTextMatcher.matchesExactNameOrId(spokenText, it) }
+        if (exactMatches.size == 1) {
+            val hit = exactMatches.single()
+            return if (hit.id == excludedPoiId) {
+                VoiceMatchResult.ConflictsWithOtherEndpoint(hit)
+            } else {
+                VoiceMatchResult.Matched(hit)
             }
         }
-        if (conflictingEndpoint != null) {
-            return VoiceMatchResult.ConflictsWithOtherEndpoint(conflictingEndpoint)
-        }
 
-        val candidates = pois.filter { poi ->
-            poi.id != excludedPoiId && VietnameseTextMatcher.matches(spokenText, poi)
+        // Tier 2: single-field match avoids mixing tokens from unrelated fields
+        // (such as "sảnh tòa i" + zone/name "Tòa C" on N11 matching "sảnh tòa c").
+        val singleFieldMatches = pois.filter { VietnameseTextMatcher.matchesSingleField(spokenText, it) }
+        val candidates = singleFieldMatches.ifEmpty {
+            pois.filter { VietnameseTextMatcher.matches(spokenText, it) }
         }
 
         return when (candidates.size) {
             0 -> VoiceMatchResult.NoMatchingPoi
-            1 -> VoiceMatchResult.Matched(candidates.single())
-            else -> VoiceMatchResult.Ambiguous
+            1 -> {
+                val hit = candidates.single()
+                if (hit.id == excludedPoiId) {
+                    VoiceMatchResult.ConflictsWithOtherEndpoint(hit)
+                } else {
+                    VoiceMatchResult.Matched(hit)
+                }
+            }
+            else -> {
+                val conflicting = excludedPoiId?.let { id ->
+                    candidates.firstOrNull { it.id == id }
+                }
+                if (conflicting != null) {
+                    VoiceMatchResult.ConflictsWithOtherEndpoint(conflicting)
+                } else {
+                    VoiceMatchResult.Ambiguous
+                }
+            }
         }
     }
 }

@@ -44,6 +44,30 @@ object VietnameseTextMatcher {
         }
     }
 
+    internal fun matchesExactNameOrId(query: String, poi: PoiSummary): Boolean {
+        val queryTokens = tokenize(query)
+        if (queryTokens.isEmpty()) return false
+        return queryTokens == tokenize(poi.nameVi) || queryTokens == tokenize(poi.id)
+    }
+
+    internal fun matchesSingleField(query: String, poi: PoiSummary): Boolean {
+        val queryTokens = tokenize(query)
+        if (queryTokens.isEmpty()) return false
+
+        val fields = buildList {
+            add(poi.nameVi)
+            add(poi.id)
+            add(poi.zone)
+            addAll(poi.aliases)
+        }
+        return fields.any { field ->
+            val fieldTokens = tokenize(field)
+            fieldTokens.isNotEmpty() && queryTokens.all { queryToken ->
+                fieldTokens.any { targetToken -> tokenMatches(queryToken, targetToken) }
+            }
+        }
+    }
+
     private fun tokenize(text: String): List<String> =
         normalize(text)
             .split(wordSeparatorRegex)
