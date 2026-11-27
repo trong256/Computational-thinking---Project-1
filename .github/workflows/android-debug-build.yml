@@ -119,12 +119,10 @@ jobs:
               assert hashlib.sha256(apk_surveyed_bytes).hexdigest() == expected_surveyed_sha, "Surveyed JSON SHA-256 mismatch"
               assert hashlib.sha256(apk_config_bytes).hexdigest() == expected_config_sha, "Surveyed config SHA-256 mismatch"
               doc = json.loads(apk_surveyed_bytes.decode("utf-8"))
-              src_doc = json.loads(src_surveyed.read_text(encoding="utf-8"))
               pois = [n["id"] for n in doc["nodes"] if n.get("is_poi")]
-              expected_pois = [n["id"] for n in src_doc["nodes"] if n.get("is_poi")]
-              assert len(doc["nodes"]) == len(src_doc["nodes"]) and len(doc["nodes"]) > 0, f"Unexpected node count: {len(doc['nodes'])}"
-              assert len(doc["edges"]) == len(src_doc["edges"]) and len(doc["edges"]) > 0, f"Unexpected edge count: {len(doc['edges'])}"
-              assert pois == expected_pois and len(pois) > 0, f"Unexpected POIs: {pois} vs {expected_pois}"
+              expected_pois = ["N01", "N02", "N10", "N11", "N12", "N13", "N18"]
+              assert len(doc["nodes"]) == 19 and len(doc["edges"]) == 43 and len(pois) == 7, f"Unexpected counts: {len(doc['nodes'])}/{len(doc['edges'])}/{len(pois)}"
+              assert pois == expected_pois, f"Unexpected POIs: {pois}"
               with zipfile.ZipFile(zf.open("assets/chaquopy/app.imy"), "r") as imy:
                   imy_names = set(imy.namelist())
                   assert "campus_nav_android_bridge.py" in imy_names, "Missing bridge in app.imy"
