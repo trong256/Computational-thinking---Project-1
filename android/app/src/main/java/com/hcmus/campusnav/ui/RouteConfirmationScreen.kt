@@ -76,8 +76,7 @@ fun RouteConfirmationScreen(
 
     val originDescription = stringResource(R.string.route_origin_description, originName)
     val destinationDescription = stringResource(R.string.route_destination_description, destName)
-    val routeInstructions = stringResource(R.string.route_confirmation_instructions)
-    val routeSummaryDescription = "$originDescription. $destinationDescription. $routeInstructions"
+    val routeSummaryDescription = "$originDescription. $destinationDescription"
     val startDescription = stringResource(R.string.start_navigation_description, originName, destName)
     val chooseAgainDescription = stringResource(R.string.choose_again_description)
     val paneTitleText = stringResource(
@@ -174,22 +173,15 @@ fun RouteConfirmationScreen(
                         }
                     }
 
-                    Text(
-                        text = routeInstructions,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                        color = palette.Muted,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    )
                 }
 
                 // Dataset provenance and safety limitation must be visible and
                 // accessible before the user starts guidance.
-                ProvenanceInfo(
-                    dataLabel = dataLabel,
-                    provenance = provenance,
-                )
-                SafetyNote()
+                if (provenance == "surveyed") {
+                    if (!isError) SafetyNote()
+                } else {
+                    ProvenanceInfo(dataLabel = dataLabel, provenance = provenance)
+                }
 
                 // Status row with a stable leading spinner slot.
                 Row(

@@ -100,9 +100,8 @@ class RouteConfirmationAccessibilityTest {
             R.string.route_destination_description,
             destination.nameVi,
         )
-        val instructions = app.getString(R.string.route_confirmation_instructions)
         composeRule.onNodeWithContentDescription(
-            "$originDescription. $destinationDescription. $instructions",
+            "$originDescription. $destinationDescription",
         ).assertExists()
 
         val actions = clickableLabels()
@@ -151,9 +150,8 @@ class RouteConfirmationAccessibilityTest {
             R.string.route_destination_description,
             destination.nameVi,
         )
-        val instructions = app.getString(R.string.route_confirmation_instructions)
         composeRule.onNodeWithContentDescription(
-            "$originDescription. $destinationDescription. $instructions",
+            "$originDescription. $destinationDescription",
         ).assertExists()
         composeRule.onNodeWithText("Bắt đầu hướng dẫn")
             .assertIsEnabled()
@@ -174,10 +172,9 @@ class RouteConfirmationAccessibilityTest {
             R.string.route_destination_description,
             destination.nameVi,
         )
-        val instructions = app.getString(R.string.route_confirmation_instructions)
 
         composeRule.onNodeWithContentDescription(
-            "$originDescription. $destinationDescription. $instructions",
+            "$originDescription. $destinationDescription",
         ).assertExists()
         assertTrue(
             composeRule.onAllNodesWithText(origin.nameVi).fetchSemanticsNodes().isEmpty(),
@@ -243,10 +240,7 @@ class RouteConfirmationAccessibilityTest {
             provenance = "surveyed",
         )
 
-        composeRule.onNodeWithText("Bản đồ khảo sát thực địa").assertExists()
-        composeRule.onNodeWithText(
-            RuntimeEnvironment.getApplication().getString(R.string.surveyed_banner),
-        ).assertExists()
+        composeRule.onNodeWithText("Bản đồ khảo sát thực địa").assertDoesNotExist()
         composeRule.onNodeWithText(
             RuntimeEnvironment.getApplication().getString(R.string.not_safe_note),
         ).assertExists()

@@ -5,7 +5,7 @@
     <string name="synthetic_banner">DỮ LIỆU TỔNG HỢP — KHÔNG PHẢI DỮ LIỆU KHẢO SÁT THẬT</string>
     <string name="surveyed_banner">DỮ LIỆU KHẢO SÁT — CHƯA ĐƯỢC KIỂM CHỨNG AN TOÀN</string>
     <string name="unknown_banner">NGUỒN DỮ LIỆU CHƯA XÁC ĐỊNH</string>
-    <string name="not_safe_note">Không dùng cho đi bộ thực tế khi chưa có dữ liệu khảo sát và kiểm thử trên thiết bị.</string>
+    <string name="not_safe_note">Bản đồ khảo sát, chỉ dùng để tham khảo.</string>
 
     <string name="engine_status_loading">Đang khởi động Python core…</string>
     <string name="engine_status_ready">Python core đã sẵn sàng</string>

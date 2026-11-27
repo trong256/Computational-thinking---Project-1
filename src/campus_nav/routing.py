@@ -369,10 +369,7 @@ class NavigationEngine:
         self, status: RouteStatus, origin_id: str, destination_id: str
     ) -> RouteResult:
         if self.campus.provenance is Provenance.SURVEYED and status is RouteStatus.NO_ROUTE:
-            message_vi = (
-                "Tuyến đường giữa hai địa điểm này chưa được khảo sát thực địa đầy đủ "
-                "hoặc chưa đủ điều kiện an toàn tiếp cận. Vui lòng chọn tuyến khác."
-            )
+            message_vi = "Chưa có tuyến đã xác minh. Vui lòng chọn điểm đến khác."
         else:
             message_vi = STATUS_MESSAGES_VI[status]
         return RouteResult(

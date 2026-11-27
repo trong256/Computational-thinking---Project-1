@@ -1,6 +1,9 @@
 package com.hcmus.campusnav.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -83,6 +86,15 @@ fun LocationPickerScreen(
     destinationStatuses: Map<String, DestinationAvailability> = emptyMap(),
 ) {
     val palette = MaterialTheme.voicePalette
+    var showMap by rememberSaveable { mutableStateOf(false) }
+    if (showMap) {
+        AlertDialog(
+            onDismissRequest = { showMap = false },
+            title = { Text("Sơ đồ khuôn viên") },
+            text = { Image(painterResource(R.drawable.campus_plan), "Sơ đồ các tòa nhà và hai cổng phụ", Modifier.fillMaxWidth()) },
+            confirmButton = { TextButton(onClick = { showMap = false }) { Text("Đóng") } },
+        )
+    }
     val focusManager = LocalFocusManager.current
     var searchQuery by rememberSaveable(target) { mutableStateOf("") }
     var currentSelection by rememberSaveable(target, selectedId) { mutableStateOf(selectedId) }
@@ -159,6 +171,9 @@ fun LocationPickerScreen(
                 title = titleText,
                 titleSemantics = confirmationPoi == null,
             )
+            if (confirmationPoi == null) {
+                TextButton(onClick = { showMap = true }) { Text("Xem sơ đồ") }
+            }
 
             val selectedPoi = confirmationPoi
             if (selectedPoi != null) {

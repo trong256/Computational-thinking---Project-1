@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -353,16 +354,6 @@ fun StepGuidanceScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        // Dataset provenance and safety limitation are visible and accessible
-        // before the user rehearses the route.
-        ProvenanceInfo(
-            dataLabel = dataLabel,
-            provenance = provenance,
-        )
-        Spacer(Modifier.height(8.dp))
-        SafetyNote()
-        Spacer(Modifier.height(8.dp))
-
         // Main Guidance Area (scrollable on small screens or large font scale)
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -375,22 +366,6 @@ fun StepGuidanceScreen(
             // Single polite live-region node that owns the changing step
             // summary. It is the only source for TalkBack step announcements;
             // the pane title and visual instruction nodes stay static or silent.
-            Text(
-                text = stepAnnouncementText,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                color = palette.Text,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
-            )
-
-            Spacer(Modifier.height(16.dp))
-
             // Step Progress Headline ("BƯỚC 1 / 4")
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -406,7 +381,10 @@ fun StepGuidanceScreen(
                     color = palette.Accent,
                     // Progress is carried by the step announcement instead of
                     // being a separate traversal stop.
-                    modifier = Modifier.clearAndSetSemantics { },
+                    modifier = Modifier.clearAndSetSemantics {
+                        liveRegion = LiveRegionMode.Polite
+                        text = androidx.compose.ui.text.AnnotatedString(stepAnnouncementText)
+                    },
                 )
             }
 

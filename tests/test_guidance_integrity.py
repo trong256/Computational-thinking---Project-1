@@ -78,9 +78,9 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
             self.assertIsNone(edge["length_m"])
 
         self.assertEqual(len(nodes), 18)
-        self.assertEqual(len(edges), 25)
-        self.assertEqual(pois, ["N01", "N02", "N10", "N11", "N12", "N13", "N14", "N16", "N18"])
-        self.assertEqual(statuses, {"READY": 10, "NEEDS_SURVEY": 12, "REJECTED": 3})
+        self.assertEqual(len(edges), 26)
+        self.assertEqual(pois, ["N01", "N02", "N10", "N11", "N12", "N13", "N18"])
+        self.assertEqual(statuses, {"READY": 16, "NEEDS_SURVEY": 7, "REJECTED": 3})
 
     def test_validators_pass_surveyed_and_synthetic_datasets(self) -> None:
         surveyed_opts = ValidationOptions(
@@ -106,12 +106,12 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         )
         self.assertEqual(syn_res.errors, [])
 
-    def test_bridge_reproduces_exact_four_ok_and_sixty_eight_no_route(self) -> None:
+    def test_bridge_routes_all_visible_endpoint_pairs(self) -> None:
         pois_payload = json.loads(
             bridge.list_pois(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")
         )
         poi_ids = [p["id"] for p in pois_payload["pois"]]
-        self.assertEqual(len(poi_ids), 9)
+        self.assertEqual(len(poi_ids), 7)
 
         ok_routes: dict[tuple[str, str], dict] = {}
         no_route_count = 0
@@ -128,8 +128,8 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                     self.assertEqual(res["status"], "NO_ROUTE")
                     no_route_count += 1
 
-        self.assertEqual(len(ok_routes), 4)
-        self.assertEqual(no_route_count, 68)
+        self.assertEqual(len(ok_routes), 15)
+        self.assertEqual(no_route_count, 27)
         self.assertEqual(ok_routes[("N01", "N11")]["edge_ids"], ["E01", "E02", "E05", "E13"])
         self.assertEqual(ok_routes[("N01", "N12")]["edge_ids"], ["E01", "E02", "E05", "E13", "E14"])
         self.assertEqual(ok_routes[("N02", "N13")]["edge_ids"], ["E03", "E04", "E08", "E10"])
@@ -170,7 +170,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertTrue(all_landmarks, "E10 landmark_texts must not be dropped")
         self.assertIn("cột chắn inox", combined_text)
         self.assertIn("rẽ phải giữ cột bên phải", combined_text)
-        self.assertIn("lối vào hành lang Tòa A", combined_text)
+        self.assertIn("đến Tòa A", combined_text)
 
     def test_n10_and_n14_anchors_fit_limits_and_route_cleanly_when_enabled_in_memory(self) -> None:
         for node_raw in self.raw["nodes"]:
@@ -186,6 +186,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                 )
 
         mod = copy.deepcopy(self.raw)
+        next(n for n in mod["nodes"] if n["id"] == "N14")["is_poi"] = True
         for edge in mod["edges"]:
             if edge["id"] in ("E11", "E22", "E23"):
                 edge["routing_status"] = "READY"
@@ -386,6 +387,7 @@ class InstructionRobustnessTest(unittest.TestCase):
 
     def test_parallel_equal_cost_edges_currently_tie_break_by_edge_id(self) -> None:
         raw = json.loads(SURVEYED_DATA.read_text(encoding="utf-8"))
+        next(n for n in raw["nodes"] if n["id"] == "N14")["is_poi"] = True
         for edge in raw["edges"]:
             if edge["id"] in ("E11", "E12"):
                 edge["routing_status"] = "READY"
@@ -431,7 +433,7 @@ class AndroidBridgeSyncAndReachabilityTest(unittest.TestCase):
             self.assertEqual([poi["id"] for poi in first["pois"]], sorted(legacy_ids))
             first_sha = first["data_sha256"]
 
-            # Overwrite the same file path with finalized 9-POI surveyed data without clear_cache().
+            # Overwrite the same file path with finalized 7-POI surveyed data without clear_cache().
             data_path.write_bytes(SURVEYED_DATA.read_bytes())
             second = json.loads(bridge.list_pois(str(data_path), str(config_path), "surveyed"))
             self.assertNotEqual(first_sha, second["data_sha256"])
@@ -441,12 +443,12 @@ class AndroidBridgeSyncAndReachabilityTest(unittest.TestCase):
             )
             self.assertEqual(
                 [poi["id"] for poi in second["pois"]],
-                ["N01", "N02", "N10", "N11", "N12", "N13", "N14", "N16", "N18"],
+                ["N01", "N02", "N10", "N11", "N12", "N13", "N18"],
             )
             n18 = next(poi for poi in second["pois"] if poi["id"] == "N18")
-            self.assertEqual(n18["name_vi"], "Lối vào Giảng đường 1")
+            self.assertEqual(n18["name_vi"], "Giảng đường 1")
 
-    def test_reachable_destinations_matches_4_ok_68_no_route_and_stays_isolated(self) -> None:
+    def test_reachable_destinations_matches_visible_endpoint_routes_and_stays_isolated(self) -> None:
         # Warm synthetic engine alongside surveyed engine to confirm isolation.
         syn_pois = json.loads(bridge.list_pois(str(SYNTHETIC_DATA), str(SYNTHETIC_CONFIG), "synthetic"))
         self.assertEqual(syn_pois["provenance"], "synthetic")
@@ -457,7 +459,7 @@ class AndroidBridgeSyncAndReachabilityTest(unittest.TestCase):
         self.assertEqual(surveyed_pois["provenance"], "surveyed")
         self.assertEqual(surveyed_pois["cost_policy"], "topological_unit_step_count")
         poi_ids = [poi["id"] for poi in surveyed_pois["pois"]]
-        self.assertEqual(len(poi_ids), 9)
+        self.assertEqual(len(poi_ids), 7)
         self.assertNotIn("N17", poi_ids)
 
         ok_pairs: set[tuple[str, str]] = set()
@@ -474,7 +476,7 @@ class AndroidBridgeSyncAndReachabilityTest(unittest.TestCase):
                 )
             )
             destinations = payload["destinations"]
-            self.assertEqual(len(destinations), 8)
+            self.assertEqual(len(destinations), 6)
             dest_ids = [item["id"] for item in destinations]
             self.assertNotIn(origin_id, dest_ids)
             self.assertNotIn("N17", dest_ids)
@@ -493,9 +495,10 @@ class AndroidBridgeSyncAndReachabilityTest(unittest.TestCase):
 
         self.assertEqual(
             ok_pairs,
-            {("N01", "N11"), ("N01", "N12"), ("N02", "N13"), ("N11", "N12")},
+            {(origin, dest) for origin in ("N01", "N02", "N10", "N13")
+             for dest in ("N10", "N11", "N12", "N13") if origin != dest} | {("N11", "N12")},
         )
-        self.assertEqual(len(no_route_pairs), 68)
+        self.assertEqual(len(no_route_pairs), 27)
         self.assertIsNotNone(n02_n18_entry)
         self.assertFalse(n02_n18_entry["reachable"])  # type: ignore[index]
 
