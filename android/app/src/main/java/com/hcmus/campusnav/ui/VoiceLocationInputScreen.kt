@@ -108,7 +108,7 @@ fun VoiceLocationInputScreen(
 
     var micState by remember { mutableStateOf(MicState.IDLE) }
     var recognizedPoi by remember { mutableStateOf<PoiSummary?>(null) }
-    var statusMessage by remember { mutableStateOf("") }
+    var feedbackMessageRes by remember { mutableStateOf<Int?>(null) }
     // Stable holder for SpeechRecognizer lifecycle to prevent leaks
     val recognizerHolder = remember { mutableStateOf<SpeechRecognizer?>(null) }
     val attemptTracker = remember { VoiceRecognitionAttemptTracker() }
@@ -154,7 +154,7 @@ fun VoiceLocationInputScreen(
         attemptTracker.invalidate()
         recognizedPoi = null
         micState = MicState.ERROR
-        statusMessage = context.getString(failure.messageRes())
+        feedbackMessageRes = failure.messageRes()
     }
 
     // Process recognized spoken text without ever claiming a match unless
@@ -164,18 +164,15 @@ fun VoiceLocationInputScreen(
             is VoiceMatchResult.Matched -> {
                 recognizedPoi = result.poi
                 micState = MicState.RECOGNIZED
-                statusMessage = recognizedPlaceStatusMessage(context, result.poi)
             }
             is VoiceMatchResult.ConflictsWithOtherEndpoint -> {
                 recognizedPoi = null
                 micState = MicState.ERROR
-                statusMessage = context.getString(
-                    if (target == VoiceInputTarget.DESTINATION) {
-                        R.string.origin_dest_same_warning
-                    } else {
-                        R.string.voice_origin_dest_conflict
-                    },
-                )
+                feedbackMessageRes = if (target == VoiceInputTarget.DESTINATION) {
+                    R.string.origin_dest_same_warning
+                } else {
+                    R.string.voice_origin_dest_conflict
+                }
             }
             VoiceMatchResult.EmptySpeech -> showFailure(VoiceFailure.NO_SPEECH)
             VoiceMatchResult.NoMatchingPoi -> showFailure(VoiceFailure.NO_MATCHING_LOCATION)
@@ -195,7 +192,7 @@ fun VoiceLocationInputScreen(
         // Retry feedback must be immediate; do not wait for onReadyForSpeech().
         recognizedPoi = null
         micState = MicState.LISTENING
-        statusMessage = context.getString(R.string.listening_status)
+        feedbackMessageRes = null
 
         // Check if any speech recognition service is available
         val isStandardAvailable = SpeechRecognizer.isRecognitionAvailable(context)
@@ -226,7 +223,6 @@ fun VoiceLocationInputScreen(
                 override fun onReadyForSpeech(params: Bundle?) {
                     if (!attemptTracker.isActive(attemptId)) return
                     micState = MicState.LISTENING
-                    statusMessage = context.getString(R.string.listening_status)
                 }
 
                 override fun onBeginningOfSpeech() {}
@@ -236,7 +232,6 @@ fun VoiceLocationInputScreen(
                     if (!attemptTracker.isActive(attemptId)) return
                     if (micState == MicState.LISTENING) {
                         micState = MicState.PROCESSING
-                        statusMessage = context.getString(R.string.voice_processing_status)
                     }
                 }
 
@@ -288,7 +283,7 @@ fun VoiceLocationInputScreen(
         recognizerHolder.value?.cancel()
         recognizedPoi = null
         micState = MicState.IDLE
-        statusMessage = context.getString(R.string.voice_recognition_cancelled)
+        feedbackMessageRes = R.string.voice_recognition_cancelled
     }
 
     fun handleMicClick() {
@@ -323,12 +318,13 @@ fun VoiceLocationInputScreen(
     // Dynamic only. The static onboarding paragraph is rendered separately and
     // must never be part of this live region, or it will be announced again
     // every time the recognition state returns to idle.
+    val feedbackMessage = feedbackMessageRes?.let { stringResource(it) }.orEmpty()
     val dynamicStatus = when (micState) {
         MicState.LISTENING -> stringResource(R.string.listening_status)
         MicState.PROCESSING -> stringResource(R.string.voice_processing_status)
-        MicState.RECOGNIZED,
-        MicState.ERROR -> statusMessage
-        MicState.IDLE -> statusMessage.ifBlank { dataStatusMessage.orEmpty() }
+        MicState.RECOGNIZED -> recognizedPoi?.let { recognizedPlaceStatusMessage(context, it) }.orEmpty()
+        MicState.ERROR -> feedbackMessage
+        MicState.IDLE -> feedbackMessage.ifBlank { dataStatusMessage.orEmpty() }
     }
 
     val showLoadingSpinner =
