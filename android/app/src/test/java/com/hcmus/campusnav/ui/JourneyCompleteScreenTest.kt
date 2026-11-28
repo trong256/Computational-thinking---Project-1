@@ -38,15 +38,12 @@ class JourneyCompleteScreenTest {
     )
 
     private fun showScreen(
-        onFinish: () -> Unit = {},
         onStartNewJourney: () -> Unit = {},
         onBack: () -> Unit = {},
     ) {
         composeRule.setContent {
             JourneyCompleteScreen(
                 destinationPoi = destination,
-                totalSteps = 3,
-                onFinish = onFinish,
                 onStartNewJourney = onStartNewJourney,
                 onBack = onBack,
             )
@@ -62,25 +59,18 @@ class JourneyCompleteScreenTest {
         // On compact screens, the context scrolls above the fixed actions.
         composeRule.onNodeWithText("Thư viện").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Bạn đã xem hết 3 bước hướng dẫn của hành trình.")
-            .performScrollTo()
-            .assertIsDisplayed()
-        composeRule.onNodeWithText("Hoàn tất").assertIsDisplayed()
+            .assertDoesNotExist()
+        composeRule.onNodeWithText("Hoàn tất").assertDoesNotExist()
         composeRule.onNodeWithText("Bắt đầu hành trình khác").assertIsDisplayed()
     }
 
     @Test
-    fun `finish and start another actions invoke their callbacks`() {
-        var finishCalled = false
+    fun `start another action invokes the new journey callback`() {
         var startAnotherCalled = false
         showScreen(
-            onFinish = { finishCalled = true },
             onStartNewJourney = { startAnotherCalled = true },
         )
 
-        composeRule.onNodeWithText("Hoàn tất").performClick()
-        composeRule.waitForIdle()
-        assertTrue(finishCalled)
-        assertFalse(startAnotherCalled)
 
         composeRule.onNodeWithText("Bắt đầu hành trình khác").performClick()
         composeRule.waitForIdle()

@@ -319,7 +319,11 @@ private fun PoiSelectorButton(
                     modifier = Modifier.size(24.dp),
                 )
 
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clearAndSetSemantics { },
+                ) {
                     Text(
                         text = poiName,
                         style = MaterialTheme.typography.bodyLarge,

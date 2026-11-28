@@ -405,8 +405,6 @@ class StepGuidanceAccessibilityTest {
         composeRule.setContent {
             JourneyCompleteScreen(
                 destinationPoi = destination,
-                totalSteps = threeSteps.size,
-                onFinish = {},
                 onStartNewJourney = {},
                 onBack = {},
             )
@@ -419,12 +417,10 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `completion exposes finish as first action and start another as second`() {
+    fun `completion exposes one new journey action`() {
         composeRule.setContent {
             JourneyCompleteScreen(
                 destinationPoi = destination,
-                totalSteps = threeSteps.size,
-                onFinish = {},
                 onStartNewJourney = {},
                 onBack = {},
             )
@@ -437,13 +433,12 @@ class StepGuidanceAccessibilityTest {
         assertEquals("Bạn đã xem hết lộ trình đến Thư viện", title)
 
         val actions = clickableLabels()
-        assertEquals(2, actions.size)
-        assertTrue(actions[0].contains("Hoàn tất"))
-        assertTrue(actions[1].contains("Bắt đầu hành trình khác"))
+        assertEquals(1, actions.size)
+        assertTrue(actions.single().contains("Bắt đầu hành trình khác"))
     }
 
     @Test
-    fun `next is first and previous second in accessibility order`() {
+    fun `next is first, previous second, then repeat and reset in accessibility order`() {
         setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
 
         composeRule.setContent {
@@ -460,9 +455,72 @@ class StepGuidanceAccessibilityTest {
         }
 
         val actions = clickableLabels()
-        assertEquals(2, actions.size)
+        assertEquals(4, actions.size)
         assertTrue(actions[0].contains("Bước tiếp theo"))
         assertTrue(actions[1].contains("Bước trước"))
+        assertTrue(actions[2].contains("Nghe lại bước"))
+        assertTrue(actions[3].contains("Đặt lại lộ trình"))
+    }
+
+    @Test
+    fun `visible repeat button replays current step and visible reset button opens dialog`() {
+        setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
+
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = threeSteps,
+                currentStepIndex = 2,
+                onPreviousStep = {},
+                onNextStep = {},
+                onCompleteJourney = {},
+                onResetRoute = {},
+                onBack = {},
+            )
+        }
+
+        val initialAnnouncement = liveRegionText()
+        assertTrue(initialAnnouncement.contains("Bước 3 trên 3"))
+        assertTrue(initialAnnouncement.contains("Đây là bước cuối cùng."))
+        assertFalse(initialAnnouncement.contains(".."))
+
+        composeRule.onNodeWithText("Nghe lại bước").assertIsEnabled().performClick()
+        composeRule.waitForIdle()
+        val repeated = liveRegionText()
+        assertTrue(repeated.startsWith("Đọc lại."))
+        assertTrue(repeated.contains("Đây là bước cuối cùng."))
+
+        composeRule.onNodeWithText("Đặt lại lộ trình").assertIsEnabled().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Đặt lại hành trình?").assertExists()
+    }
+
+    @Test
+    fun `landmark already present in instruction is not duplicated in live region summary`() {
+        val embeddedStep = step(
+            number = 1,
+            instruction = "Đi thẳng, dọc theo bồn cây và vỉa hè bên trái.",
+            landmarks = listOf("bồn cây và vỉa hè bên trái"),
+        )
+
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = listOf(embeddedStep),
+                currentStepIndex = 0,
+                onPreviousStep = {},
+                onNextStep = {},
+                onCompleteJourney = {},
+                onResetRoute = {},
+                onBack = {},
+                provenance = "surveyed",
+            )
+        }
+
+        val announcement = liveRegionText()
+        assertTrue(announcement.contains("bồn cây và vỉa hè bên trái"))
+        assertFalse(announcement.contains("Mốc nhận biết:"))
+        assertFalse(announcement.contains(".."))
     }
 
     @Test

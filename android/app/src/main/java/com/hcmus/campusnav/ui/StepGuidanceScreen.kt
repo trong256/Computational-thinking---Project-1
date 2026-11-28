@@ -8,6 +8,8 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -116,6 +118,7 @@ fun StepGuidanceScreen(
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
     val palette = MaterialTheme.voicePalette
+    val reduceMotion = rememberShouldReduceMotion()
     val scrollState = rememberScrollState()
 
     var showResetConfirmDialog by rememberSaveable { mutableStateOf(false) }
@@ -169,17 +172,22 @@ fun StepGuidanceScreen(
     val currentStepSummary = buildString {
         append(stringResource(R.string.step_announcement, safeIndex + 1, totalSteps))
         append(' ')
-        append(currentInstruction)
+        append(currentInstruction.trimEnd())
         if (showCurrentDistance && currentDistanceMeters > 0) {
-            append(". ")
+            if (!endsWith('.')) append('.')
+            append(' ')
             append(stringResource(R.string.step_distance_announcement, currentDistanceMeters))
         }
-        if (currentLandmarkText.isNotBlank()) {
-            append(". ")
+        val landmarkAlreadyInInstruction = currentLandmarkText.isNotBlank() &&
+            currentInstruction.contains(currentLandmarkText, ignoreCase = true)
+        if (currentLandmarkText.isNotBlank() && !landmarkAlreadyInInstruction) {
+            if (!endsWith('.')) append('.')
+            append(' ')
             append(stringResource(R.string.landmarks_label, currentLandmarkText))
         }
         if (isLastStep) {
-            append(". ")
+            if (!endsWith('.')) append('.')
+            append(' ')
             append(stringResource(R.string.final_step_message))
         }
     }
@@ -329,44 +337,37 @@ fun StepGuidanceScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Top Header with destination title and an unobtrusive visual reset
-            // action. Reset is exposed to accessibility through the custom action
-            // on the first control, not as an earlier focus stop.
+            // Top Header with destination title. In visual swipe mode, show an
+            // unmistakable close icon (never a replay arrow) for resetting the
+            // journey. When TalkBack / accessibility controls are active, Reset
+            // is exposed explicitly in the bottom control bar after Next/Prev/Repeat.
             VoiceNavHeader(
                 title = stringResource(R.string.guidance_destination_header, destTitle),
                 titleSemantics = false,
-                trailingContent = {
-                IconButton(
-                    onClick = { showResetConfirmDialog = true },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clearAndSetSemantics { },
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_refresh),
-                        contentDescription = null,
-                        tint = palette.Muted,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            },
-        )
+                trailingContent = if (!showStepControls) {
+                    {
+                        IconButton(
+                            onClick = { showResetConfirmDialog = true },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clearAndSetSemantics { },
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = null,
+                                tint = palette.Muted,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    }
+                } else {
+                    null
+                },
+            )
 
-        Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-        // Main Guidance Area (scrollable on small screens or large font scale)
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(scrollState),
-        ) {
-            Spacer(Modifier.height(12.dp))
-
-            // Single polite live-region node that owns the changing step
-            // summary. It is the only source for TalkBack step announcements;
-            // the pane title and visual instruction nodes stay static or silent.
-            // Step Progress Headline ("BƯỚC 1 / 4")
+            // Pinned visual progress indicator (always visible above scroll area).
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -379,31 +380,38 @@ fun StepGuidanceScreen(
                         fontWeight = FontWeight.Bold,
                     ),
                     color = palette.Accent,
-                    // Progress is carried by the step announcement instead of
-                    // being a separate traversal stop.
-                    modifier = Modifier.clearAndSetSemantics {
-                        liveRegion = LiveRegionMode.Polite
-                        text = androidx.compose.ui.text.AnnotatedString(stepAnnouncementText)
-                    },
+                    modifier = Modifier.clearAndSetSemantics { },
                 )
             }
 
             Spacer(Modifier.height(10.dp))
 
-            // 4-Segment Progress Bar
             SegmentedProgressBar(
                 currentStepIndex = safeIndex,
                 totalSteps = totalSteps,
                 modifier = Modifier.clearAndSetSemantics { },
             )
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(12.dp))
+
+        // Main Guidance Area (scrollable on small screens or large font scale)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(scrollState),
+        ) {
+            Spacer(Modifier.height(16.dp))
 
             // Animated step content transition
             AnimatedContent(
                 targetState = safeIndex,
                 transitionSpec = {
-                    fadeIn(animationSpec = tween(180)) togetherWith fadeOut(animationSpec = tween(180))
+                    if (reduceMotion) {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    } else {
+                        fadeIn(animationSpec = tween(180)) togetherWith fadeOut(animationSpec = tween(180))
+                    }
                 },
                 label = "StepGuidanceContent",
             ) { stepIdx ->
@@ -420,24 +428,27 @@ fun StepGuidanceScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    // 160dp Circular Direction Symbol
+                    // Circular Direction Symbol (slightly more compact when
+                    // TalkBack control rows are visible so the landmark card
+                    // stays cleanly visible without clipping on phone screens)
                     DirectionSymbolView(
                         action = step.action,
                         instructionVi = instruction,
+                        size = if (showStepControls) 124.dp else 160.dp,
                     )
 
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(if (showStepControls) 18.dp else 28.dp))
 
-                    // Primary Hero Instruction Text (36sp Bold Centered).
+                    // Primary Hero Instruction Text (Bold Centered).
                     // The instruction is announced once per step change through
-                    // the system accessibility announcement above. Keeping it
-                    // out of the traversal tree prevents TalkBack from reading
-                    // the same text again when focus moves.
+                    // the live-region node below. Keeping it out of the
+                    // traversal tree prevents TalkBack from reading the same
+                    // text again when focus moves.
                     Text(
                         text = instruction,
                         style = MaterialTheme.typography.headlineLarge.copy(
-                            fontSize = 36.sp,
-                            lineHeight = 44.sp,
+                            fontSize = if (showStepControls) 28.sp else 36.sp,
+                            lineHeight = if (showStepControls) 36.sp else 44.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                         color = palette.Text,
@@ -550,7 +561,51 @@ fun StepGuidanceScreen(
                             .padding(end = 6.dp),
                     )
                 }
+
+                // Explicit secondary row: Repeat current step + Reset route.
+                // Exposed directly in semantic order after Next and Previous so
+                // newbie TalkBack users can replay any step or reset without
+                // hunting for hidden custom actions or ambiguous header icons.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    VoiceNavButton(
+                        text = stringResource(R.string.guidance_repeat_button),
+                        onClick = { repeatCurrentStepAnnouncement() },
+                        isPrimary = false,
+                        height = 52.dp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    VoiceNavButton(
+                        text = stringResource(R.string.guidance_reset_button),
+                        onClick = { showResetConfirmDialog = true },
+                        isPrimary = false,
+                        height = 52.dp,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
+
+            // Single always-visible polite live-region node placed outside the
+            // scrollable container and strictly AFTER the action buttons in the
+            // semantics tree. Dispatching after the Next/Complete button update
+            // prevents TalkBack from cutting off the final-step announcement
+            // when the focused button label changes to "Hoàn tất hành trình".
+            Text(
+                text = stringResource(R.string.step_progress, safeIndex + 1, totalSteps),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                color = palette.Accent,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.clearAndSetSemantics {
+                    liveRegion = LiveRegionMode.Polite
+                    text = androidx.compose.ui.text.AnnotatedString(stepAnnouncementText)
+                },
+            )
 
             Text(
                 text = stringResource(

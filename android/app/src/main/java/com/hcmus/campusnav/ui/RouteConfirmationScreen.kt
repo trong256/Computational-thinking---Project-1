@@ -1,5 +1,6 @@
 package com.hcmus.campusnav.ui
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,7 @@ import com.hcmus.campusnav.state.RouteReadiness
  * The primary action is enabled only for a READY route. Loading, failed,
  * empty, invalid, and stale routes can never enter step guidance.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun RouteConfirmationScreen(
     originPoi: PoiSummary?,
@@ -79,6 +81,9 @@ fun RouteConfirmationScreen(
     isActive: Boolean = true,
 ) {
     val palette = MaterialTheme.voicePalette
+    val reduceMotion = rememberShouldReduceMotion()
+    val navSharedScope = LocalNavSharedTransitionScope.current
+    val navAnimatedScope = LocalNavAnimatedVisibilityScope.current
     val scrollState = rememberScrollState()
 
     val originName = originPoi?.nameVi ?: stringResource(R.string.route_origin_label)
@@ -138,7 +143,7 @@ fun RouteConfirmationScreen(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
-            .semantics { paneTitle = paneTitleText },
+            .then(if (isActive) Modifier.semantics { paneTitle = paneTitleText } else Modifier),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -205,6 +210,16 @@ fun RouteConfirmationScreen(
                                 label = stringResource(R.string.route_destination_label),
                                 name = destName,
                                 description = destinationDescription,
+                                nameModifier = if (destinationPoi != null) {
+                                    Modifier.sharedPoiNameBounds(
+                                        sharedScope = navSharedScope,
+                                        animatedScope = navAnimatedScope,
+                                        key = RoutePoiMorphKey(VoiceInputTarget.DESTINATION, destinationPoi.id),
+                                        reduceMotion = reduceMotion,
+                                    )
+                                } else {
+                                    Modifier
+                                },
                             )
                         }
                     }
@@ -311,6 +326,7 @@ private fun RouteEndpointRow(
     label: String,
     name: String,
     description: String,
+    nameModifier: Modifier = Modifier,
 ) {
     val palette = MaterialTheme.voicePalette
 
@@ -351,6 +367,7 @@ private fun RouteEndpointRow(
                     fontWeight = FontWeight.Bold,
                 ),
                 color = palette.Text,
+                modifier = nameModifier,
             )
         }
     }

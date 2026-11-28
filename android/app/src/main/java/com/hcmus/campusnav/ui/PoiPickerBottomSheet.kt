@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -274,8 +275,12 @@ private fun PoiResultItem(
                 modifier = Modifier.size(24.dp),
             )
 
-            // POI Details
-            Column(modifier = Modifier.weight(1f)) {
+            // POI Details (decorative for semantics; parent Surface owns itemDescription)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clearAndSetSemantics { },
+            ) {
                 Text(
                     text = poi.nameVi,
                     style = MaterialTheme.typography.titleMedium,

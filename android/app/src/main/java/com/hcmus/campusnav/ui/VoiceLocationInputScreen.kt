@@ -12,8 +12,14 @@ import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -148,6 +154,7 @@ enum class MicState {
  * - One polite live-region status node for listening, processing, success,
  *   and every distinct recognition failure.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun VoiceLocationInputScreen(
     target: VoiceInputTarget,
@@ -166,6 +173,7 @@ fun VoiceLocationInputScreen(
 ) {
     val context = LocalContext.current
     val palette = MaterialTheme.voicePalette
+    val reduceMotion = rememberShouldReduceMotion()
 
     var micState by remember(target, otherEndpointPoi?.id) { mutableStateOf(MicState.IDLE) }
     var recognizedPoi by remember(target, otherEndpointPoi?.id) { mutableStateOf<PoiSummary?>(null) }
@@ -440,7 +448,7 @@ fun VoiceLocationInputScreen(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
-            .semantics { paneTitle = paneTitleText },
+            .then(if (isActive) Modifier.semantics { paneTitle = paneTitleText } else Modifier),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -569,14 +577,31 @@ fun VoiceLocationInputScreen(
                     // Recognized Success Card
                     AnimatedVisibility(
                         visible = micState == MicState.RECOGNIZED && recognizedPoi != null,
-                        enter = fadeIn(),
-                        exit = fadeOut(),
+                        enter = if (reduceMotion) {
+                            EnterTransition.None
+                        } else {
+                            fadeIn(tween(190, easing = MorphDecelerateEasing)) +
+                                scaleIn(
+                                    initialScale = 0.95f,
+                                    animationSpec = tween(250, easing = MorphDecelerateEasing),
+                                )
+                        },
+                        exit = if (reduceMotion) {
+                            ExitTransition.None
+                        } else {
+                            fadeOut(tween(130)) +
+                                scaleOut(
+                                    targetScale = 0.97f,
+                                    animationSpec = tween(130),
+                                )
+                        },
                     ) {
                         recognizedPoi?.let { poi ->
                             val poiUnavailable = currentTarget == VoiceInputTarget.DESTINATION &&
                                 currentDestinationStatuses[poi.id]?.reachable == false
                             RecognizedPlaceConfirmation(
                                 poi = poi,
+                                target = target,
                                 onConfirm = {
                                     if (!currentIsActive || hasConfirmedCurrentMatch || poiUnavailable) {
                                         return@RecognizedPlaceConfirmation
@@ -625,14 +650,19 @@ fun VoiceLocationInputScreen(
  * separate accessible action. This avoids announcing the same result twice
  * when AnimatedVisibility inserts the card.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun RecognizedPlaceConfirmation(
     poi: PoiSummary,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     canConfirm: Boolean = true,
+    target: VoiceInputTarget = VoiceInputTarget.ORIGIN,
 ) {
     val palette = MaterialTheme.voicePalette
+    val reduceMotion = rememberShouldReduceMotion()
+    val navSharedScope = LocalNavSharedTransitionScope.current
+    val navAnimatedScope = LocalNavAnimatedVisibilityScope.current
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -665,6 +695,16 @@ internal fun RecognizedPlaceConfirmation(
                             fontWeight = FontWeight.Bold,
                         ),
                         color = palette.Text,
+                        modifier = if (target == VoiceInputTarget.DESTINATION) {
+                            Modifier.sharedPoiNameBounds(
+                                sharedScope = navSharedScope,
+                                animatedScope = navAnimatedScope,
+                                key = RoutePoiMorphKey(VoiceInputTarget.DESTINATION, poi.id),
+                                reduceMotion = reduceMotion,
+                            )
+                        } else {
+                            Modifier
+                        },
                     )
                     if (poi.zone.isNotBlank()) {
                         Text(

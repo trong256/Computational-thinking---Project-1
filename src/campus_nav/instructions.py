@@ -518,6 +518,16 @@ class RouteInstructionGenerator:
         return chunks or None
 
     @staticmethod
+    def _format_landmark_clause(landmarks: tuple[str, ...]) -> str:
+        joined = _join_landmarks(landmarks).strip()
+        lowered = joined.lower()
+        for prefix in ("dọc theo ", "dọc "):
+            if lowered.startswith(prefix):
+                joined = joined[len(prefix):].strip()
+                break
+        return joined
+
+    @staticmethod
     def _edge_sentence(
         phrase: str, action: EdgeAction, distance_m: float | None, landmarks: tuple[str, ...]
     ) -> str:
@@ -530,7 +540,9 @@ class RouteInstructionGenerator:
         else:
             sentence = f"{phrase}, đi {_format_distance(distance_m)} mét"
         if landmarks:
-            sentence += f", dọc theo {_join_landmarks(landmarks)}"
+            landmark_clause = RouteInstructionGenerator._format_landmark_clause(landmarks)
+            if landmark_clause:
+                sentence += f", dọc theo {landmark_clause}"
         return _ensure_terminal_punctuation(sentence)
 
     # ------------------------------------------------------------------ limits

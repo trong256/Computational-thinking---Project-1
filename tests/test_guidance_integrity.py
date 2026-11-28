@@ -159,9 +159,10 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertTrue(step["instruction_vi"].startswith("Rẽ phải"))
         self.assertNotIn("Rẽ trái", step["instruction_vi"])
         self.assertTrue(step["landmark_texts"])
-        self.assertIn("vỉa hè Tòa I", step["instruction_vi"])
+        self.assertIn("vỉa hè", step["instruction_vi"])
         self.assertIn("ghế đá bên trái", step["instruction_vi"])
         self.assertIn("dùng gậy dò vỉa hè bên phải", step["instruction_vi"])
+        self.assertNotIn("N08", step["instruction_vi"])
 
     def test_e10_preserves_bollard_sequence_without_silent_landmark_drop(self) -> None:
         res = json.loads(
@@ -176,7 +177,46 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertTrue(all_landmarks, "E10 landmark_texts must not be dropped")
         self.assertIn("cột chắn inox", combined_text)
         self.assertIn("rẽ phải giữ cột bên phải", combined_text)
-        self.assertIn("đến Tòa A", combined_text)
+        self.assertIn("hành lang mái vòm", combined_text)
+
+    def test_newbie_friendly_guidance_avoids_unrelated_buildings_and_internal_ids(self) -> None:
+        pois_payload = json.loads(
+            bridge.list_pois(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")
+        )
+        poi_ids = [p["id"] for p in pois_payload["pois"]]
+
+        # Navigating from Cổng phụ trái to Tòa C must not rely on knowing Tòa I.
+        n01_to_n12 = json.loads(
+            bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N01", "N12", "surveyed")
+        )
+        full_n01_n12 = " ".join(s["instruction_vi"] for s in n01_to_n12["steps"])
+        self.assertNotIn("Tòa I", full_n01_n12)
+        self.assertIn("Tòa C", full_n01_n12)
+
+        # Navigating from Cổng phụ phải to Tòa C must not rely on knowing unrelated buildings.
+        n02_to_n12 = json.loads(
+            bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N02", "N12", "surveyed")
+        )
+        full_n02_n12 = " ".join(s["instruction_vi"] for s in n02_to_n12["steps"])
+        for unrelated in ("Tòa I", "Tòa A", "Tòa B", "Giảng đường 1"):
+            self.assertNotIn(unrelated, full_n02_n12)
+
+        # No route may leak internal node/edge IDs or awkward duplicated prefixes.
+        forbidden_tokens = ("N08", "N09", "N17", "E06", "GD1", "dọc theo Dọc", "dọc theo Từ")
+        for u in poi_ids:
+            for v in poi_ids:
+                if u == v:
+                    continue
+                route = json.loads(
+                    bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), u, v, "surveyed")
+                )
+                for step in route["steps"]:
+                    for token in forbidden_tokens:
+                        self.assertNotIn(
+                            token,
+                            step["instruction_vi"],
+                            f"Route {u}->{v} step {step['step_number']} leaked {token!r}: {step['instruction_vi']!r}",
+                        )
 
     def test_n10_and_n14_anchors_fit_limits_and_route_cleanly_when_enabled_in_memory(self) -> None:
         for node_raw in self.raw["nodes"]:

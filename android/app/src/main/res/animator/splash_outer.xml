@@ -1,9 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
 <objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
-    android:propertyName="strokeAlpha"
-    android:valueFrom="0.35"
-    android:valueTo="1"
-    android:startOffset="85"
-    android:duration="190"
-    android:repeatCount="1"
-    android:repeatMode="reverse"
-    android:valueType="floatType" />
+    android:duration="900"
+    android:interpolator="@android:interpolator/fast_out_slow_in"
+    android:repeatCount="infinite"
+    android:repeatMode="restart">
+    <propertyValuesHolder
+        android:propertyName="strokeAlpha"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0"
+            android:value="0.34" />
+        <keyframe
+            android:fraction="0.14"
+            android:value="0.34" />
+        <keyframe
+            android:fraction="0.42"
+            android:value="0.76" />
+        <keyframe
+            android:fraction="0.76"
+            android:value="0.34" />
+        <keyframe
+            android:fraction="1.0"
+            android:value="0.34" />
+    </propertyValuesHolder>
+</objectAnimator>

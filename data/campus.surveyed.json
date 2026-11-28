@@ -128,8 +128,8 @@
       ],
       "zone": "Khu vực cổng phụ",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang đứng tại Cổng phụ trái, quay mặt vào khuôn viên trường theo hướng nam.",
-      "arrival_cue": "Trụ cổng sơn trắng và thanh chắn barrier tự động của Cổng phụ 1.",
+      "orientation_anchor": "Bạn đang đứng tại Cổng phụ trái, quay mặt vào trong khuôn viên trường.",
+      "arrival_cue": "Bạn đã đến Cổng phụ trái, nhận biết bằng trụ cổng trắng và thanh chắn tự động.",
       "surveyed_at": "2026-11-12",
       "status": "READY",
       "metadata": {
@@ -152,8 +152,8 @@
       ],
       "zone": "Khu vực cổng phụ",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang đứng tại Cổng phụ phải, quay mặt vào khuôn viên trường theo hướng nam.",
-      "arrival_cue": "Trụ cổng sơn trắng có đèn cầu và gờ tường của Cổng phụ 2.",
+      "orientation_anchor": "Bạn đang đứng tại Cổng phụ phải, quay mặt vào trong khuôn viên trường.",
+      "arrival_cue": "Bạn đã đến Cổng phụ phải, nhận biết bằng trụ cổng trắng có đèn cầu và gờ tường.",
       "surveyed_at": "2026-11-12",
       "status": "READY",
       "metadata": {
@@ -342,8 +342,8 @@
       ],
       "zone": "Khu vực Tòa B",
       "is_poi": true,
-      "orientation_anchor": "Bạn đứng tại bồn cây trước Tòa B, quay mặt vào tường Tòa B. Chậu cây chắn ngay trước mặt, hãy đi vòng qua để vào hành lang.",
-      "arrival_cue": "Bồn cây trước Tòa B, tường Tòa B phía sau. Đường lên hành lang Tòa B cao hơn mặt đường, hãy quay mặt vào tòa nhà khi bước lên.",
+      "orientation_anchor": "Bạn đứng tại bồn cây trước Tòa B, quay mặt vào tường Tòa B. Chậu cây chắn phía trước, hãy đi vòng qua để vào hành lang.",
+      "arrival_cue": "Bạn đã đến bồn cây trước Tòa B. Hành lang cao hơn mặt sân, hãy quay mặt vào tòa nhà khi bước lên.",
       "surveyed_at": "2026-11-12",
       "status": "NEEDS_SURVEY",
       "metadata": {
@@ -366,8 +366,8 @@
       ],
       "zone": "Khu vực Tòa I",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang đứng tại lối vào Tòa I gần Tòa C, nhìn về phía bậc thang Tòa C.",
-      "arrival_cue": "Cửa vào Tòa I, dãy ghế đá và hành lang Tòa I.",
+      "orientation_anchor": "Bạn đang đứng tại cửa vào Tòa I, quay mặt ra khoảng sân và bậc thang đối diện.",
+      "arrival_cue": "Bạn đã đến cửa vào Tòa I, nhận biết bằng dãy ghế đá và hành lang phía trước.",
       "surveyed_at": "2026-11-12",
       "status": "READY",
       "metadata": {
@@ -390,8 +390,8 @@
       ],
       "zone": "Khu vực Tòa C",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang đứng tại sảnh lối vào Tòa C.",
-      "arrival_cue": "Cửa vào hành lang Tòa C, đối diện Tòa I; bậc thang Tòa C ở phía trước.",
+      "orientation_anchor": "Bạn đang đứng tại bậc thang trước sảnh Tòa C.",
+      "arrival_cue": "Bạn đã đến cửa hành lang Tòa C, bậc thang lên sảnh nằm ngay phía trước.",
       "surveyed_at": "2026-11-12",
       "status": "READY",
       "metadata": {
@@ -416,8 +416,8 @@
       ],
       "zone": "Khu vực Tòa A",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang đứng tại lối vào hành lang Tòa A, quay lưng về phía bãi xe và đối diện hàng cột Tòa A.",
-      "arrival_cue": "Hàng cột chắn inox giữa bãi xe và lối vào hành lang mái vòm kiểu Pháp của Tòa A.",
+      "orientation_anchor": "Bạn đang đứng tại lối vào hành lang Tòa A, quay lưng về bãi xe và đối diện hàng cột.",
+      "arrival_cue": "Bạn đã đến lối vào hành lang mái vòm Tòa A, có hàng cột chắn inox cạnh bãi xe.",
       "surveyed_at": "2026-11-12",
       "status": "READY",
       "metadata": {
@@ -544,8 +544,8 @@
       ],
       "zone": "Khu vực Giảng đường 1",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang ở cuối lối ngang, phía Giảng đường 1.",
-      "arrival_cue": "Cuối lối ngang, phía tòa nhà Giảng đường 1.",
+      "orientation_anchor": "Bạn đang ở cuối lối đi ngang, ngay trước Giảng đường 1.",
+      "arrival_cue": "Bạn đã đến cuối lối đi ngang, ngay trước tòa nhà Giảng đường 1.",
       "surveyed_at": "2026-11-12",
       "status": "READY",
       "metadata": {
@@ -585,10 +585,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Dọc bồn cây và vỉa hè bên trái"
+          "text_vi": "bồn cây và vỉa hè bên trái"
         }
       ],
-      "accessibility_note": "Vỉa hè có gờ bó bê tông cao 15-20cm so với mặt đường.",
+      "accessibility_note": "Vỉa hè có gờ bê tông cao 15-20 cm so với mặt đường.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -609,10 +609,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Vỉa hè trái và bồn cây Tòa I phía trước"
+          "text_vi": "vỉa hè bên trái, qua khoảng sân tới đầu dãy bồn cây phía trước"
         }
       ],
-      "accessibility_note": "Mặt sân thoáng bằng phẳng, chú ý xe máy lưu thông.",
+      "accessibility_note": "Sân phẳng, chú ý xe máy qua lại.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -633,10 +633,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Dọc vỉa hè bên phải"
+          "text_vi": "vỉa hè bên phải"
         }
       ],
-      "accessibility_note": "Vỉa hè bên phải có gờ bó.",
+      "accessibility_note": "Vỉa hè bên phải có gờ bó bê tông.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -657,10 +657,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Vỉa hè phải và bồn cây Giảng đường 1"
+          "text_vi": "vỉa hè bên phải, qua khoảng sân tới đầu dãy bồn cây phía trước"
         }
       ],
-      "accessibility_note": "Đường sân thoáng rộng, lưu lượng xe máy qua lại.",
+      "accessibility_note": "Sân rộng, chú ý xe máy qua lại.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -681,10 +681,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Bồn cây ở hai đầu, bồn cây bên trái"
+          "text_vi": "dãy bồn cây dài bên trái cho đến hết bồn cây"
         }
       ],
-      "accessibility_note": "Đường đi ngoài bằng phẳng (song song với vỉa hè E06).",
+      "accessibility_note": "Đường sân ngoài bằng phẳng.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -705,10 +705,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Vỉa hè Tòa I, bên phải là bồn cây hoặc sát tường Tòa I bên trái"
+          "text_vi": "vỉa hè bên trái sát tường tòa nhà, bồn cây ở bên phải"
         }
       ],
-      "accessibility_note": "Vỉa hè nâng cao 15-20cm, không có đường dốc tiếp cận xe lăn.",
+      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc tiếp cận xe lăn.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -729,10 +729,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Tiếp tục đường trái Giảng đường 1 từ khe bồn cây, bồn cây bên phải, đến góc bồn cây bên tay phải (N09)"
+          "text_vi": "dãy bồn cây bên phải từ khe hở cho đến hết bồn cây"
         }
       ],
-      "accessibility_note": "Đường sân ngoài bằng phẳng, bồn cây ở bên phải.",
+      "accessibility_note": "Đường sân ngoài bằng phẳng.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -758,10 +758,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "vỉa hè tới giao điểm với lối ngang"
+          "text_vi": "vỉa hè sát tường tòa nhà bên phải tới ngã rẽ lối ngang"
         }
       ],
-      "accessibility_note": "Vỉa hè nâng cao 15-20cm sát tường GD1, không có lối dốc hạ thấp.",
+      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc hạ thấp.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -779,10 +779,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Bồn cây Tòa I và bồn cây Tòa B"
+          "text_vi": "khoảng sân nhựa phẳng từ cuối dãy bồn cây sang bồn cây phía trước"
         }
       ],
-      "accessibility_note": "Mặt đường nhựa phẳng ngang qua khoảng sân giữa Tòa I và Tòa B.",
+      "accessibility_note": "Mặt sân nhựa bằng phẳng.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -803,10 +803,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "hướng hàng cột chắn inox, đi thẳng tới cột chắn rồi rẽ phải giữ cột bên phải đến Tòa A"
+          "text_vi": "hàng cột chắn inox, đi thẳng tới cột chắn rồi rẽ phải giữ cột bên phải đến hành lang mái vòm"
         }
       ],
-      "accessibility_note": "Mặt đường bằng phẳng, chú ý xe máy đậu trong bãi xe bên phải và cọc tiêu cảnh báo.",
+      "accessibility_note": "Mặt đường phẳng, chú ý xe máy đậu bên phải và cọc tiêu cảnh báo.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -882,10 +882,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "vỉa hè Tòa I đến cửa Tòa I, ghế đá bên trái"
+          "text_vi": "vỉa hè có ghế đá bên trái đến sảnh phía trước"
         }
       ],
-      "accessibility_note": "Nếu đi nhánh ngoài, tại N08 dùng gậy dò vỉa hè bên phải.",
+      "accessibility_note": "Cuối bồn cây dùng gậy dò vỉa hè bên phải.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -907,10 +907,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Từ lối vào Tòa I thẳng tới bậc thang hành lang Tòa C"
+          "text_vi": "khoảng sân phẳng phía trước tới bậc thang hành lang Tòa C"
         }
       ],
-      "accessibility_note": "Khoảng sân chuyển tiếp bằng phẳng giữa Tòa I và sảnh Tòa C.",
+      "accessibility_note": "Mặt sân chuyển tiếp bằng phẳng.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1001,10 +1001,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Đi thẳng trên đường trái Giảng đường 1, bồn cây bên phải, đến khe giữa hai đoạn bồn cây (N17)"
+          "text_vi": "dãy bồn cây bên phải cho tới khe hở giữa hai bồn cây"
         }
       ],
-      "accessibility_note": "Đường sân ngoài bằng phẳng, bồn cây ở bên phải.",
+      "accessibility_note": "Đường sân ngoài bằng phẳng.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1080,7 +1080,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Từ bệ Cột cờ thẳng tới bồn cây Tòa B"
+          "text_vi": "lối sân phẳng từ bệ cột cờ tới bồn cây trước tòa nhà phía trước"
         }
       ],
       "accessibility_note": "Mặt sân thoáng phẳng.",
@@ -1104,7 +1104,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Từ bồn cây Tòa B thẳng tới bệ Cột cờ"
+          "text_vi": "lối sân phẳng từ bồn cây tới bệ cột cờ giữa sân"
         }
       ],
       "accessibility_note": "Mặt sân thoáng phẳng.",
@@ -1128,7 +1128,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Từ bệ Cột cờ thẳng tới Tòa A"
+          "text_vi": "lối sân phẳng từ bệ cột cờ tới hàng cột hành lang phía trước"
         }
       ],
       "accessibility_note": "Mặt sân thoáng phẳng.",
@@ -1152,7 +1152,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Từ Tòa A thẳng tới bệ Cột cờ"
+          "text_vi": "lối sân phẳng từ hành lang tới bệ cột cờ giữa sân"
         }
       ],
       "accessibility_note": "Mặt sân thoáng phẳng.",
@@ -1197,10 +1197,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "Bồn cây Tòa B và cuối bồn cây trái"
+          "text_vi": "khoảng sân nhựa phẳng từ bồn cây sang đầu dãy bồn cây dài phía trước"
         }
       ],
-      "accessibility_note": "Mặt đường nhựa phẳng ngang qua khoảng sân giữa Tòa I và Tòa B.",
+      "accessibility_note": "Mặt sân nhựa bằng phẳng.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1221,10 +1221,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "vỉa hè đến Cổng phụ trái"
+          "text_vi": "vỉa hè ra phía Cổng phụ trái"
         }
       ],
-      "accessibility_note": "Vỉa hè có gờ bó bê tông cao 15-20cm so với mặt đường.",
+      "accessibility_note": "Vỉa hè có gờ bê tông cao 15-20 cm so với mặt đường.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1243,10 +1243,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "mép sân đến vỉa hè trái"
+          "text_vi": "mép sân phẳng tới đoạn vỉa hè phía trước"
         }
       ],
-      "accessibility_note": "Mặt sân thoáng bằng phẳng, chú ý xe máy lưu thông.",
+      "accessibility_note": "Sân phẳng, chú ý xe máy qua lại.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1265,10 +1265,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "vỉa hè đến Cổng phụ phải"
+          "text_vi": "vỉa hè ra phía Cổng phụ phải"
         }
       ],
-      "accessibility_note": "Vỉa hè có gờ bó.",
+      "accessibility_note": "Vỉa hè có gờ bó bê tông.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1287,10 +1287,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "mép sân đến vỉa hè phải"
+          "text_vi": "mép sân phẳng tới đoạn vỉa hè phía trước"
         }
       ],
-      "accessibility_note": "Đường sân thoáng rộng, lưu lượng xe máy qua lại.",
+      "accessibility_note": "Sân rộng, chú ý xe máy qua lại.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1309,10 +1309,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "lối sân ngoài đến đầu bồn cây trái"
+          "text_vi": "dãy bồn cây dài ngoài sân cho đến hết bồn cây"
         }
       ],
-      "accessibility_note": "Đường đi ngoài bằng phẳng (song song với vỉa hè E06).",
+      "accessibility_note": "Đường sân ngoài bằng phẳng.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1331,10 +1331,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "vỉa hè Tòa I đến đầu bồn cây trái"
+          "text_vi": "vỉa hè dọc dãy bồn cây cho đến hết bồn cây"
         }
       ],
-      "accessibility_note": "Vỉa hè nâng cao 15-20cm, không có đường dốc tiếp cận xe lăn.",
+      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc tiếp cận xe lăn.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1353,7 +1353,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "bồn cây đến khe dẫn vào Giảng đường 1"
+          "text_vi": "dãy bồn cây cho đến khe hở giữa hai bồn cây"
         }
       ],
       "accessibility_note": "Mặt sân ngoài bằng phẳng.",
@@ -1375,10 +1375,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "vỉa hè tới đầu bồn cây phải"
+          "text_vi": "vỉa hè sát tường tòa nhà cho đến hết dãy bồn cây"
         }
       ],
-      "accessibility_note": "Vỉa hè nâng cao 15-20cm sát tường GD1, không có lối dốc hạ thấp.",
+      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc hạ thấp.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1397,7 +1397,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "hàng cột chắn inox rồi theo lối sân đến cuối bồn cây phải"
+          "text_vi": "hàng cột chắn inox rồi theo lối sân tới góc cuối dãy bồn cây"
         }
       ],
       "accessibility_note": "Chú ý xe máy và cọc tiêu ở khu vực bãi xe.",
@@ -1419,7 +1419,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "vỉa hè Tòa I đến cuối bồn cây trái"
+          "text_vi": "vỉa hè có hàng ghế đá đến góc cuối dãy bồn cây"
         }
       ],
       "accessibility_note": "Chú ý mép vỉa hè tại bồn cây.",
@@ -1441,10 +1441,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "khoảng sân nối Tòa C với Tòa I"
+          "text_vi": "khoảng sân phẳng phía trước tới sảnh có hàng ghế đá"
         }
       ],
-      "accessibility_note": "Khoảng sân chuyển tiếp bằng phẳng giữa Tòa I và sảnh Tòa C.",
+      "accessibility_note": "Mặt sân chuyển tiếp bằng phẳng.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1463,7 +1463,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "bồn cây phía sân đến đầu bồn cây phải"
+          "text_vi": "dãy bồn cây phía sân cho đến hết bồn cây"
         }
       ],
       "accessibility_note": "Mặt sân ngoài bằng phẳng.",
@@ -1485,7 +1485,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "lối ngang tới khe giữa hai bồn cây"
+          "text_vi": "lối đi ngang tới khe hở giữa hai bồn cây"
         }
       ],
       "accessibility_note": "Lối đi ngang bằng phẳng.",
@@ -1507,10 +1507,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "vỉa hè tới cuối bồn cây phải"
+          "text_vi": "vỉa hè sát tường tòa nhà cho đến cuối dãy bồn cây"
         }
       ],
-      "accessibility_note": "Vỉa hè nâng cao 15-20cm sát tường GD1, không có lối dốc hạ thấp.",
+      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc hạ thấp.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1528,10 +1528,10 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "vỉa hè tới giao điểm với lối ngang"
+          "text_vi": "vỉa hè sát tường tòa nhà tới ngã rẽ lối ngang"
         }
       ],
-      "accessibility_note": "Vỉa hè nâng cao 15-20cm sát tường GD1, không có lối dốc hạ thấp.",
+      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc hạ thấp.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -1550,7 +1550,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "nhánh ngang về phía tòa nhà Giảng đường 1"
+          "text_vi": "lối đi ngang về phía tòa nhà Giảng đường 1"
         }
       ],
       "accessibility_note": "Lối đi ngang bằng phẳng.",
@@ -1571,7 +1571,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "lối ngang từ phía tòa nhà tới giao điểm với vỉa hè"
+          "text_vi": "lối đi ngang từ tòa nhà ra giao điểm với vỉa hè"
         }
       ],
       "accessibility_note": "Lối đi ngang bằng phẳng.",

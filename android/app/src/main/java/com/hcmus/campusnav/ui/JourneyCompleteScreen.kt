@@ -51,8 +51,6 @@ import com.hcmus.campusnav.navigation.PoiSummary
 @Composable
 fun JourneyCompleteScreen(
     destinationPoi: PoiSummary?,
-    totalSteps: Int,
-    onFinish: () -> Unit,
     onStartNewJourney: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -96,20 +94,6 @@ fun JourneyCompleteScreen(
                     .fillMaxWidth()
                     .verticalScroll(scrollState),
             ) {
-                // Overline Badge
-                Text(
-                    text = stringResource(R.string.journey_completed_overline),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                    ),
-                    color = palette.Accent,
-                    textAlign = TextAlign.Center,
-                )
-
-                Spacer(Modifier.height(24.dp))
-
                 // 128dp Circular Success Seal
                 Box(
                     contentAlignment = Alignment.Center,
@@ -155,19 +139,6 @@ fun JourneyCompleteScreen(
                     textAlign = TextAlign.Center,
                 )
 
-                Spacer(Modifier.height(16.dp))
-
-                // Summary description
-                Text(
-                    text = stringResource(R.string.journey_completed_summary, totalSteps),
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                    ),
-                    color = palette.Muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
             }
 
             // Bottom actions are visually anchored below the scrollable context.
@@ -178,15 +149,9 @@ fun JourneyCompleteScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 VoiceNavButton(
-                    text = stringResource(R.string.finish_journey_action),
-                    onClick = onFinish,
-                    isPrimary = true,
-                )
-
-                VoiceNavButton(
                     text = stringResource(R.string.start_another_journey_action),
                     onClick = onStartNewJourney,
-                    isPrimary = false,
+                    isPrimary = true,
                 )
             }
         }

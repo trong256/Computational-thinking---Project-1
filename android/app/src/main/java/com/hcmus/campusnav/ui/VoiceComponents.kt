@@ -160,6 +160,7 @@ fun VoiceMicButton(
     contentDescription: String = stringResource(R.string.mic_button_desc),
 ) {
     val palette = MaterialTheme.voicePalette
+    val reduceMotion = rememberShouldReduceMotion()
     val listeningDescription = stringResource(R.string.mic_listening_desc)
     val processingDescription = stringResource(R.string.mic_processing_desc)
 
@@ -172,7 +173,7 @@ fun VoiceMicButton(
         // Outer pulsing wave when recording/listening — composed only while listening
         // so idle/recognized/error states do not tick 60/120fps recompositions.
         if (isListening) {
-            MicListeningHalo(accentColor = palette.Accent)
+            MicListeningHalo(accentColor = palette.Accent, reduceMotion = reduceMotion)
         } else if (isProcessing) {
             CircularProgressIndicator(
                 modifier = Modifier.size(128.dp),
@@ -227,7 +228,20 @@ fun VoiceMicButton(
 }
 
 @Composable
-private fun MicListeningHalo(accentColor: Color) {
+private fun MicListeningHalo(
+    accentColor: Color,
+    reduceMotion: Boolean = false,
+) {
+    if (reduceMotion) {
+        Box(
+            modifier = Modifier
+                .size(140.dp)
+                .clip(CircleShape)
+                .background(accentColor.copy(alpha = 0.30f)),
+        )
+        return
+    }
+
     val infiniteTransition = rememberInfiniteTransition(label = "MicPulse")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 1f,
@@ -381,15 +395,17 @@ fun DirectionSymbolView(
     action: String,
     instructionVi: String,
     modifier: Modifier = Modifier,
+    size: Dp = 160.dp,
 ) {
     val palette = MaterialTheme.voicePalette
 
     val iconRes = directionIconRes(action, instructionVi)
+    val iconSize = size * 0.45f
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(160.dp)
+            .size(size)
             .clip(CircleShape)
             .background(palette.Surface),
     ) {
@@ -397,7 +413,7 @@ fun DirectionSymbolView(
             painter = painterResource(iconRes),
             contentDescription = null,
             tint = palette.Accent,
-            modifier = Modifier.size(72.dp),
+            modifier = Modifier.size(iconSize),
         )
     }
 }

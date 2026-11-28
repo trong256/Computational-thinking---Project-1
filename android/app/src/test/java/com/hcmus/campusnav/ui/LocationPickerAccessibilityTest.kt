@@ -98,6 +98,48 @@ class LocationPickerAccessibilityTest {
     }
 
     @Test
+    fun `POI rows do not duplicate text alongside contentDescription for TalkBack`() {
+        val unavailablePoi = PoiSummary(
+            id = "N03",
+            nameVi = "Giảng đường 1",
+            aliases = emptyList(),
+            zone = "Khu vực Giảng đường 1",
+            isPoi = true,
+            arrivalCue = null,
+        )
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                LocationPickerScreen(
+                    target = VoiceInputTarget.DESTINATION,
+                    pois = listOf(origin, destination, unavailablePoi),
+                    selectedId = "N02",
+                    otherEndpointId = "N01",
+                    onSelect = {},
+                    destinationStatuses = mapOf(
+                        "N02" to DestinationAvailability("N02", reachable = true, stepCount = 3, status = "OK"),
+                        "N03" to DestinationAvailability("N03", reachable = false, stepCount = 0, status = "NO_ROUTE"),
+                    ),
+                )
+            }
+        }
+
+        val app = RuntimeEnvironment.getApplication()
+        val expectedDescriptions = listOf(
+            "Thư viện. Đã chọn",
+            "Giảng đường 1, ${app.getString(R.string.destination_unavailable_badge)}",
+            "Cổng chính. Điểm xuất phát hiện tại",
+        )
+        for (desc in expectedDescriptions) {
+            val node = composeRule.onNodeWithContentDescription(desc).fetchSemanticsNode()
+            val mergedTexts = node.config.getOrElse(SemanticsProperties.Text) { emptyList() }
+            assertTrue(
+                "Expected no duplicate merged Text on POI row '$desc', but found: ${mergedTexts.map { it.text }}",
+                mergedTexts.isEmpty(),
+            )
+        }
+    }
+
+    @Test
     fun `selecting a POI makes confirm the first action and reselect the second`() {
         var selectedId: String? = null
         showPicker { selectedId = it }

@@ -4,5 +4,6 @@
         <item name="android:windowSplashScreenBackground">@color/brand_splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_voice_waves</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/brand_splash_background</item>
+        <item name="android:windowSplashScreenAnimationDuration">900</item>
     </style>
 </resources>

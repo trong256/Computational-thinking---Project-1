@@ -284,8 +284,12 @@ class VoiceNavigationFlowTest {
             content.contains("CustomAccessibilityAction(\"Đặt lại hành trình\")"),
         )
         assertTrue(
-            "StepGuidanceScreen must contain unobtrusive reset action icon",
-            content.contains("ic_refresh"),
+            "StepGuidanceScreen must use an unmistakable close icon for visual reset",
+            content.contains("ic_close"),
+        )
+        assertTrue(
+            "StepGuidanceScreen must expose a visible repeat button for accessibility users",
+            content.contains("guidance_repeat_button"),
         )
     }
 

@@ -62,8 +62,6 @@
     <string name="journey_arrival_heading">Hoàn thành lộ trình</string>
     <string name="journey_arrival_message">Bạn đã xem hết lộ trình đến %1$s</string>
     <string name="journey_completed_title">Bạn đã hoàn thành lộ trình</string>
-    <string name="journey_completed_summary">Bạn đã xem hết %1$d bước hướng dẫn của hành trình.</string>
-    <string name="journey_completed_overline">HOÀN THÀNH HÀNH TRÌNH</string>
     <string name="arrival_cue_badge">Dấu hiệu đích đến</string>
     <string name="landmarks_label">Mốc nhận biết: %1$s</string>
 
@@ -117,17 +115,18 @@
     <string name="guidance_unavailable_message">Tuyến đường chưa có bước hướng dẫn hợp lệ. Vui lòng quay lại xác nhận hành trình và chọn lại lộ trình.</string>
     <string name="guidance_unavailable_back">Quay lại xác nhận hành trình</string>
     <string name="swipe_navigation_hint">Vuốt trái để sang bước tiếp · Vuốt phải để quay lại</string>
-    <string name="talkback_navigation_hint">TalkBack đang bật. Nút Bước tiếp theo là hành động đầu tiên; sau đó là Bước trước hoặc Hoàn tất. Mở hành động tùy chỉnh trên nút Bước tiếp theo để đọc lại bước hiện tại hoặc đặt lại hành trình. Vuốt ngang để di chuyển tiêu điểm TalkBack.</string>
-    <string name="accessibility_navigation_hint">Trợ năng đang bật. Nút Bước tiếp theo là hành động đầu tiên; sau đó là Bước trước hoặc Hoàn tất. Các hành động tùy chỉnh trên nút Bước tiếp theo cũng có sẵn.</string>
+    <string name="talkback_navigation_hint">TalkBack đang bật. Dùng nút Bước tiếp theo, Bước trước, Nghe lại bước hoặc Đặt lại lộ trình bên trên. Vuốt ngang để di chuyển tiêu điểm TalkBack.</string>
+    <string name="accessibility_navigation_hint">Trợ năng đang bật. Dùng nút Bước tiếp theo, Bước trước, Nghe lại bước hoặc Đặt lại lộ trình bên trên.</string>
     <string name="step_announcement">Bước %1$d trên %2$d.</string>
     <string name="step_distance_announcement">Khoảng %1$d mét.</string>
     <string name="final_step_message">Đây là bước cuối cùng.</string>
     <string name="guidance_repeat_action">Đọc lại bước hiện tại</string>
+    <string name="guidance_repeat_button">Nghe lại bước</string>
+    <string name="guidance_reset_button">Đặt lại lộ trình</string>
     <string name="guidance_previous_action">Bước trước</string>
     <string name="guidance_next_action">Bước tiếp theo</string>
     <string name="guidance_complete_action">Hoàn tất hành trình</string>
     <string name="guidance_missing_arrival_cue">Lộ trình này chưa có thông tin xác nhận điểm đến. Bạn có thể quay lại hoặc đặt lại hành trình.</string>
-    <string name="finish_journey_action">Hoàn tất</string>
     <string name="start_another_journey_action">Bắt đầu hành trình khác</string>
     <string name="landmarks_badge">MỐC NHẬN DIỆN</string>
     <string name="origin_dest_same_warning">Điểm đến không được trùng với điểm xuất phát</string>
