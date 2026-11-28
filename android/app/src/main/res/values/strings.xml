@@ -68,10 +68,10 @@
     <string name="landmarks_label">Mốc nhận biết: %1$s</string>
 
     <!-- Voice-First Navigation Flow -->
-    <string name="where_are_you">Bạn đang ở đâu?</string>
+    <string name="where_are_you">Bạn muốn xuất phát từ đâu?</string>
     <string name="where_do_you_want_to_go">Bạn muốn đến đâu?</string>
-    <string name="tap_to_speak_origin">Chọn điểm xuất phát: chạm micro và nói tên địa điểm. Nếu không nhận diện được, hãy thử lại hoặc chọn bằng danh sách.</string>
-    <string name="tap_to_speak_dest">Chọn điểm đến: chạm micro và nói tên điểm đến. Nếu không nhận diện được, hãy thử lại hoặc chọn bằng danh sách.</string>
+    <string name="tap_to_speak_origin">Chạm micro và nói tên địa điểm.</string>
+    <string name="tap_to_speak_dest">Chạm micro và nói tên địa điểm.</string>
     <string name="voice_engine_loading">Đang tải dữ liệu khuôn viên…</string>
     <string name="voice_engine_unavailable">Chưa tải được dữ liệu khuôn viên. Vui lòng thử lại sau.</string>
     <string name="listening_status">Đang lắng nghe…</string>
@@ -105,10 +105,10 @@
     <string name="route_destination_description">Điểm đến: %1$s</string>
     <string name="choose_again_action">Chọn lại lộ trình</string>
     <string name="choose_again_description">Chọn lại lộ trình và quay về màn hình chọn điểm đến</string>
-    <string name="start_navigation_description">Bắt đầu hướng dẫn từ %1$s đến %2$s</string>
+    <string name="start_navigation_description">Tập trước lộ trình từ %1$s đến %2$s</string>
     <string name="change_origin_action">Thay đổi điểm xuất phát</string>
     <string name="change_dest_action">Thay đổi điểm đến</string>
-    <string name="start_navigation_action">Bắt đầu hướng dẫn</string>
+    <string name="start_navigation_action">Tập trước lộ trình</string>
     <string name="guidance_title">Hướng dẫn</string>
     <string name="guidance_pane_title">Hướng dẫn đến %1$s</string>
     <string name="guidance_repeat_prefix">Đọc lại.</string>
@@ -150,6 +150,8 @@
     <string name="destination_availability_none">Từ điểm này hiện chưa có tuyến khả dụng (%1$d điểm chưa hoàn tất khảo sát)</string>
     <string name="destination_available_badge">Có tuyến (%1$d bước)</string>
     <string name="destination_unavailable_badge">Chưa có tuyến</string>
+    <string name="destination_unavailable_confirmation_note">Từ điểm xuất phát đã chọn hiện chưa có tuyến đến địa điểm này. Vui lòng chọn lại địa điểm khác.</string>
+    <string name="voice_destination_unavailable">Đã nhận diện: %1$s, nhưng từ điểm xuất phát hiện tại chưa có tuyến đến địa điểm này. Hãy nói địa điểm khác hoặc chọn bằng danh sách.</string>
     <string name="mic_processing_desc">Đang xử lý giọng nói, vui lòng đợi</string>
     <string name="guidance_destination_header">Đến %1$s</string>
     <string name="rehearsal_purpose_subtitle">Xem trước lộ trình khuôn viên trước khi di chuyển</string>

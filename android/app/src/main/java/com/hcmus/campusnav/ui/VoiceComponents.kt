@@ -163,42 +163,16 @@ fun VoiceMicButton(
     val listeningDescription = stringResource(R.string.mic_listening_desc)
     val processingDescription = stringResource(R.string.mic_processing_desc)
 
-    val infiniteTransition = rememberInfiniteTransition(label = "MicPulse")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "PulseScale",
-    )
-
-    val haloAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.15f,
-        targetValue = 0.45f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "HaloAlpha",
-    )
-
     val isBusy = isProcessing || !enabled
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier.size(150.dp),
     ) {
-        // Outer pulsing wave when recording/listening
+        // Outer pulsing wave when recording/listening — composed only while listening
+        // so idle/recognized/error states do not tick 60/120fps recompositions.
         if (isListening) {
-            Box(
-                modifier = Modifier
-                    .size(140.dp)
-                    .scale(pulseScale)
-                    .clip(CircleShape)
-                    .background(palette.Accent.copy(alpha = haloAlpha)),
-            )
+            MicListeningHalo(accentColor = palette.Accent)
         } else if (isProcessing) {
             CircularProgressIndicator(
                 modifier = Modifier.size(128.dp),
@@ -250,6 +224,38 @@ fun VoiceMicButton(
             }
         }
     }
+}
+
+@Composable
+private fun MicListeningHalo(accentColor: Color) {
+    val infiniteTransition = rememberInfiniteTransition(label = "MicPulse")
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.15f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "PulseScale",
+    )
+
+    val haloAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.15f,
+        targetValue = 0.45f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "HaloAlpha",
+    )
+
+    Box(
+        modifier = Modifier
+            .size(140.dp)
+            .scale(pulseScale)
+            .clip(CircleShape)
+            .background(accentColor.copy(alpha = haloAlpha)),
+    )
 }
 
 /**

@@ -56,6 +56,7 @@ fun JourneyCompleteScreen(
     onStartNewJourney: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    isActive: Boolean = true,
 ) {
     val palette = MaterialTheme.voicePalette
     val destName = destinationPoi?.nameVi ?: stringResource(R.string.route_destination_label)
@@ -65,7 +66,7 @@ fun JourneyCompleteScreen(
 
     // N5: System Back on the completion screen must not reset immediately.
     // Show a confirmation dialog so the user can review the summary first.
-    BackHandler {
+    BackHandler(enabled = isActive) {
         showResetDialog = true
     }
 

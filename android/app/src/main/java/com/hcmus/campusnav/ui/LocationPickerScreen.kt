@@ -84,6 +84,7 @@ fun LocationPickerScreen(
     onRetryLoadCampus: () -> Unit = {},
     modifier: Modifier = Modifier,
     destinationStatuses: Map<String, DestinationAvailability> = emptyMap(),
+    isActive: Boolean = true,
 ) {
     val palette = MaterialTheme.voicePalette
     var showMap by rememberSaveable { mutableStateOf(false) }
@@ -98,10 +99,11 @@ fun LocationPickerScreen(
     val focusManager = LocalFocusManager.current
     var searchQuery by rememberSaveable(target) { mutableStateOf("") }
     var currentSelection by rememberSaveable(target, selectedId) { mutableStateOf(selectedId) }
-    var confirmationPoiId by rememberSaveable(target) { mutableStateOf<String?>(null) }
-    val confirmationPoi = remember(confirmationPoiId, pois) {
-        pois.firstOrNull { it.id == confirmationPoiId }
+    var confirmationPoiId by rememberSaveable(target, otherEndpointId) { mutableStateOf<String?>(null) }
+    val confirmationPoi = remember(confirmationPoiId, pois, otherEndpointId) {
+        pois.firstOrNull { it.id == confirmationPoiId && it.id != otherEndpointId }
     }
+    var hasConfirmedSelection by remember(target, confirmationPoiId) { mutableStateOf(false) }
 
     val titleText = if (target == VoiceInputTarget.ORIGIN) {
         stringResource(R.string.select_origin_title)
@@ -113,7 +115,7 @@ fun LocationPickerScreen(
 
     // From the confirmation state, system Back returns to the list instead of
     // leaving the picker. The parent BackHandler still handles the list state.
-    BackHandler(enabled = confirmationPoi != null) {
+    BackHandler(enabled = isActive && confirmationPoi != null) {
         confirmationPoiId = null
     }
 
@@ -135,12 +137,6 @@ fun LocationPickerScreen(
             )
         } else {
             matches
-        }
-    }
-
-    val groupedPois = remember(filteredPois) {
-        filteredPois.groupBy { poi ->
-            if (poi.zone.isNotBlank()) poi.zone else "ĐỊA ĐIỂM TRONG KHUÔN VIÊN"
         }
     }
 
@@ -168,19 +164,35 @@ fun LocationPickerScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
             VoiceNavHeader(
-                title = titleText,
+                title = if (confirmationPoi == null) titleText else stringResource(R.string.selected_poi_heading),
                 titleSemantics = confirmationPoi == null,
             )
-            if (confirmationPoi == null) {
+            if (confirmationPoi == null && target == VoiceInputTarget.ORIGIN) {
                 TextButton(onClick = { showMap = true }) { Text("Xem sơ đồ") }
             }
 
             val selectedPoi = confirmationPoi
             if (selectedPoi != null) {
+                val confirmationAvailability = if (target == VoiceInputTarget.DESTINATION) {
+                    destinationStatuses[selectedPoi.id]
+                } else {
+                    null
+                }
+                val isUnavailableDestination = confirmationAvailability != null &&
+                    !confirmationAvailability.reachable
                 SelectedPoiConfirmation(
                     poi = selectedPoi,
-                    onConfirm = { onSelect(selectedPoi.id) },
+                    availability = confirmationAvailability,
+                    canConfirm = isActive && !isUnavailableDestination && !hasConfirmedSelection,
+                    onConfirm = {
+                        if (!isActive || hasConfirmedSelection || isUnavailableDestination) {
+                            return@SelectedPoiConfirmation
+                        }
+                        hasConfirmedSelection = true
+                        onSelect(selectedPoi.id)
+                    },
                     onChooseAgain = {
+                        if (!isActive) return@SelectedPoiConfirmation
                         confirmationPoiId = null
                     },
                     modifier = Modifier.weight(1f),
@@ -277,34 +289,7 @@ fun LocationPickerScreen(
                         .heightIn(min = 56.dp),
                 )
 
-                if (target == VoiceInputTarget.DESTINATION && destinationStatuses.isNotEmpty()) {
-                    val candidatePois = pois.filter { it.id != otherEndpointId }
-                    val reachableCount = candidatePois.count {
-                        destinationStatuses[it.id]?.reachable == true
-                    }
-                    val unavailableCount = (candidatePois.size - reachableCount).coerceAtLeast(0)
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = if (reachableCount > 0) {
-                            stringResource(
-                                R.string.destination_availability_summary,
-                                reachableCount,
-                                unavailableCount,
-                            )
-                        } else {
-                            stringResource(
-                                R.string.destination_availability_none,
-                                unavailableCount,
-                            )
-                        },
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                        ),
-                        color = if (reachableCount > 0) palette.Accent else palette.Muted,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+
 
                 Spacer(Modifier.height(16.dp))
 
@@ -330,23 +315,8 @@ fun LocationPickerScreen(
                         contentPadding = PaddingValues(bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        groupedPois.forEach { (zoneName, zonePois) ->
-                            item(key = "header_$zoneName") {
-                                Text(
-                                    text = zoneName.uppercase(),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    ),
-                                    color = palette.Muted,
-                                    modifier = Modifier
-                                        .padding(top = 8.dp, bottom = 4.dp)
-                                        .semantics { heading() },
-                                )
-                            }
-
-                            items(
-                                items = zonePois,
+                        items(
+                                items = filteredPois,
                                 key = { it.id },
                             ) { poi ->
                                 val isSelected = poi.id == currentSelection
@@ -359,16 +329,7 @@ fun LocationPickerScreen(
                                 } else {
                                     null
                                 }
-                                val availabilityLabel = availability?.let { status ->
-                                    if (status.reachable) {
-                                        stringResource(
-                                            R.string.destination_available_badge,
-                                            status.stepCount,
-                                        )
-                                    } else {
-                                        stringResource(R.string.destination_unavailable_badge)
-                                    }
-                                }
+                                val availabilityLabel = if (availability?.reachable == false) stringResource(R.string.destination_unavailable_badge) else null
 
                                 val otherEndpointLabel = if (target == VoiceInputTarget.ORIGIN) {
                                     "Điểm đến hiện tại"
@@ -378,9 +339,7 @@ fun LocationPickerScreen(
 
                                 val accessibleName = buildString {
                                     append(poi.nameVi)
-                                    if (poi.zone.isNotBlank()) {
-                                        append(", ${poi.zone}")
-                                    }
+
                                     if (!availabilityLabel.isNullOrBlank()) {
                                         append(", $availabilityLabel")
                                     }
@@ -399,7 +358,7 @@ fun LocationPickerScreen(
 
                                 Surface(
                                     onClick = {
-                                        if (!isOtherEndpoint) {
+                                        if (isActive && !isOtherEndpoint) {
                                             currentSelection = poi.id
                                             confirmationPoiId = poi.id
                                         }
@@ -410,7 +369,7 @@ fun LocationPickerScreen(
                                     border = border,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .heightIn(min = 72.dp)
+                                        .heightIn(min = 60.dp)
                                         .semantics {
                                             role = Role.RadioButton
                                             selected = isSelected
@@ -446,25 +405,9 @@ fun LocationPickerScreen(
                                                 ),
                                                 color = if (isOtherEndpoint) palette.Muted else palette.Text,
                                             )
-                                            Text(
-                                                text = when {
-                                                    isOtherEndpoint -> otherEndpointLabel
-                                                    isSelected && !availabilityLabel.isNullOrBlank() ->
-                                                        "$selectedStateLabel · $availabilityLabel"
-                                                    isSelected -> selectedStateLabel
-                                                    poi.zone.isNotBlank() && !availabilityLabel.isNullOrBlank() ->
-                                                        "${poi.zone} · $availabilityLabel"
-                                                    !availabilityLabel.isNullOrBlank() -> availabilityLabel
-                                                    poi.zone.isNotBlank() -> poi.zone
-                                                    else -> "Khuôn viên"
-                                                },
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = when {
-                                                    isSelected -> palette.Accent
-                                                    availability?.reachable == true -> palette.Accent
-                                                    else -> palette.Muted
-                                                },
-                                            )
+                                            if (isOtherEndpoint || availabilityLabel != null) {
+                                                Text(if (isOtherEndpoint) otherEndpointLabel else availabilityLabel.orEmpty(), style = MaterialTheme.typography.bodySmall, color = palette.Muted)
+                                            }
                                         }
 
                                         if (isSelected) {
@@ -478,7 +421,6 @@ fun LocationPickerScreen(
                                     }
                                 }
                             }
-                        }
                     }
                 }
             }
@@ -493,9 +435,12 @@ private fun SelectedPoiConfirmation(
     onConfirm: () -> Unit,
     onChooseAgain: () -> Unit,
     modifier: Modifier = Modifier,
+    availability: DestinationAvailability? = null,
+    canConfirm: Boolean = true,
 ) {
     val palette = MaterialTheme.voicePalette
     val scrollState = rememberScrollState()
+    val isUnavailable = availability != null && !availability.reachable
 
     Column(
         modifier = modifier
@@ -503,8 +448,9 @@ private fun SelectedPoiConfirmation(
             .verticalScroll(scrollState)
             .padding(top = 8.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Top,
     ) {
+        Spacer(Modifier.height(16.dp))
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = palette.Raised,
@@ -527,11 +473,7 @@ private fun SelectedPoiConfirmation(
                     modifier = Modifier.size(28.dp),
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.selected_poi_heading),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.Muted,
-                    )
+
                     Text(
                         text = poi.nameVi,
                         style = MaterialTheme.typography.titleLarge.copy(
@@ -540,22 +482,32 @@ private fun SelectedPoiConfirmation(
                         ),
                         color = palette.Text,
                     )
-                    if (poi.zone.isNotBlank()) {
-                        Text(
-                            text = poi.zone,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = palette.Muted,
-                        )
-                    }
+
                 }
             }
         }
 
         Spacer(Modifier.height(20.dp))
 
+        if (isUnavailable) {
+            Text(
+                text = stringResource(R.string.destination_unavailable_confirmation_note),
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                color = palette.Text,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+
         VoiceNavButton(
             text = stringResource(R.string.confirm_point_action),
             onClick = onConfirm,
+            enabled = canConfirm && !isUnavailable,
             isPrimary = true,
             contentDescription = if (poi.zone.isNotBlank()) {
                 stringResource(

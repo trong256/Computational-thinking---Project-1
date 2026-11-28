@@ -1,8 +1,12 @@
 package com.hcmus.campusnav.ui
 
+import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -50,8 +54,26 @@ enum class VoiceNavScreen {
     LOCATION_LIST,      // Manual POI selection fallback
 }
 
+private data class ActiveNavTarget(
+    val screen: VoiceNavScreen,
+    val listPickerTarget: VoiceInputTarget = VoiceInputTarget.ORIGIN,
+) {
+    val stage: Int get() = when (screen) {
+        VoiceNavScreen.ORIGIN_VOICE -> 0
+        VoiceNavScreen.LOCATION_LIST -> if (listPickerTarget == VoiceInputTarget.ORIGIN) 1 else 3
+        VoiceNavScreen.DESTINATION_VOICE -> 2
+        VoiceNavScreen.ROUTE_CONFIRMATION -> 4
+        VoiceNavScreen.STEP_GUIDANCE -> 5
+        VoiceNavScreen.JOURNEY_COMPLETE -> 6
+    }
+}
+
 @Composable
-fun CampusNavApp(viewModel: JourneyViewModel) {
+fun CampusNavApp(
+    viewModel: JourneyViewModel,
+    showReadyStatusOnConfirmation: Boolean = false,
+    speechRecognizerFactory: ((Context) -> VoiceSpeechSession)? = null,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     var currentScreen by rememberSaveable { mutableStateOf(VoiceNavScreen.ORIGIN_VOICE) }
@@ -63,25 +85,88 @@ fun CampusNavApp(viewModel: JourneyViewModel) {
         state = state,
     )
 
+    val activeTarget = if (effectiveScreen == VoiceNavScreen.LOCATION_LIST) {
+        ActiveNavTarget(VoiceNavScreen.LOCATION_LIST, listPickerTarget)
+    } else {
+        ActiveNavTarget(effectiveScreen)
+    }
+
     LaunchedEffect(effectiveScreen, state.engineStatus) {
         if (state.engineStatus != EngineStatus.STARTING && currentScreen != effectiveScreen) {
             currentScreen = effectiveScreen
         }
     }
 
-    // Calculate exactly once for a fresh, valid endpoint pair. A failed,
-    // loading, empty, invalid, or already-ready route must not be recalculated
-    // here, and a cleared destination prevents routing to a stale endpoint.
-    LaunchedEffect(state.originId, state.destinationId) {
-        if (state.shouldCalculateRoute) {
+    // Fallback route calculation when entering ROUTE_CONFIRMATION via process
+    // restoration or direct state update. Never runs on ORIGIN/DESTINATION screens.
+    LaunchedEffect(
+        effectiveScreen,
+        state.originId,
+        state.destinationId,
+        state.engineStatus,
+        state.shouldCalculateRoute,
+    ) {
+        if (effectiveScreen == VoiceNavScreen.ROUTE_CONFIRMATION && state.shouldCalculateRoute) {
             viewModel.findRoute()
         }
+    }
+
+    fun confirmOrigin(id: String) {
+        viewModel.selectOrigin(id)
+        currentScreen = VoiceNavScreen.DESTINATION_VOICE
+    }
+
+    fun confirmDestination(id: String) {
+        viewModel.selectDestination(id)
+        currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
+        if (viewModel.state.value.shouldCalculateRoute) {
+            viewModel.findRoute()
+        }
+    }
+
+    fun openListPicker(target: VoiceInputTarget) {
+        listPickerTarget = target
+        currentScreen = VoiceNavScreen.LOCATION_LIST
     }
 
     val showRestorationGate =
         state.engineStatus == EngineStatus.STARTING &&
             effectiveScreen != VoiceNavScreen.ORIGIN_VOICE &&
             !(effectiveScreen == VoiceNavScreen.LOCATION_LIST && listPickerTarget == VoiceInputTarget.ORIGIN)
+
+    // Single screen-level BackHandler outside AnimatedContent so exiting and
+    // entering screens never race during crossfades. Child BackHandlers
+    // (LocationPicker confirmation state, JourneyComplete reset dialog) run
+    // first in Compose LIFO order when active.
+    BackHandler(
+        enabled = !showRestorationGate &&
+            effectiveScreen != VoiceNavScreen.ORIGIN_VOICE &&
+            effectiveScreen != VoiceNavScreen.JOURNEY_COMPLETE,
+    ) {
+        when (effectiveScreen) {
+            VoiceNavScreen.LOCATION_LIST -> {
+                currentScreen = if (listPickerTarget == VoiceInputTarget.ORIGIN) {
+                    VoiceNavScreen.ORIGIN_VOICE
+                } else {
+                    VoiceNavScreen.DESTINATION_VOICE
+                }
+            }
+            VoiceNavScreen.DESTINATION_VOICE -> {
+                viewModel.cancelPendingRouteCalculation()
+                currentScreen = VoiceNavScreen.ORIGIN_VOICE
+            }
+            VoiceNavScreen.ROUTE_CONFIRMATION -> {
+                viewModel.restartRouteSelection()
+                currentScreen = VoiceNavScreen.DESTINATION_VOICE
+            }
+            VoiceNavScreen.STEP_GUIDANCE -> {
+                currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
+            }
+            VoiceNavScreen.ORIGIN_VOICE,
+            VoiceNavScreen.JOURNEY_COMPLETE,
+            -> Unit
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.voicePalette.Background,
@@ -122,51 +207,40 @@ fun CampusNavApp(viewModel: JourneyViewModel) {
                 }
             } else {
                 AnimatedContent(
-                    targetState = effectiveScreen,
+                    targetState = activeTarget,
                     transitionSpec = {
-                        fadeIn(animationSpec = tween(180)) togetherWith fadeOut(animationSpec = tween(180))
+                        val direction = if (targetState.stage >= initialState.stage) 1 else -1
+                        (fadeIn(tween(190)) + slideInHorizontally(tween(190)) { direction * it / 20 }) togetherWith
+                            (fadeOut(tween(140)) + slideOutHorizontally(tween(190)) { -direction * it / 20 })
                     },
                     label = "ScreenTransition",
-                ) { screen ->
-                when (screen) {
+                ) { navTarget ->
+                val isActive = navTarget == activeTarget && currentScreen == effectiveScreen
+                Box(if (isActive) Modifier else Modifier.clearAndSetSemantics { }) {
+                when (navTarget.screen) {
                     VoiceNavScreen.ORIGIN_VOICE -> {
-                        val originDatasetSummary = if (
-                            state.engineStatus == EngineStatus.READY && state.pois.isNotEmpty()
-                        ) {
-                            if (state.provenance == "surveyed") {
-                                stringResource(R.string.dataset_summary_surveyed, state.pois.size)
-                            } else {
-                                stringResource(R.string.dataset_summary_synthetic, state.pois.size)
-                            }
-                        } else {
-                            null
-                        }
-
                         VoiceLocationInputScreen(
                             target = VoiceInputTarget.ORIGIN,
                             pois = state.pois,
                             currentSelectedPoi = state.originPoi,
-                            otherEndpointPoi = state.destinationPoi,
+                            otherEndpointPoi = null,
                             engineStatus = state.engineStatus,
                             engineErrorMessage = state.errorMessage,
                             onLocationConfirmed = { id ->
-                                viewModel.selectOrigin(id)
-                                currentScreen = VoiceNavScreen.DESTINATION_VOICE
+                                if (isActive) confirmOrigin(id)
                             },
                             onOpenListPicker = {
-                                listPickerTarget = VoiceInputTarget.ORIGIN
-                                currentScreen = VoiceNavScreen.LOCATION_LIST
+                                if (isActive) openListPicker(VoiceInputTarget.ORIGIN)
                             },
-                            onRetryEngine = viewModel::loadCampus,
-                            datasetSummary = originDatasetSummary,
+                            onRetryEngine = {
+                                if (isActive) viewModel.loadCampus()
+                            },
+                            isActive = isActive,
+                            speechRecognizerFactory = speechRecognizerFactory,
                         )
                     }
 
                     VoiceNavScreen.DESTINATION_VOICE -> {
-                        BackHandler {
-                            currentScreen = VoiceNavScreen.ORIGIN_VOICE
-                        }
-
                         VoiceLocationInputScreen(
                             target = VoiceInputTarget.DESTINATION,
                             pois = state.pois,
@@ -175,55 +249,49 @@ fun CampusNavApp(viewModel: JourneyViewModel) {
                             engineStatus = state.engineStatus,
                             engineErrorMessage = state.errorMessage,
                             onLocationConfirmed = { id ->
-                                viewModel.selectDestination(id)
-                                currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
+                                if (isActive) confirmDestination(id)
                             },
                             onOpenListPicker = {
-                                listPickerTarget = VoiceInputTarget.DESTINATION
-                                currentScreen = VoiceNavScreen.LOCATION_LIST
+                                if (isActive) openListPicker(VoiceInputTarget.DESTINATION)
                             },
-                            onRetryEngine = viewModel::loadCampus,
+                            onRetryEngine = {
+                                if (isActive) viewModel.loadCampus()
+                            },
+                            destinationStatuses = state.currentOriginDestinationAvailability,
+                            isActive = isActive,
+                            speechRecognizerFactory = speechRecognizerFactory,
                         )
                     }
 
                     VoiceNavScreen.LOCATION_LIST -> {
-                        BackHandler {
-                            currentScreen = if (listPickerTarget == VoiceInputTarget.ORIGIN) {
-                                VoiceNavScreen.ORIGIN_VOICE
-                            } else {
-                                VoiceNavScreen.DESTINATION_VOICE
-                            }
-                        }
-
+                        val pickerTarget = navTarget.listPickerTarget
                         LocationPickerScreen(
-                            target = listPickerTarget,
+                            target = pickerTarget,
                             pois = state.pois,
-                            selectedId = if (listPickerTarget == VoiceInputTarget.ORIGIN) state.originId else state.destinationId,
-                            otherEndpointId = if (listPickerTarget == VoiceInputTarget.ORIGIN) state.destinationId else state.originId,
+                            selectedId = if (pickerTarget == VoiceInputTarget.ORIGIN) state.originId else state.destinationId,
+                            otherEndpointId = if (pickerTarget == VoiceInputTarget.ORIGIN) null else state.originId,
                             onSelect = { id ->
-                                if (listPickerTarget == VoiceInputTarget.ORIGIN) {
-                                    viewModel.selectOrigin(id)
-                                    currentScreen = VoiceNavScreen.DESTINATION_VOICE
+                                if (!isActive) return@LocationPickerScreen
+                                if (pickerTarget == VoiceInputTarget.ORIGIN) {
+                                    confirmOrigin(id)
                                 } else {
-                                    viewModel.selectDestination(id)
-                                    currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
+                                    confirmDestination(id)
                                 }
                             },
                             engineStatus = state.engineStatus,
-                            onRetryLoadCampus = viewModel::loadCampus,
-                            destinationStatuses = if (listPickerTarget == VoiceInputTarget.DESTINATION) {
-                                state.destinationAvailability
+                            onRetryLoadCampus = {
+                                if (isActive) viewModel.loadCampus()
+                            },
+                            destinationStatuses = if (pickerTarget == VoiceInputTarget.DESTINATION) {
+                                state.currentOriginDestinationAvailability
                             } else {
                                 emptyMap()
                             },
+                            isActive = isActive,
                         )
                     }
 
                     VoiceNavScreen.ROUTE_CONFIRMATION -> {
-                        BackHandler {
-                            currentScreen = VoiceNavScreen.DESTINATION_VOICE
-                        }
-
                         RouteConfirmationScreen(
                             originPoi = state.originPoi,
                             destinationPoi = state.destinationPoi,
@@ -235,22 +303,28 @@ fun CampusNavApp(viewModel: JourneyViewModel) {
                                 // Re-check the ViewModel immediately before the
                                 // transition. Repeated activation is harmless
                                 // and never starts another route calculation.
-                                if (viewModel.canEnterGuidance()) {
+                                if (isActive && viewModel.canEnterGuidance()) {
                                     currentScreen = VoiceNavScreen.STEP_GUIDANCE
                                 }
                             },
                             onChooseAgain = {
-                                viewModel.restartRouteSelection()
-                                currentScreen = VoiceNavScreen.DESTINATION_VOICE
+                                if (isActive) {
+                                    viewModel.restartRouteSelection()
+                                    currentScreen = VoiceNavScreen.DESTINATION_VOICE
+                                }
                             },
+                            routeOriginId = state.route?.originId,
+                            routeDestinationId = state.route?.destinationId,
+                            canRetryRoute = state.canRetryRoute,
+                            onRetryRoute = {
+                                if (isActive) viewModel.findRoute()
+                            },
+                            showReadyStatus = showReadyStatusOnConfirmation,
+                            isActive = isActive,
                         )
                     }
 
                     VoiceNavScreen.STEP_GUIDANCE -> {
-                        BackHandler {
-                            currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
-                        }
-
                         val steps = state.route?.steps.orEmpty()
                         StepGuidanceScreen(
                             destinationPoi = state.destinationPoi,
@@ -261,16 +335,20 @@ fun CampusNavApp(viewModel: JourneyViewModel) {
                             onCompleteJourney = {
                                 // Only enter the completion screen when the
                                 // route's arrival cue confirms the rehearsal end.
-                                if (state.isJourneyCompleted) {
+                                if (isActive && viewModel.state.value.isJourneyCompleted) {
                                     currentScreen = VoiceNavScreen.JOURNEY_COMPLETE
                                 }
                             },
                             onResetRoute = {
-                                viewModel.resetRoute()
-                                currentScreen = VoiceNavScreen.ORIGIN_VOICE
+                                if (isActive) {
+                                    viewModel.resetRoute()
+                                    currentScreen = VoiceNavScreen.ORIGIN_VOICE
+                                }
                             },
                             onBack = {
-                                currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
+                                if (isActive) {
+                                    currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
+                                }
                             },
                             dataLabel = state.dataLabel,
                             provenance = state.provenance,
@@ -282,19 +360,27 @@ fun CampusNavApp(viewModel: JourneyViewModel) {
                             destinationPoi = state.destinationPoi,
                             totalSteps = state.route?.steps?.size ?: 0,
                             onFinish = {
-                                viewModel.resetRoute()
-                                currentScreen = VoiceNavScreen.ORIGIN_VOICE
+                                if (isActive) {
+                                    viewModel.resetRoute()
+                                    currentScreen = VoiceNavScreen.ORIGIN_VOICE
+                                }
                             },
                             onStartNewJourney = {
-                                viewModel.resetRoute()
-                                currentScreen = VoiceNavScreen.ORIGIN_VOICE
+                                if (isActive) {
+                                    viewModel.resetRoute()
+                                    currentScreen = VoiceNavScreen.ORIGIN_VOICE
+                                }
                             },
                             onBack = {
-                                viewModel.resetRoute()
-                                currentScreen = VoiceNavScreen.ORIGIN_VOICE
+                                if (isActive) {
+                                    viewModel.resetRoute()
+                                    currentScreen = VoiceNavScreen.ORIGIN_VOICE
+                                }
                             },
+                            isActive = isActive,
                         )
                     }
+                }
                 }
                 }
             }

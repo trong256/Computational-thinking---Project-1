@@ -106,7 +106,7 @@ class RouteConfirmationAccessibilityTest {
 
         val actions = clickableLabels()
         assertEquals(2, actions.size)
-        assertTrue(actions[0].contains("Bắt đầu hướng dẫn"))
+        assertTrue(actions[0].contains("Tập trước lộ trình"))
         assertTrue(actions[1].contains("Chọn lại lộ trình"))
     }
 
@@ -125,7 +125,7 @@ class RouteConfirmationAccessibilityTest {
         showScreen(RouteReadiness.LOADING)
 
         composeRule.onNodeWithText("Đang tìm tuyến đường…").assertExists()
-        composeRule.onNodeWithText("Bắt đầu hướng dẫn").assertIsNotEnabled()
+        composeRule.onNodeWithText("Tập trước lộ trình").assertIsNotEnabled()
     }
 
     @Test
@@ -133,14 +133,7 @@ class RouteConfirmationAccessibilityTest {
         var startClicks = 0
         showScreen(RouteReadiness.READY, onStart = { startClicks += 1 })
 
-        composeRule.onNodeWithText("Tuyến đường đã sẵn sàng.")
-            .assertExists()
-            .assert(
-                SemanticsMatcher.expectValue(
-                    SemanticsProperties.LiveRegion,
-                    LiveRegionMode.Polite,
-                ),
-            )
+        composeRule.onNodeWithText("Tuyến đường đã sẵn sàng.").assertDoesNotExist()
         val app = RuntimeEnvironment.getApplication()
         val originDescription = app.getString(
             R.string.route_origin_description,
@@ -153,7 +146,7 @@ class RouteConfirmationAccessibilityTest {
         composeRule.onNodeWithContentDescription(
             "$originDescription. $destinationDescription",
         ).assertExists()
-        composeRule.onNodeWithText("Bắt đầu hướng dẫn")
+        composeRule.onNodeWithText("Tập trước lộ trình")
             .assertIsEnabled()
             .performClick()
 
@@ -182,7 +175,7 @@ class RouteConfirmationAccessibilityTest {
         assertTrue(
             composeRule.onAllNodesWithText(destination.nameVi).fetchSemanticsNodes().isEmpty(),
         )
-        composeRule.onNodeWithText("Bắt đầu hướng dẫn").assertIsEnabled()
+        composeRule.onNodeWithText("Tập trước lộ trình").assertIsEnabled()
     }
 
     @Test
@@ -210,7 +203,7 @@ class RouteConfirmationAccessibilityTest {
                     LiveRegionMode.Assertive,
                 ),
             )
-        composeRule.onNodeWithText("Bắt đầu hướng dẫn").assertIsNotEnabled()
+        composeRule.onNodeWithText("Tập trước lộ trình").assertIsNotEnabled()
     }
 
     @Test
@@ -219,7 +212,7 @@ class RouteConfirmationAccessibilityTest {
 
         composeRule.onNodeWithText("Tuyến đường không có bước hướng dẫn. Vui lòng chọn lại lộ trình.")
             .assertExists()
-        composeRule.onNodeWithText("Bắt đầu hướng dẫn").assertIsNotEnabled()
+        composeRule.onNodeWithText("Tập trước lộ trình").assertIsNotEnabled()
     }
 
     @Test
@@ -229,11 +222,11 @@ class RouteConfirmationAccessibilityTest {
         composeRule.onNodeWithText(
             "Tuyến đường không hợp lệ hoặc không khớp điểm đi và điểm đến. Vui lòng chọn lại lộ trình.",
         ).assertExists()
-        composeRule.onNodeWithText("Bắt đầu hướng dẫn").assertIsNotEnabled()
+        composeRule.onNodeWithText("Tập trước lộ trình").assertIsNotEnabled()
     }
 
     @Test
-    fun `provenance and safety note are visible for surveyed data`() {
+    fun `ready surveyed route omits repeated notices`() {
         showScreen(
             readiness = RouteReadiness.READY,
             dataLabel = "Bản đồ khảo sát thực địa",
@@ -243,7 +236,7 @@ class RouteConfirmationAccessibilityTest {
         composeRule.onNodeWithText("Bản đồ khảo sát thực địa").assertDoesNotExist()
         composeRule.onNodeWithText(
             RuntimeEnvironment.getApplication().getString(R.string.not_safe_note),
-        ).assertExists()
+        ).assertDoesNotExist()
     }
 
     @Test

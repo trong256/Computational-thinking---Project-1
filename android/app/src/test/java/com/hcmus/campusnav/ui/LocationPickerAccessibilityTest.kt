@@ -90,11 +90,11 @@ class LocationPickerAccessibilityTest {
         )
 
     @Test
-    fun `every POI exposes its specific name and zone`() {
+    fun `every POI exposes its concise name`() {
         showPicker()
 
-        composeRule.onNodeWithContentDescription("Cổng chính, Khu A").assertExists()
-        composeRule.onNodeWithContentDescription("Thư viện, Khu học tập").assertExists()
+        composeRule.onNodeWithContentDescription("Cổng chính").assertExists()
+        composeRule.onNodeWithContentDescription("Thư viện").assertExists()
     }
 
     @Test
@@ -103,7 +103,7 @@ class LocationPickerAccessibilityTest {
         showPicker { selectedId = it }
         val description = confirmDescription(destination)
 
-        composeRule.onNodeWithContentDescription("Thư viện, Khu học tập").performClick()
+        composeRule.onNodeWithContentDescription("Thư viện").performClick()
         composeRule.waitForIdle()
 
         val actions = clickableLabels()
@@ -119,7 +119,7 @@ class LocationPickerAccessibilityTest {
     fun `confirmation has one selected-place representation and no live region`() {
         showPicker()
 
-        composeRule.onNodeWithContentDescription("Thư viện, Khu học tập").performClick()
+        composeRule.onNodeWithContentDescription("Thư viện").performClick()
         composeRule.waitForIdle()
 
         composeRule.onNode(
@@ -132,6 +132,7 @@ class LocationPickerAccessibilityTest {
             ),
         )
 
+        composeRule.onNodeWithText(RuntimeEnvironment.getApplication().getString(R.string.select_destination_title)).assertDoesNotExist()
         val selectedPlaceNodes = composeRule.onAllNodes(
             SemanticsMatcher("mentions the selected place") { node ->
                 val descriptions = node.config
@@ -156,15 +157,15 @@ class LocationPickerAccessibilityTest {
         var selectedId: String? = null
         showPicker { selectedId = it }
 
-        composeRule.onNodeWithContentDescription("Thư viện, Khu học tập").performClick()
+        composeRule.onNodeWithContentDescription("Thư viện").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Chọn lại địa điểm").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription("Cổng chính, Khu A").assertExists()
-        composeRule.onNodeWithContentDescription("Thư viện, Khu học tập. Đã chọn").assertExists()
+        composeRule.onNodeWithContentDescription("Cổng chính").assertExists()
+        composeRule.onNodeWithContentDescription("Thư viện. Đã chọn").assertExists()
 
-        composeRule.onNodeWithContentDescription("Cổng chính, Khu A").performClick()
+        composeRule.onNodeWithContentDescription("Cổng chính").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(confirmDescription(origin)).assertExists()
         composeRule.onNodeWithContentDescription(confirmDescription(origin)).performClick()
@@ -177,7 +178,7 @@ class LocationPickerAccessibilityTest {
         showPicker()
         val description = confirmDescription(destination)
 
-        composeRule.onNodeWithContentDescription("Thư viện, Khu học tập").performClick()
+        composeRule.onNodeWithContentDescription("Thư viện").performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(description)
@@ -261,8 +262,8 @@ class LocationPickerAccessibilityTest {
 
         val app = RuntimeEnvironment.getApplication()
         composeRule.onNodeWithText(app.getString(R.string.search_poi_label)).assertExists()
-        composeRule.onNodeWithContentDescription("Cổng chính, Khu A").assertIsNotSelected()
-        composeRule.onNodeWithContentDescription("Thư viện, Khu học tập. Đã chọn")
+        composeRule.onNodeWithContentDescription("Cổng chính").assertIsNotSelected()
+        composeRule.onNodeWithContentDescription("Thư viện. Đã chọn")
             .assertIsSelected()
     }
 
@@ -297,7 +298,7 @@ class LocationPickerAccessibilityTest {
         ).performTextInput("Giảng đường 1")
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription("Lối vào Giảng đường 1, Khu vực Giảng đường 1")
+        composeRule.onNodeWithContentDescription("Lối vào Giảng đường 1")
             .assertExists()
             .performClick()
         composeRule.waitForIdle()
@@ -333,15 +334,15 @@ class LocationPickerAccessibilityTest {
         }
 
         val app = RuntimeEnvironment.getApplication()
+        composeRule.onNodeWithText("Xem sơ đồ").assertDoesNotExist()
         composeRule.onNodeWithText(
             app.getString(R.string.destination_availability_summary, 1, 1),
+        ).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(
+            "Lối vào Tòa I gần Tòa C",
         ).assertExists()
         composeRule.onNodeWithContentDescription(
-            "Lối vào Tòa I gần Tòa C, Khu vực Tòa I, " +
-                app.getString(R.string.destination_available_badge, 6),
-        ).assertExists()
-        composeRule.onNodeWithContentDescription(
-            "Lối vào Giảng đường 1, Khu vực Giảng đường 1, " +
+            "Lối vào Giảng đường 1, " +
                 app.getString(R.string.destination_unavailable_badge),
         ).assertExists()
     }

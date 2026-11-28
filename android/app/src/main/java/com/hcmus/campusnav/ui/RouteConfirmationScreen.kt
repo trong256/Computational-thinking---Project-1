@@ -26,6 +26,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +71,12 @@ fun RouteConfirmationScreen(
     onStartGuidance: () -> Unit,
     onChooseAgain: () -> Unit,
     modifier: Modifier = Modifier,
+    routeOriginId: String? = null,
+    routeDestinationId: String? = null,
+    canRetryRoute: Boolean = false,
+    onRetryRoute: (() -> Unit)? = null,
+    showReadyStatus: Boolean = false,
+    isActive: Boolean = true,
 ) {
     val palette = MaterialTheme.voicePalette
     val scrollState = rememberScrollState()
@@ -85,11 +95,31 @@ fun RouteConfirmationScreen(
         destName,
     )
 
-    val isError = routeReadiness == RouteReadiness.FAILED ||
-        routeReadiness == RouteReadiness.EMPTY ||
-        routeReadiness == RouteReadiness.INVALID
+    val hasValidEndpoints = originPoi != null &&
+        destinationPoi != null &&
+        originPoi.id != destinationPoi.id
+    val routeMatchesEndpoints = (routeOriginId == null || routeOriginId == originPoi?.id) &&
+        (routeDestinationId == null || routeDestinationId == destinationPoi?.id)
+    val effectiveReadiness = if (
+        routeReadiness == RouteReadiness.READY &&
+        (!hasValidEndpoints || !routeMatchesEndpoints)
+    ) {
+        RouteReadiness.INVALID
+    } else {
+        routeReadiness
+    }
+    val canStart = hasValidEndpoints &&
+        routeMatchesEndpoints &&
+        effectiveReadiness == RouteReadiness.READY
+    var hasTriggeredStart by remember(isActive, originPoi?.id, destinationPoi?.id, effectiveReadiness) {
+        mutableStateOf(false)
+    }
 
-    val statusText = when (routeReadiness) {
+    val isError = effectiveReadiness == RouteReadiness.FAILED ||
+        effectiveReadiness == RouteReadiness.EMPTY ||
+        effectiveReadiness == RouteReadiness.INVALID
+
+    val statusText = when (effectiveReadiness) {
         RouteReadiness.IDLE -> stringResource(R.string.route_status_idle)
         RouteReadiness.LOADING -> stringResource(R.string.route_status_loading)
         RouteReadiness.READY -> stringResource(R.string.route_status_ready)
@@ -98,6 +128,11 @@ fun RouteConfirmationScreen(
         RouteReadiness.EMPTY -> stringResource(R.string.route_status_empty)
         RouteReadiness.INVALID -> stringResource(R.string.route_status_invalid)
     }
+    val showStatusRow = effectiveReadiness != RouteReadiness.READY || showReadyStatus
+    val showRetryAction = canRetryRoute &&
+        onRetryRoute != null &&
+        effectiveReadiness != RouteReadiness.READY &&
+        effectiveReadiness != RouteReadiness.LOADING
 
     Box(
         modifier = modifier
@@ -122,11 +157,12 @@ fun RouteConfirmationScreen(
             // TalkBack traverses endpoints, provenance, safety, and status first.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(scrollState),
+                    .verticalScroll(scrollState)
+                    .padding(top = 20.dp),
             ) {
                 // One coherent route-summary node.
                 Column(
@@ -178,50 +214,52 @@ fun RouteConfirmationScreen(
                 // Dataset provenance and safety limitation must be visible and
                 // accessible before the user starts guidance.
                 if (provenance == "surveyed") {
-                    if (!isError) SafetyNote()
+                    if (!isError && effectiveReadiness != RouteReadiness.READY) SafetyNote()
                 } else {
                     ProvenanceInfo(dataLabel = dataLabel, provenance = provenance)
                 }
 
                 // Status row with a stable leading spinner slot.
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(modifier = Modifier.size(18.dp)) {
-                        if (routeReadiness == RouteReadiness.LOADING) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = palette.Accent,
-                            )
-                        }
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 14.sp,
-                            fontWeight = if (isError || routeReadiness == RouteReadiness.READY) {
-                                FontWeight.SemiBold
-                            } else {
-                                FontWeight.Normal
-                            },
-                        ),
-                        color = if (isError) palette.Text else palette.Accent,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.semantics {
-                            liveRegion = if (isError) {
-                                LiveRegionMode.Assertive
-                            } else {
-                                LiveRegionMode.Polite
+                if (showStatusRow) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(modifier = Modifier.size(18.dp)) {
+                            if (effectiveReadiness == RouteReadiness.LOADING) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = palette.Accent,
+                                )
                             }
-                        },
-                    )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontSize = 14.sp,
+                                fontWeight = if (isError || effectiveReadiness == RouteReadiness.READY) {
+                                    FontWeight.SemiBold
+                                } else {
+                                    FontWeight.Normal
+                                },
+                            ),
+                            color = if (isError) palette.Text else palette.Accent,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.semantics {
+                                liveRegion = if (isError) {
+                                    LiveRegionMode.Assertive
+                                } else {
+                                    LiveRegionMode.Polite
+                                }
+                            },
+                        )
+                    }
                 }
             }
 
@@ -234,15 +272,31 @@ fun RouteConfirmationScreen(
             ) {
                 VoiceNavButton(
                     text = stringResource(R.string.start_navigation_action),
-                    onClick = onStartGuidance,
-                    enabled = routeReadiness == RouteReadiness.READY,
+                    onClick = {
+                        if (!isActive || !canStart || hasTriggeredStart) return@VoiceNavButton
+                        hasTriggeredStart = true
+                        onStartGuidance()
+                    },
+                    enabled = canStart && !hasTriggeredStart,
                     isPrimary = true,
                     contentDescription = startDescription,
                 )
 
+                if (showRetryAction) {
+                    VoiceNavButton(
+                        text = stringResource(R.string.retry),
+                        onClick = {
+                            if (isActive) onRetryRoute?.invoke()
+                        },
+                        isPrimary = false,
+                    )
+                }
+
                 VoiceNavButton(
                     text = stringResource(R.string.choose_again_action),
-                    onClick = onChooseAgain,
+                    onClick = {
+                        if (isActive) onChooseAgain()
+                    },
                     isPrimary = false,
                     contentDescription = chooseAgainDescription,
                 )

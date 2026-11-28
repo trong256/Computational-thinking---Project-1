@@ -40,9 +40,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,8 +63,65 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.hcmus.campusnav.R
+import com.hcmus.campusnav.navigation.DestinationAvailability
 import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.state.EngineStatus
+
+interface VoiceSpeechSession {
+    fun startListening(
+        onReady: () -> Unit,
+        onEndOfSpeech: () -> Unit,
+        onResult: (String) -> Unit,
+        onError: (Int) -> Unit,
+    )
+
+    fun cancel()
+
+    fun destroy()
+}
+
+private class AndroidVoiceSpeechSession(
+    private val recognizer: SpeechRecognizer,
+) : VoiceSpeechSession {
+    override fun startListening(
+        onReady: () -> Unit,
+        onEndOfSpeech: () -> Unit,
+        onResult: (String) -> Unit,
+        onError: (Int) -> Unit,
+    ) {
+        recognizer.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) = onReady()
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() = onEndOfSpeech()
+            override fun onError(error: Int) = onError(error)
+            override fun onResults(results: Bundle?) {
+                val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                val spoken = matches?.firstOrNull { it.isNotBlank() }.orEmpty()
+                onResult(spoken)
+            }
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            // Request offline / on-device processing where supported by the recognition service
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        }
+        recognizer.startListening(intent)
+    }
+
+    override fun cancel() {
+        recognizer.cancel()
+    }
+
+    override fun destroy() {
+        recognizer.destroy()
+    }
+}
 
 enum class VoiceInputTarget {
     ORIGIN,
@@ -101,17 +160,30 @@ fun VoiceLocationInputScreen(
     onOpenListPicker: () -> Unit,
     onRetryEngine: () -> Unit = {},
     modifier: Modifier = Modifier,
-    datasetSummary: String? = null,
+    destinationStatuses: Map<String, DestinationAvailability> = emptyMap(),
+    isActive: Boolean = true,
+    speechRecognizerFactory: ((Context) -> VoiceSpeechSession)? = null,
 ) {
     val context = LocalContext.current
     val palette = MaterialTheme.voicePalette
 
-    var micState by remember { mutableStateOf(MicState.IDLE) }
-    var recognizedPoi by remember { mutableStateOf<PoiSummary?>(null) }
-    var feedbackMessageRes by remember { mutableStateOf<Int?>(null) }
-    // Stable holder for SpeechRecognizer lifecycle to prevent leaks
-    val recognizerHolder = remember { mutableStateOf<SpeechRecognizer?>(null) }
-    val attemptTracker = remember { VoiceRecognitionAttemptTracker() }
+    var micState by remember(target, otherEndpointPoi?.id) { mutableStateOf(MicState.IDLE) }
+    var recognizedPoi by remember(target, otherEndpointPoi?.id) { mutableStateOf<PoiSummary?>(null) }
+    var feedbackMessageRes by remember(target, otherEndpointPoi?.id) { mutableStateOf<Int?>(null) }
+    var hasConfirmedCurrentMatch by remember(target, otherEndpointPoi?.id) { mutableStateOf(false) }
+    // Stable holder for speech session lifecycle to prevent leaks and late updates.
+    val sessionHolder = remember(target, otherEndpointPoi?.id) { mutableStateOf<VoiceSpeechSession?>(null) }
+    val attemptTracker = remember(target, otherEndpointPoi?.id) { VoiceRecognitionAttemptTracker() }
+
+    val currentTarget by rememberUpdatedState(target)
+    val currentPois by rememberUpdatedState(pois)
+    val currentOtherEndpointPoi by rememberUpdatedState(otherEndpointPoi)
+    val currentDestinationStatuses by rememberUpdatedState(destinationStatuses)
+    val currentIsActive by rememberUpdatedState(isActive)
+    val currentOnLocationConfirmed by rememberUpdatedState(onLocationConfirmed)
+    val currentOnOpenListPicker by rememberUpdatedState(onOpenListPicker)
+    val currentOnRetryEngine by rememberUpdatedState(onRetryEngine)
+    val currentSpeechFactory by rememberUpdatedState(speechRecognizerFactory)
 
     val screenTitle = if (target == VoiceInputTarget.ORIGIN) {
         stringResource(R.string.where_are_you)
@@ -150,9 +222,17 @@ fun VoiceLocationInputScreen(
     val hasUsablePois = pois.isNotEmpty()
     val showMainInput = engineStatus == EngineStatus.READY && hasUsablePois
 
+    val recognizedAvailability = if (target == VoiceInputTarget.DESTINATION) {
+        recognizedPoi?.let { destinationStatuses[it.id] }
+    } else {
+        null
+    }
+    val isRecognizedPoiUnavailable = recognizedAvailability != null && !recognizedAvailability.reachable
+
     fun showFailure(failure: VoiceFailure) {
         attemptTracker.invalidate()
         recognizedPoi = null
+        hasConfirmedCurrentMatch = false
         micState = MicState.ERROR
         feedbackMessageRes = failure.messageRes()
     }
@@ -160,15 +240,24 @@ fun VoiceLocationInputScreen(
     // Process recognized spoken text without ever claiming a match unless
     // exactly one valid campus POI was found.
     fun processSpokenText(spokenText: String) {
-        when (val result = VoiceRecognitionMatcher.match(spokenText, pois, otherEndpointPoi?.id)) {
+        when (
+            val result = VoiceRecognitionMatcher.match(
+                spokenText = spokenText,
+                pois = currentPois,
+                excludedPoiId = currentOtherEndpointPoi?.id,
+            )
+        ) {
             is VoiceMatchResult.Matched -> {
                 recognizedPoi = result.poi
+                hasConfirmedCurrentMatch = false
+                feedbackMessageRes = null
                 micState = MicState.RECOGNIZED
             }
             is VoiceMatchResult.ConflictsWithOtherEndpoint -> {
                 recognizedPoi = null
+                hasConfirmedCurrentMatch = false
                 micState = MicState.ERROR
-                feedbackMessageRes = if (target == VoiceInputTarget.DESTINATION) {
+                feedbackMessageRes = if (currentTarget == VoiceInputTarget.DESTINATION) {
                     R.string.origin_dest_same_warning
                 } else {
                     R.string.voice_origin_dest_conflict
@@ -182,8 +271,8 @@ fun VoiceLocationInputScreen(
 
     // Speech recognition launcher
     fun startListening() {
-        // Prevent duplicate recognition requests while one is active.
-        if (micState == MicState.LISTENING || micState == MicState.PROCESSING) {
+        // Prevent duplicate recognition requests while one is active or screen is exiting.
+        if (!currentIsActive || micState == MicState.LISTENING || micState == MicState.PROCESSING) {
             return
         }
 
@@ -191,75 +280,67 @@ fun VoiceLocationInputScreen(
 
         // Retry feedback must be immediate; do not wait for onReadyForSpeech().
         recognizedPoi = null
+        hasConfirmedCurrentMatch = false
         micState = MicState.LISTENING
         feedbackMessageRes = null
 
-        // Check if any speech recognition service is available
-        val isStandardAvailable = SpeechRecognizer.isRecognitionAvailable(context)
-        val isOnDeviceAvailable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+        val customFactory = currentSpeechFactory
+        val isStandardAvailable: Boolean
+        val isOnDeviceAvailable: Boolean
+        if (customFactory == null) {
+            isStandardAvailable = SpeechRecognizer.isRecognitionAvailable(context)
+            isOnDeviceAvailable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+            } else {
+                false
+            }
+            if (!isStandardAvailable && !isOnDeviceAvailable) {
+                showFailure(VoiceFailure.RECOGNITION_UNAVAILABLE)
+                return
+            }
         } else {
-            false
-        }
-
-        if (!isStandardAvailable && !isOnDeviceAvailable) {
-            showFailure(VoiceFailure.RECOGNITION_UNAVAILABLE)
-            return
+            isStandardAvailable = true
+            isOnDeviceAvailable = false
         }
 
         try {
-            recognizerHolder.value?.destroy()
-            recognizerHolder.value = null
+            sessionHolder.value?.destroy()
+            sessionHolder.value = null
 
-            // On Android 12+ (API 31+), prefer on-device recognition engine if supported
-            val recognizer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isOnDeviceAvailable) {
-                SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+            val session = if (customFactory != null) {
+                customFactory(context)
             } else {
-                SpeechRecognizer.createSpeechRecognizer(context)
-            }
-            recognizerHolder.value = recognizer
-
-            recognizer.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) {
-                    if (!attemptTracker.isActive(attemptId)) return
-                    micState = MicState.LISTENING
+                // On Android 12+ (API 31+), prefer on-device recognition engine if supported
+                val recognizer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isOnDeviceAvailable) {
+                    SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+                } else {
+                    SpeechRecognizer.createSpeechRecognizer(context)
                 }
+                AndroidVoiceSpeechSession(recognizer)
+            }
+            sessionHolder.value = session
 
-                override fun onBeginningOfSpeech() {}
-                override fun onRmsChanged(rmsdB: Float) {}
-                override fun onBufferReceived(buffer: ByteArray?) {}
-                override fun onEndOfSpeech() {
-                    if (!attemptTracker.isActive(attemptId)) return
+            session.startListening(
+                onReady = {
+                    if (!currentIsActive || !attemptTracker.isActive(attemptId)) return@startListening
+                    micState = MicState.LISTENING
+                },
+                onEndOfSpeech = {
+                    if (!currentIsActive || !attemptTracker.isActive(attemptId)) return@startListening
                     if (micState == MicState.LISTENING) {
                         micState = MicState.PROCESSING
                     }
-                }
-
-                override fun onError(error: Int) {
-                    if (!attemptTracker.isActive(attemptId)) return
-                    showFailure(voiceFailureForSpeechError(error))
-                }
-
-                override fun onResults(results: Bundle?) {
-                    if (!attemptTracker.isActive(attemptId)) return
+                },
+                onResult = { spoken ->
+                    if (!currentIsActive || !attemptTracker.isActive(attemptId)) return@startListening
                     attemptTracker.invalidate()
-                    val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    val spoken = matches?.firstOrNull { it.isNotBlank() }.orEmpty()
                     processSpokenText(spoken)
-                }
-
-                override fun onPartialResults(partialResults: Bundle?) {}
-                override fun onEvent(eventType: Int, params: Bundle?) {}
-            })
-
-            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN")
-                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
-                // Request offline / on-device processing where supported by the recognition service
-                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-            }
-            recognizer.startListening(intent)
+                },
+                onError = { error ->
+                    if (!currentIsActive || !attemptTracker.isActive(attemptId)) return@startListening
+                    showFailure(voiceFailureForSpeechError(error))
+                },
+            )
         } catch (_: Exception) {
             showFailure(VoiceFailure.SERVICE)
         }
@@ -269,6 +350,7 @@ fun VoiceLocationInputScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { isGranted ->
+        if (!currentIsActive) return@rememberLauncherForActivityResult
         if (isGranted) {
             startListening()
         } else {
@@ -280,18 +362,25 @@ fun VoiceLocationInputScreen(
         // Invalidate first so any late onError/onResults callback from this
         // attempt is ignored, then discard the service-side result.
         attemptTracker.invalidate()
-        recognizerHolder.value?.cancel()
+        sessionHolder.value?.cancel()
         recognizedPoi = null
+        hasConfirmedCurrentMatch = false
         micState = MicState.IDLE
         feedbackMessageRes = R.string.voice_recognition_cancelled
     }
 
     fun handleMicClick() {
+        if (!currentIsActive) return
         if (micState == MicState.LISTENING) {
             cancelRecognition()
             return
         }
         if (micState == MicState.PROCESSING) {
+            return
+        }
+
+        if (currentSpeechFactory != null) {
+            startListening()
             return
         }
 
@@ -307,11 +396,21 @@ fun VoiceLocationInputScreen(
         }
     }
 
-    DisposableEffect(Unit) {
+    LaunchedEffect(isActive) {
+        if (!isActive) {
+            attemptTracker.invalidate()
+            sessionHolder.value?.cancel()
+            if (micState == MicState.LISTENING || micState == MicState.PROCESSING) {
+                micState = MicState.IDLE
+            }
+        }
+    }
+
+    DisposableEffect(target, otherEndpointPoi?.id) {
         onDispose {
             attemptTracker.invalidate()
-            recognizerHolder.value?.destroy()
-            recognizerHolder.value = null
+            sessionHolder.value?.destroy()
+            sessionHolder.value = null
         }
     }
 
@@ -322,7 +421,13 @@ fun VoiceLocationInputScreen(
     val dynamicStatus = when (micState) {
         MicState.LISTENING -> stringResource(R.string.listening_status)
         MicState.PROCESSING -> stringResource(R.string.voice_processing_status)
-        MicState.RECOGNIZED -> recognizedPoi?.let { recognizedPlaceStatusMessage(context, it) }.orEmpty()
+        MicState.RECOGNIZED -> recognizedPoi?.let { poi ->
+            if (isRecognizedPoiUnavailable) {
+                stringResource(R.string.voice_destination_unavailable, poi.nameVi)
+            } else {
+                recognizedPlaceStatusMessage(context, poi)
+            }
+        }.orEmpty()
         MicState.ERROR -> feedbackMessage
         MicState.IDLE -> feedbackMessage.ifBlank { dataStatusMessage.orEmpty() }
     }
@@ -358,22 +463,6 @@ fun VoiceLocationInputScreen(
                     .fillMaxWidth()
                     .verticalScroll(scrollState),
             ) {
-                if (target == VoiceInputTarget.ORIGIN && showMainInput && micState != MicState.RECOGNIZED) {
-                    Text(
-                        text = stringResource(R.string.rehearsal_purpose_subtitle),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                        ),
-                        color = palette.Muted,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                }
-
                 // Single Hero Question Heading (no duplicate top-bar question).
                 Text(
                     text = screenTitle,
@@ -402,18 +491,7 @@ fun VoiceLocationInputScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
                     )
-                    if (!datasetSummary.isNullOrBlank()) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = datasetSummary,
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
-                            color = palette.Muted,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                        )
-                    }
+
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -468,7 +546,9 @@ fun VoiceLocationInputScreen(
                     Spacer(Modifier.height(16.dp))
                     VoiceNavButton(
                         text = stringResource(R.string.retry),
-                        onClick = onRetryEngine,
+                        onClick = {
+                            if (currentIsActive) currentOnRetryEngine()
+                        },
                         isPrimary = false,
                     )
                 }
@@ -479,7 +559,7 @@ fun VoiceLocationInputScreen(
                     // Large Microphone Button
                     VoiceMicButton(
                         isListening = micState == MicState.LISTENING,
-                        enabled = micState != MicState.PROCESSING,
+                        enabled = isActive && micState != MicState.PROCESSING,
                         isProcessing = micState == MicState.PROCESSING,
                         onClick = { handleMicClick() },
                     )
@@ -493,9 +573,20 @@ fun VoiceLocationInputScreen(
                         exit = fadeOut(),
                     ) {
                         recognizedPoi?.let { poi ->
+                            val poiUnavailable = currentTarget == VoiceInputTarget.DESTINATION &&
+                                currentDestinationStatuses[poi.id]?.reachable == false
                             RecognizedPlaceConfirmation(
                                 poi = poi,
-                                onConfirm = { onLocationConfirmed(poi.id) },
+                                onConfirm = {
+                                    if (!currentIsActive || hasConfirmedCurrentMatch || poiUnavailable) {
+                                        return@RecognizedPlaceConfirmation
+                                    }
+                                    hasConfirmedCurrentMatch = true
+                                    attemptTracker.invalidate()
+                                    sessionHolder.value?.cancel()
+                                    currentOnLocationConfirmed(poi.id)
+                                },
+                                canConfirm = isActive && !poiUnavailable && !hasConfirmedCurrentMatch,
                             )
                         }
                     }
@@ -507,7 +598,15 @@ fun VoiceLocationInputScreen(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     VoiceNavButton(
                         text = stringResource(R.string.choose_from_list),
-                        onClick = onOpenListPicker,
+                        onClick = {
+                            if (!currentIsActive) return@VoiceNavButton
+                            attemptTracker.invalidate()
+                            sessionHolder.value?.cancel()
+                            if (micState == MicState.LISTENING || micState == MicState.PROCESSING) {
+                                micState = MicState.IDLE
+                            }
+                            currentOnOpenListPicker()
+                        },
                         isPrimary = false,
                         contentDescription = stringResource(R.string.choose_from_list_description),
                     )
@@ -531,6 +630,7 @@ internal fun RecognizedPlaceConfirmation(
     poi: PoiSummary,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
+    canConfirm: Boolean = true,
 ) {
     val palette = MaterialTheme.voicePalette
 
@@ -582,6 +682,7 @@ internal fun RecognizedPlaceConfirmation(
         VoiceNavButton(
             text = stringResource(R.string.confirm_point_action),
             onClick = onConfirm,
+            enabled = canConfirm,
             isPrimary = true,
             contentDescription = stringResource(R.string.confirm_point_description, poi.nameVi),
         )

@@ -76,6 +76,7 @@ class VoiceScreenAccessibilityTest {
         val instruction = app.getString(R.string.tap_to_speak_origin)
         val title = app.getString(R.string.where_are_you)
         showOrigin()
+        composeRule.onNodeWithText(app.getString(R.string.rehearsal_purpose_subtitle)).assertDoesNotExist()
 
         composeRule.onNodeWithText(instruction)
             .assertExists()

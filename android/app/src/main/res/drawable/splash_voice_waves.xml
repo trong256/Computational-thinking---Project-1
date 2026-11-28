@@ -1,0 +1,5 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_launcher_foreground">
+    <target android:name="innerWave" android:animation="@animator/splash_inner" />
+    <target android:name="outerWave" android:animation="@animator/splash_outer" />
+</animated-vector>

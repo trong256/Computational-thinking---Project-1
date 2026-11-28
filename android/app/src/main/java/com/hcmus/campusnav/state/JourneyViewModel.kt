@@ -44,20 +44,26 @@ class JourneyViewModel(
 
     fun loadCampus() {
         if (_state.value.isLoading) return
+        activeRequestId = ++nextRequestId
+        calculationJob?.cancel()
         activeAvailabilityRequestId = ++nextAvailabilityRequestId
         reachabilityJob?.cancel()
 
+        _state.update {
+            it.copy(
+                isLoading = true,
+                engineStatus = EngineStatus.STARTING,
+                route = null,
+                routeStatus = null,
+                currentStepIndex = 0,
+                errorMessage = null,
+                destinationAvailability = emptyMap(),
+                destinationAvailabilityOriginId = null,
+                isLoadingDestinationAvailability = false,
+            )
+        }
+
         scope.launch {
-            _state.update {
-                it.copy(
-                    isLoading = true,
-                    engineStatus = EngineStatus.STARTING,
-                    route = null,
-                    currentStepIndex = 0,
-                    errorMessage = null,
-                    destinationAvailability = emptyMap(),
-                )
-            }
             try {
                 val campus = engine.loadCampus()
                 _state.update {
@@ -71,6 +77,8 @@ class JourneyViewModel(
                         isLoading = false,
                         errorMessage = null,
                         destinationAvailability = emptyMap(),
+                        destinationAvailabilityOriginId = null,
+                        isLoadingDestinationAvailability = false,
                     )
                 }
                 _state.value.originId?.let { origin ->
@@ -86,6 +94,7 @@ class JourneyViewModel(
                         },
                         isLoading = false,
                         errorMessage = error.message ?: "Không tải được dữ liệu.",
+                        isLoadingDestinationAvailability = false,
                     )
                 }
             } catch (error: Exception) {
@@ -94,6 +103,7 @@ class JourneyViewModel(
                         engineStatus = EngineStatus.ERROR,
                         isLoading = false,
                         errorMessage = "Lỗi không xác định khi tải dữ liệu.",
+                        isLoadingDestinationAvailability = false,
                     )
                 }
             }
@@ -102,37 +112,56 @@ class JourneyViewModel(
 
     fun selectOrigin(id: String) {
         val originChanged = _state.value.originId != id
+        activeRequestId = ++nextRequestId
+        calculationJob?.cancel()
         if (originChanged) {
-            activeRequestId = ++nextRequestId
-            calculationJob?.cancel()
             activeAvailabilityRequestId = ++nextAvailabilityRequestId
             reachabilityJob?.cancel()
         }
-        _state.update {
-            if (it.originId == id) it else it.copy(
+        _state.update { current ->
+            val keepAvailability = current.originId == id &&
+                current.destinationAvailabilityOriginId == id &&
+                current.destinationAvailability.isNotEmpty()
+            current.copy(
                 originId = id,
+                destinationId = null,
                 route = null,
+                routeStatus = null,
                 currentStepIndex = 0,
                 errorMessage = null,
                 isLoading = false,
                 journeyId = null,
-                destinationAvailability = emptyMap(),
+                destinationAvailability = if (keepAvailability) current.destinationAvailability else emptyMap(),
+                destinationAvailabilityOriginId = if (keepAvailability) current.destinationAvailabilityOriginId else null,
+                isLoadingDestinationAvailability = false,
             )
         }
-        if (originChanged || _state.value.destinationAvailability.isEmpty()) {
+        if (
+            originChanged ||
+            _state.value.destinationAvailabilityOriginId != id ||
+            _state.value.destinationAvailability.isEmpty()
+        ) {
             refreshDestinationAvailability(id)
         }
     }
 
     fun selectDestination(id: String) {
-        if (_state.value.destinationId != id) {
-            activeRequestId = ++nextRequestId
-            calculationJob?.cancel()
+        val snapshot = _state.value
+        if (
+            snapshot.destinationId == id &&
+            snapshot.hasUsableRoute &&
+            !snapshot.isLoading &&
+            snapshot.errorMessage == null
+        ) {
+            return
         }
-        _state.update {
-            if (it.destinationId == id) it else it.copy(
+        activeRequestId = ++nextRequestId
+        calculationJob?.cancel()
+        _state.update { current ->
+            current.copy(
                 destinationId = id,
                 route = null,
+                routeStatus = null,
                 currentStepIndex = 0,
                 errorMessage = null,
                 isLoading = false,
@@ -174,16 +203,21 @@ class JourneyViewModel(
         activeRequestId = requestId
 
         calculationJob?.cancel()
+        _state.update { it.copy(isLoading = true, errorMessage = null, routeStatus = null) }
         calculationJob = scope.launch {
-            _state.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 val route = engine.findRoute(origin, destination)
                 _state.update { current ->
-                    if (requestId != activeRequestId) {
+                    if (
+                        requestId != activeRequestId ||
+                        current.originId != origin ||
+                        current.destinationId != destination
+                    ) {
                         current
                     } else if (!route.ok) {
                         current.copy(
                             route = null,
+                            routeStatus = route.status.ifBlank { "NO_ROUTE" },
                             currentStepIndex = 0,
                             isLoading = false,
                             errorMessage = route.messageVi.ifBlank { "Không tìm được tuyến phù hợp." },
@@ -192,6 +226,7 @@ class JourneyViewModel(
                     } else {
                         current.copy(
                             route = route,
+                            routeStatus = route.status.ifBlank { "OK" },
                             currentStepIndex = 0,
                             isLoading = false,
                             errorMessage = null,
@@ -203,7 +238,11 @@ class JourneyViewModel(
                 throw cancellation
             } catch (error: NavigationEngineException) {
                 _state.update { current ->
-                    if (requestId != activeRequestId) {
+                    if (
+                        requestId != activeRequestId ||
+                        current.originId != origin ||
+                        current.destinationId != destination
+                    ) {
                         current
                     } else {
                         // Route-calculation exceptions are treated as route
@@ -212,6 +251,7 @@ class JourneyViewModel(
                         // destination and calculate a new route.
                         current.copy(
                             route = null,
+                            routeStatus = "ERROR",
                             currentStepIndex = 0,
                             isLoading = false,
                             errorMessage = error.message ?: "Không tìm được tuyến.",
@@ -220,11 +260,16 @@ class JourneyViewModel(
                 }
             } catch (error: Exception) {
                 _state.update { current ->
-                    if (requestId != activeRequestId) {
+                    if (
+                        requestId != activeRequestId ||
+                        current.originId != origin ||
+                        current.destinationId != destination
+                    ) {
                         current
                     } else {
                         current.copy(
                             route = null,
+                            routeStatus = "ERROR",
                             currentStepIndex = 0,
                             isLoading = false,
                             errorMessage = "Lỗi không xác định khi tìm tuyến.",
@@ -232,6 +277,18 @@ class JourneyViewModel(
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Cancels any in-flight route calculation without discarding the selected
+     * origin or destination, preventing late route responses after Back navigation.
+     */
+    fun cancelPendingRouteCalculation() {
+        activeRequestId = ++nextRequestId
+        calculationJob?.cancel()
+        _state.update { current ->
+            if (!current.isLoading) current else current.copy(isLoading = false)
         }
     }
 
@@ -272,11 +329,14 @@ class JourneyViewModel(
                 originId = null,
                 destinationId = null,
                 route = null,
+                routeStatus = null,
                 currentStepIndex = 0,
                 errorMessage = null,
                 isLoading = false,
                 journeyId = null,
                 destinationAvailability = emptyMap(),
+                destinationAvailabilityOriginId = null,
+                isLoadingDestinationAvailability = false,
             )
         }
     }
@@ -294,6 +354,7 @@ class JourneyViewModel(
             it.copy(
                 destinationId = null,
                 route = null,
+                routeStatus = null,
                 currentStepIndex = 0,
                 errorMessage = null,
                 isLoading = false,
@@ -301,8 +362,15 @@ class JourneyViewModel(
             )
         }
         val currentState = _state.value
-        if (currentState.originId != null && currentState.destinationAvailability.isEmpty()) {
-            refreshDestinationAvailability(currentState.originId)
+        val currentOrigin = currentState.originId
+        if (
+            currentOrigin != null &&
+            (
+                currentState.destinationAvailability.isEmpty() ||
+                    currentState.destinationAvailabilityOriginId != currentOrigin
+                )
+        ) {
+            refreshDestinationAvailability(currentOrigin)
         }
     }
 
@@ -323,6 +391,13 @@ class JourneyViewModel(
         val requestId = ++nextAvailabilityRequestId
         activeAvailabilityRequestId = requestId
         reachabilityJob?.cancel()
+        _state.update { current ->
+            if (current.originId == originId) {
+                current.copy(isLoadingDestinationAvailability = true)
+            } else {
+                current
+            }
+        }
         reachabilityJob = scope.launch {
             try {
                 val availability = engine.probeReachableDestinations(originId, destinationIds)
@@ -330,7 +405,11 @@ class JourneyViewModel(
                     if (requestId != activeAvailabilityRequestId || current.originId != originId) {
                         current
                     } else {
-                        current.copy(destinationAvailability = availability)
+                        current.copy(
+                            destinationAvailability = availability,
+                            destinationAvailabilityOriginId = originId,
+                            isLoadingDestinationAvailability = false,
+                        )
                     }
                 }
             } catch (cancellation: CancellationException) {
@@ -338,6 +417,13 @@ class JourneyViewModel(
             } catch (_: Exception) {
                 // Non-fatal reachability metadata failure: leave availability empty so
                 // route lookup still runs normally when a destination is confirmed.
+                _state.update { current ->
+                    if (requestId != activeAvailabilityRequestId || current.originId != originId) {
+                        current
+                    } else {
+                        current.copy(isLoadingDestinationAvailability = false)
+                    }
+                }
             }
         }
     }

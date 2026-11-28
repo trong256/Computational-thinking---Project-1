@@ -40,12 +40,15 @@ data class JourneyState(
     val originId: String? = null,
     val destinationId: String? = null,
     val route: RouteResultDto? = null,
+    val routeStatus: String? = null,
     val currentStepIndex: Int = 0,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val journeyId: String? = null,
     val dataSha256: String = "",
     val destinationAvailability: Map<String, DestinationAvailability> = emptyMap(),
+    val destinationAvailabilityOriginId: String? = null,
+    val isLoadingDestinationAvailability: Boolean = false,
 ) {
     val currentStep: RouteStepDto?
         get() = route?.steps?.getOrNull(currentStepIndex)
@@ -97,6 +100,9 @@ data class JourneyState(
         get() {
             val route = route ?: return false
             return route.ok &&
+                originId != null &&
+                destinationId != null &&
+                originId != destinationId &&
                 route.originId == originId &&
                 route.destinationId == destinationId &&
                 route.steps.isNotEmpty() &&
@@ -120,6 +126,39 @@ data class JourneyState(
 
     val canStartGuidance: Boolean
         get() = routeReadiness == RouteReadiness.READY
+
+    val currentOriginDestinationAvailability: Map<String, DestinationAvailability>
+        get() {
+            val currentOrigin = originId ?: return emptyMap()
+            val owner = destinationAvailabilityOriginId
+            return if (owner == null || owner == currentOrigin) {
+                destinationAvailability
+            } else {
+                emptyMap()
+            }
+        }
+
+    fun destinationAvailabilityFor(destinationId: String): DestinationAvailability? =
+        currentOriginDestinationAvailability[destinationId]
+
+    val isNoRouteAvailable: Boolean
+        get() = routeReadiness == RouteReadiness.FAILED && routeStatus == "NO_ROUTE"
+
+    val canRetryRoute: Boolean
+        get() = canStartRouteCalculation &&
+            !isLoading &&
+            (
+                routeReadiness == RouteReadiness.IDLE ||
+                    routeReadiness == RouteReadiness.EMPTY ||
+                    routeReadiness == RouteReadiness.INVALID ||
+                    (routeReadiness == RouteReadiness.FAILED && routeStatus != "NO_ROUTE")
+                )
+
+    val hasMatchingEndpointsForRoute: Boolean
+        get() = originPoi != null &&
+            destinationPoi != null &&
+            originId != destinationId &&
+            hasUsableRoute
 
     /**
      * The single predicate used by the UI's route-calculation effect.
@@ -153,11 +192,14 @@ data class JourneyState(
             originId = destinationId,
             destinationId = originId,
             route = null,
+            routeStatus = null,
             currentStepIndex = 0,
             errorMessage = null,
             isLoading = false,
             journeyId = null,
             destinationAvailability = emptyMap(),
+            destinationAvailabilityOriginId = null,
+            isLoadingDestinationAvailability = false,
         )
     }
 }

@@ -26,6 +26,7 @@
             android:pathData="M 100,54 m -8.5,0 a 8.5,8.5 0 1,0 17,0 a 8.5,8.5 0 1,0 -17,0" />
         <!-- Inner Radiating Sound Wave (White) -->
         <path
+            android:name="innerWave"
             android:fillColor="#00000000"
             android:strokeColor="#FFFFFF"
             android:strokeWidth="9"
@@ -33,6 +34,7 @@
             android:pathData="M142.2,43.7A72,72 0 0,1 142.2,128.3" />
         <!-- Outer Radiating Sound Wave (White) -->
         <path
+            android:name="outerWave"
             android:fillColor="#00000000"
             android:strokeColor="#FFFFFF"
             android:strokeWidth="9"
