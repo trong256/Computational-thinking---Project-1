@@ -1582,6 +1582,72 @@
         "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
         "reverse_of": "E42"
       }
+    },
+    {
+      "id": "E44",
+      "from_id": "N12",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "nhánh một chiều trước Tòa I đến cuối bồn cây trái"
+        }
+      ],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "source": "Sơ đồ do chủ dự án cung cấp ngày 2026-11-29",
+        "field_survey_confirmation": "Chủ dự án xác nhận ngày 2026-11-29: đã khảo sát thực địa theo chiều của cạnh này."
+      }
+    },
+    {
+      "id": "E45",
+      "from_id": "N08",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối ngang giữa hai bồn cây đến cuối bồn cây phải"
+        }
+      ],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "source": "Sơ đồ do chủ dự án cung cấp ngày 2026-11-29",
+        "field_survey_confirmation": "Chủ dự án xác nhận ngày 2026-11-29: đã khảo sát thực địa theo chiều của cạnh này."
+      }
+    },
+    {
+      "id": "E46",
+      "from_id": "N09",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối ngang giữa hai bồn cây đến cuối bồn cây trái"
+        }
+      ],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "source": "Sơ đồ do chủ dự án cung cấp ngày 2026-11-29",
+        "field_survey_confirmation": "Chủ dự án xác nhận ngày 2026-11-29: đã khảo sát thực địa theo chiều của cạnh này."
+      }
     }
   ]
 }

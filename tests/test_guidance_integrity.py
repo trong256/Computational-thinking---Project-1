@@ -78,9 +78,9 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
             self.assertIsNone(edge["length_m"])
 
         self.assertEqual(len(nodes), 19)
-        self.assertEqual(len(edges), 43)
+        self.assertEqual(len(edges), 46)
         self.assertEqual(pois, ["N01", "N02", "N10", "N11", "N12", "N13", "N18"])
-        self.assertEqual(statuses, {"READY": 36, "NEEDS_SURVEY": 4, "REJECTED": 3})
+        self.assertEqual(statuses, {"READY": 39, "NEEDS_SURVEY": 4, "REJECTED": 3})
 
     def test_validators_pass_surveyed_and_synthetic_datasets(self) -> None:
         surveyed_opts = ValidationOptions(
@@ -134,7 +134,12 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertEqual(ok_routes[("N01", "N12")]["edge_ids"], ["E01", "E02", "E05", "E13", "E14"])
         self.assertIn(ok_routes[("N02", "N13")]["edge_ids"], (["E03", "E04", "E08", "E40", "E10"], ["E03", "E04", "E18", "E07", "E10"]))
         self.assertEqual(ok_routes[("N02", "N18")]["edge_ids"], ["E03", "E04", "E08", "E42"])
+        self.assertFalse(any(e["from_id"] == "N08" and e["to_id"] == "N12" for e in self.raw["edges"]))
+        self.assertIn("E45", ok_routes[("N12", "N02")]["edge_ids"])
+        self.assertIn("E46", ok_routes[("N02", "N12")]["edge_ids"])
         for (origin, dest), route in ok_routes.items():
+            if origin == "N12":
+                self.assertEqual(route["edge_ids"][0], "E37" if dest == "N11" else "E44")
             if dest == "N18":
                 self.assertEqual(route["edge_ids"][-1], "E42")
             if origin == "N18":
