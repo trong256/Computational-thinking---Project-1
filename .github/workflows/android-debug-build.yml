@@ -121,7 +121,7 @@ jobs:
               doc = json.loads(apk_surveyed_bytes.decode("utf-8"))
               pois = [n["id"] for n in doc["nodes"] if n.get("is_poi")]
               expected_pois = ["N01", "N02", "N10", "N11", "N12", "N13", "N18"]
-              assert len(doc["nodes"]) == 19 and len(doc["edges"]) == 43 and len(pois) == 7, f"Unexpected counts: {len(doc['nodes'])}/{len(doc['edges'])}/{len(pois)}"
+              assert len(doc["nodes"]) == 19 and len(doc["edges"]) == 46 and len(pois) == 7, f"Unexpected counts: {len(doc['nodes'])}/{len(doc['edges'])}/{len(pois)}"
               assert pois == expected_pois, f"Unexpected POIs: {pois}"
               with zipfile.ZipFile(zf.open("assets/chaquopy/app.imy"), "r") as imy:
                   imy_names = set(imy.namelist())

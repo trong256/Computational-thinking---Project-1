@@ -8,6 +8,7 @@ models and can build models only after errors have been handled.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from typing import Any, Mapping
@@ -82,6 +83,7 @@ def _build_edge(raw: Mapping[str, Any]) -> Edge:
     surveyed_at = raw.get("surveyed_at")
     raw_len = raw.get("length_m")
     length_m = float(raw_len) if raw_len is not None else None
+    metadata = raw.get("metadata") or {}
     raw_cost = raw.get("unit_cost")
     unit_cost = float(raw_cost) if raw_cost is not None else None
     return Edge(
@@ -99,6 +101,12 @@ def _build_edge(raw: Mapping[str, Any]) -> Edge:
         surveyed_at=date.fromisoformat(surveyed_at) if surveyed_at else None,
         routing_status=raw.get("routing_status", "READY"),
         unit_cost=unit_cost,
+        walking_instruction_vi=metadata.get("walking_instruction_vi", ""),
+        walking_landmark_vi=metadata.get("walking_landmark_vi", ""),
+        entry_check_vi=metadata.get("entry_check_vi", ""),
+        approach_instructions_vi=tuple(metadata.get("approach_instructions_vi", {}).items()),
+        confirmed_approaches=tuple(metadata.get("confirmed_approaches", ())),
+        reverse_of=metadata.get("reverse_of"),
     )
 
 
@@ -128,9 +136,20 @@ def load_campus_data(
 
     nodes_raw = raw["nodes"]
     edges_raw = raw["edges"]
+    edges = tuple(_build_edge(edge) for edge in edges_raw)
+    if raw.get("metadata", {}).get("dataset_identifier") == "VoiceNavigator-Campus-Surveyed-v1.0.0":
+        # These surveyed return directions predate the reverse_of metadata.
+        # N08–N10, the two flagpole arms, and the cross-yard N08–N09 walkway
+        # are documented two-way paths. Never pair by endpoints alone.
+        returns = {"E26": "E09", "E22": "E21", "E24": "E23", "E46": "E45"}
+        edges = tuple(
+            replace(edge, reverse_of=returns[edge.id])
+            if edge.id in returns and not edge.reverse_of else edge
+            for edge in edges
+        )
     return CampusData(
         nodes=tuple(_build_node(node) for node in nodes_raw),
-        edges=tuple(_build_edge(edge) for edge in edges_raw),
+        edges=edges,
         provenance=provenance,
     )
 

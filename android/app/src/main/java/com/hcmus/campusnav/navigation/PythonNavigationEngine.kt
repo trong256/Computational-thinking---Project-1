@@ -49,6 +49,17 @@ class PythonNavigationEngine(
         parseRoute(raw)
     }
 
+    override suspend fun reroute(
+        joinId: String, destinationId: String, completed: List<String>, blocked: Set<String>,
+    ): RouteResultDto = withContext(Dispatchers.IO) {
+        ensurePython()
+        val files = prepare()
+        parseRoute(callBridge(
+            "reroute", files.dataPath, files.configPath, joinId, destinationId, files.provenance,
+            JSONArray(completed).toString(), JSONArray(blocked).toString(),
+        ))
+    }
+
     override suspend fun probeReachableDestinations(
         originId: String,
         destinationIds: List<String>,
@@ -141,6 +152,9 @@ class PythonNavigationEngine(
                 costPolicy = costPolicy,
                 pois = pois,
                 dataSha256 = effectiveSha,
+                nodeNames = root.getJSONObject("node_names").let { names ->
+                    names.keys().asSequence().associateWith { names.getString(it) }
+                },
             )
         } catch (error: EngineDataException) {
             throw error

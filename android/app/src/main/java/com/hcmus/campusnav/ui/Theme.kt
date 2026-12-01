@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -106,6 +107,13 @@ val VoiceNavigatorDarkColorScheme = darkColorScheme(
 val BrandFontFamily: FontFamily = FontFamily.SansSerif
 
 /**
+ * Explicit Vietnamese locale list attached to typography and spoken semantics
+ * so Android TalkBack always selects the Vietnamese TTS voice instead of
+ * switching to English on digits, single letters, or short syllables.
+ */
+val VietnameseLocaleList: LocaleList = LocaleList("vi-VN")
+
+/**
  * VoiceNavigator Typography Scale.
  * Uses sp units exclusively for complete TalkBack and system font-scaling accessibility.
  */
@@ -116,42 +124,49 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 57.sp,
         lineHeight = 64.sp,
         letterSpacing = (-0.25).sp,
+        localeList = VietnameseLocaleList,
     ),
     displayMedium = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 45.sp,
         lineHeight = 52.sp,
+        localeList = VietnameseLocaleList,
     ),
     displaySmall = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
         lineHeight = 44.sp,
+        localeList = VietnameseLocaleList,
     ),
     headlineLarge = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 40.sp,
+        localeList = VietnameseLocaleList,
     ),
     headlineMedium = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 28.sp,
         lineHeight = 36.sp,
+        localeList = VietnameseLocaleList,
     ),
     headlineSmall = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
+        localeList = VietnameseLocaleList,
     ),
     titleLarge = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
+        localeList = VietnameseLocaleList,
     ),
     titleMedium = TextStyle(
         fontFamily = BrandFontFamily,
@@ -159,6 +174,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.15.sp,
+        localeList = VietnameseLocaleList,
     ),
     titleSmall = TextStyle(
         fontFamily = BrandFontFamily,
@@ -166,6 +182,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
+        localeList = VietnameseLocaleList,
     ),
     bodyLarge = TextStyle(
         fontFamily = BrandFontFamily,
@@ -173,6 +190,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp,
+        localeList = VietnameseLocaleList,
     ),
     bodyMedium = TextStyle(
         fontFamily = BrandFontFamily,
@@ -180,6 +198,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.25.sp,
+        localeList = VietnameseLocaleList,
     ),
     bodySmall = TextStyle(
         fontFamily = BrandFontFamily,
@@ -187,6 +206,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.4.sp,
+        localeList = VietnameseLocaleList,
     ),
     labelLarge = TextStyle(
         fontFamily = BrandFontFamily,
@@ -194,6 +214,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
+        localeList = VietnameseLocaleList,
     ),
     labelMedium = TextStyle(
         fontFamily = BrandFontFamily,
@@ -201,6 +222,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp,
+        localeList = VietnameseLocaleList,
     ),
     labelSmall = TextStyle(
         fontFamily = BrandFontFamily,
@@ -208,6 +230,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 11.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp,
+        localeList = VietnameseLocaleList,
     ),
 )
 

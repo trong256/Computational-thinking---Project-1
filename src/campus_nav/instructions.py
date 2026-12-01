@@ -1,17 +1,9 @@
 """Structured Vietnamese route-instruction generation.
 
-The generator uses only confirmed data fields:
-
-- the origin node's ``orientation_anchor`` for step 1;
-- each directed edge's ``action``, ``length_m``, ``landmarks``, and optional
-  ``accessibility_note``;
-- the destination node's ``arrival_cue`` for the final step.
-
-The dynamic turn model is unresolved. Edge actions are therefore emitted as a
-provisional edge-level instruction, not as a validated turn computed from a
-pair of consecutive edges. Reverse traversal landmarks are taken from the
-directed edge supplied by the data author; the generator never flips
-left/right text automatically.
+Surveyed instructions describe the directed walk between landmarks. An entry
+check can depend on the incoming edge or on the stated origin orientation.
+Legacy data retains edge-level action templates. Neither path infers turns by
+flipping landmark sides on the reverse route.
 """
 
 from __future__ import annotations
@@ -242,7 +234,26 @@ class RouteInstructionGenerator:
     def _edge_steps(
         self, edge: Edge, *, previous_edge: Edge | None = None
     ) -> list[RouteStep]:
-        del previous_edge  # Reserved for future approved turn-transition semantics.
+        if edge.walking_instruction_vi:
+            return self._walking_steps(edge, previous_edge)
+
+        steps = self._legacy_edge_steps(edge)
+        note = _ensure_terminal_punctuation(edge.accessibility_note or "")
+        if note and not any(note in step.instruction_vi for step in steps):
+            chunks = self._split_into_bounded_chunks(note)
+            if not chunks:
+                raise InstructionGenerationError(f"accessibility note exceeds limits for {edge.id}")
+            warnings = [
+                RouteStep(
+                    step_number=1, instruction_vi=chunk, action="accessibility_note",
+                    distance_m=0.0, edge_id=edge.id, from_id=edge.from_id, to_id=edge.to_id,
+                )
+                for chunk in chunks
+            ]
+            return warnings + steps
+        return steps
+
+    def _legacy_edge_steps(self, edge: Edge) -> list[RouteStep]:
         phrase = ACTION_PHRASES.get(edge.action)
         if phrase is None:
             raise InstructionGenerationError(
@@ -277,6 +288,48 @@ class RouteInstructionGenerator:
             if not split_steps:
                 raise
             return split_steps
+
+    def _walking_steps(self, edge: Edge, previous: Edge | None) -> list[RouteStep]:
+        approach = previous.id if previous else "origin"
+        specific = dict(edge.approach_instructions_vi).get(approach, "")
+        needs_check = bool(edge.entry_check_vi and not specific and approach not in edge.confirmed_approaches)
+        # Keep the entry check on its own screen, before any movement command.
+        parts = []
+        if needs_check:
+            if not self._within_limits(edge.entry_check_vi):
+                raise InstructionGenerationError(f"entry check exceeds limits for {edge.id}")
+            parts.append((edge.entry_check_vi, "confirm_direction", ("entry_needs_survey",)))
+        note = _ensure_terminal_punctuation(edge.accessibility_note or "")
+        movement = specific or edge.walking_instruction_vi
+        combined = f"{note} {movement}".strip()
+        chunks = self._split_into_bounded_chunks(combined)
+        if not chunks:
+            raise InstructionGenerationError(f"walking guidance exceeds limits for {edge.id}")
+        for chunk in chunks:
+            action = edge.action.value
+            if movement not in chunk or edge.action in (EdgeAction.TURN_LEFT_90, EdgeAction.TURN_RIGHT_90):
+                action = EdgeAction.FOLLOW_PATH.value
+            if specific and "rẽ phải" in chunk.lower():
+                action = EdgeAction.TURN_RIGHT_90.value
+            elif specific and "rẽ trái" in chunk.lower():
+                action = EdgeAction.TURN_LEFT_90.value
+            parts.append((chunk, action, ()))
+
+        return [
+            RouteStep(
+                step_number=index + 1,
+                instruction_vi=text,
+                action=action,
+                distance_m=(edge.length_m or 0.0) if index == len(parts) - 1 else 0.0,
+                edge_id=edge.id,
+                from_id=edge.from_id,
+                to_id=edge.to_id,
+                landmark_texts=(edge.walking_landmark_vi,)
+                if edge.walking_landmark_vi and edge.walking_landmark_vi in text else (),
+                provisional_semantics=flags,
+            )
+            for index, (text, action, flags) in enumerate(parts)
+        ]
 
     def _edge_step(self, step_number: int, edge: Edge) -> RouteStep:
         steps = self._edge_steps(edge)

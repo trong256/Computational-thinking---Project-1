@@ -10,6 +10,9 @@ interface NavigationEngine {
 
     suspend fun findRoute(originId: String, destinationId: String): RouteResultDto
 
+    suspend fun reroute(joinId: String, destinationId: String, completed: List<String>, blocked: Set<String>): RouteResultDto =
+        throw EngineDataException("Bộ định tuyến chưa hỗ trợ đổi đường.")
+
     suspend fun probeReachableDestinations(
         originId: String,
         destinationIds: List<String>,

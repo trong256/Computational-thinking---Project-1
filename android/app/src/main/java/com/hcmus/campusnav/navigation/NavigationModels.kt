@@ -15,6 +15,7 @@ data class CampusSnapshot(
     val costPolicy: String,
     val pois: List<PoiSummary>,
     val dataSha256: String = "",
+    val nodeNames: Map<String, String> = emptyMap(),
 )
 
 data class DestinationAvailability(

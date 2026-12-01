@@ -116,6 +116,12 @@ class Edge:
     surveyed_at: date | None
     routing_status: str = "READY"
     unit_cost: float | None = None
+    walking_landmark_vi: str = ""
+    walking_instruction_vi: str = ""
+    entry_check_vi: str = ""
+    approach_instructions_vi: tuple[tuple[str, str], ...] = ()
+    confirmed_approaches: tuple[str, ...] = ()
+    reverse_of: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -130,6 +136,16 @@ class Edge:
             "surveyed_at": self.surveyed_at.isoformat() if self.surveyed_at else None,
             "routing_status": self.routing_status,
             "unit_cost": self.unit_cost,
+            **({"metadata": {
+                **({"reverse_of": self.reverse_of} if self.reverse_of else {}),
+                "walking_instruction_vi": self.walking_instruction_vi,
+                "walking_landmark_vi": self.walking_landmark_vi,
+                "entry_check_vi": self.entry_check_vi,
+                "approach_instructions_vi": dict(self.approach_instructions_vi),
+                "confirmed_approaches": list(self.confirmed_approaches),
+            }} if self.walking_instruction_vi else (
+                {"metadata": {"reverse_of": self.reverse_of}} if self.reverse_of else {}
+            )),
         }
 
 

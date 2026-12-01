@@ -5,6 +5,24 @@ import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.navigation.RouteResultDto
 import com.hcmus.campusnav.navigation.RouteStepDto
 
+enum class BlockagePhase { SEARCHING, CONFIRM_LOCATION, GUIDING, NO_ROUTE, ERROR }
+
+data class BlockageReport(
+    val phase: BlockagePhase,
+    val landmarkName: String,
+    val reportedEdgeId: String,
+    val previousRoute: RouteResultDto,
+    val previousProgress: Int,
+    val requestId: Long,
+    val locationConfirmed: Boolean = false,
+)
+
+// Count physical traversals, including a repeated edge reached again after a detour.
+// Adjacent instructions carrying the same edge ID describe one traversal.
+internal fun List<RouteStepDto>.edgeStarts(): List<Int> = indices.filter { i ->
+    this[i].edgeId != null && this[i].edgeId != getOrNull(i - 1)?.edgeId
+}
+
 enum class JourneyMode {
     ACCESSIBILITY,
     DEMO,
@@ -42,6 +60,10 @@ data class JourneyState(
     val route: RouteResultDto? = null,
     val routeStatus: String? = null,
     val currentStepIndex: Int = 0,
+    val progressStepIndex: Int = 0,
+    val nodeNames: Map<String, String> = emptyMap(),
+    val blockedEdgeIds: Set<String> = emptySet(),
+    val blockage: BlockageReport? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val journeyId: String? = null,
@@ -50,6 +72,19 @@ data class JourneyState(
     val destinationAvailabilityOriginId: String? = null,
     val isLoadingDestinationAvailability: Boolean = false,
 ) {
+    val guidancePaused: Boolean
+        get() = blockage != null && blockage.phase != BlockagePhase.GUIDING
+
+    val activeEdgeIndex: Int?
+        get() {
+            val path = route ?: return null
+            val step = path.steps.getOrNull(progressStepIndex) ?: return null
+            if (step.isArrivalCue || step.action == "arrival") return null
+            if (step.isOrientationAnchor) return 0.takeIf { path.edgeIds.isNotEmpty() }
+            val index = path.steps.edgeStarts().indexOfLast { it <= progressStepIndex }
+            return index.takeIf { step.edgeId != null && path.edgeIds.getOrNull(it) == step.edgeId }
+        }
+
     val currentStep: RouteStepDto?
         get() = route?.steps?.getOrNull(currentStepIndex)
 
@@ -125,7 +160,7 @@ data class JourneyState(
         }
 
     val canStartGuidance: Boolean
-        get() = routeReadiness == RouteReadiness.READY
+        get() = !guidancePaused && routeReadiness == RouteReadiness.READY
 
     val currentOriginDestinationAvailability: Map<String, DestinationAvailability>
         get() {
@@ -194,6 +229,9 @@ data class JourneyState(
             route = null,
             routeStatus = null,
             currentStepIndex = 0,
+            progressStepIndex = 0,
+            blockage = null,
+            blockedEdgeIds = emptySet(),
             errorMessage = null,
             isLoading = false,
             journeyId = null,

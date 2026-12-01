@@ -117,6 +117,7 @@ def list_pois(
         "data_sha256": data_sha256,
         "config_sha256": config_sha256,
         "pois": pois,
+        "node_names": {node.id: node.name_vi for node in nodes.values()},
     }
     return json.dumps(payload, ensure_ascii=False)
 
@@ -166,6 +167,13 @@ def route(
         origin_id,
         destination_id,
     )
+    return json.dumps(result.to_dict(), ensure_ascii=False)
+
+
+def reroute(data_path: str, config_path: str, join_id: str, destination_id: str,
+            provenance: str, completed_json: str, blocked_json: str) -> str:
+    engine = _engine(data_path, config_path, provenance)
+    result = engine.reroute(join_id, destination_id, json.loads(completed_json), json.loads(blocked_json))
     return json.dumps(result.to_dict(), ensure_ascii=False)
 
 

@@ -55,6 +55,7 @@ fun JourneyCompleteScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     isActive: Boolean = true,
+    onExitApp: () -> Unit = {},
 ) {
     val palette = MaterialTheme.voicePalette
     val destName = destinationPoi?.nameVi ?: stringResource(R.string.route_destination_label)
@@ -152,6 +153,11 @@ fun JourneyCompleteScreen(
                     text = stringResource(R.string.start_another_journey_action),
                     onClick = onStartNewJourney,
                     isPrimary = true,
+                )
+                VoiceNavButton(
+                    text = stringResource(R.string.exit_app_action),
+                    onClick = onExitApp,
+                    isPrimary = false,
                 )
             }
         }

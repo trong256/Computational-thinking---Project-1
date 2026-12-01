@@ -40,12 +40,14 @@ class JourneyCompleteScreenTest {
     private fun showScreen(
         onStartNewJourney: () -> Unit = {},
         onBack: () -> Unit = {},
+        onExitApp: () -> Unit = {},
     ) {
         composeRule.setContent {
             JourneyCompleteScreen(
                 destinationPoi = destination,
                 onStartNewJourney = onStartNewJourney,
                 onBack = onBack,
+                onExitApp = onExitApp,
             )
         }
     }
@@ -62,6 +64,7 @@ class JourneyCompleteScreenTest {
             .assertDoesNotExist()
         composeRule.onNodeWithText("Hoàn tất").assertDoesNotExist()
         composeRule.onNodeWithText("Bắt đầu hành trình khác").assertIsDisplayed()
+        composeRule.onNodeWithText("Thoát ứng dụng").assertIsDisplayed()
     }
 
     @Test
@@ -75,6 +78,18 @@ class JourneyCompleteScreenTest {
         composeRule.onNodeWithText("Bắt đầu hành trình khác").performClick()
         composeRule.waitForIdle()
         assertTrue(startAnotherCalled)
+    }
+
+    @Test
+    fun `exit app action invokes the exit callback`() {
+        var exitCalled = false
+        showScreen(
+            onExitApp = { exitCalled = true },
+        )
+
+        composeRule.onNodeWithText("Thoát ứng dụng").performClick()
+        composeRule.waitForIdle()
+        assertTrue(exitCalled)
     }
 
     @Test

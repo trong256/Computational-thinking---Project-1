@@ -56,6 +56,9 @@ class JourneyViewModel(
                 route = null,
                 routeStatus = null,
                 currentStepIndex = 0,
+                progressStepIndex = 0,
+                blockage = null,
+                blockedEdgeIds = emptySet(),
                 errorMessage = null,
                 destinationAvailability = emptyMap(),
                 destinationAvailabilityOriginId = null,
@@ -73,6 +76,7 @@ class JourneyViewModel(
                         provenance = campus.provenance,
                         costPolicy = campus.costPolicy,
                         pois = campus.pois,
+                        nodeNames = campus.nodeNames,
                         dataSha256 = campus.dataSha256,
                         isLoading = false,
                         errorMessage = null,
@@ -128,6 +132,9 @@ class JourneyViewModel(
                 route = null,
                 routeStatus = null,
                 currentStepIndex = 0,
+                progressStepIndex = 0,
+                blockage = null,
+                blockedEdgeIds = emptySet(),
                 errorMessage = null,
                 isLoading = false,
                 journeyId = null,
@@ -163,6 +170,9 @@ class JourneyViewModel(
                 route = null,
                 routeStatus = null,
                 currentStepIndex = 0,
+                progressStepIndex = 0,
+                blockage = null,
+                blockedEdgeIds = emptySet(),
                 errorMessage = null,
                 isLoading = false,
                 journeyId = null,
@@ -187,6 +197,7 @@ class JourneyViewModel(
 
     fun findRoute() {
         val snapshot = _state.value
+        if (snapshot.guidancePaused || snapshot.blockedEdgeIds.isNotEmpty()) return
         if (!snapshot.canStartRouteCalculation) {
             if (snapshot.originId == null || snapshot.destinationId == null) {
                 _state.update { it.copy(errorMessage = "Vui lòng chọn cả điểm đi và điểm đến.") }
@@ -225,6 +236,7 @@ class JourneyViewModel(
                         )
                     } else {
                         current.copy(
+                            progressStepIndex = 0,
                             route = route,
                             routeStatus = route.status.ifBlank { "OK" },
                             currentStepIndex = 0,
@@ -302,15 +314,91 @@ class JourneyViewModel(
 
     fun nextStep() {
         _state.update { current ->
+            if (current.guidancePaused) return@update current
             val steps = current.route?.steps ?: return@update current
             if (steps.isEmpty()) return@update current
-            current.copy(currentStepIndex = (current.currentStepIndex + 1).coerceAtMost(steps.lastIndex))
+            val next = (current.currentStepIndex + 1).coerceAtMost(steps.lastIndex)
+            current.copy(
+                currentStepIndex = next,
+                progressStepIndex = maxOf(next, current.progressStepIndex),
+                blockage = null,
+            )
         }
+    }
+
+    fun reportBlockedSegment() {
+        val snapshot = _state.value
+        if (!snapshot.canStartGuidance || snapshot.isLoading) return
+        val path = snapshot.route ?: return
+        val index = snapshot.activeEdgeIndex ?: return
+        val join = path.nodeIds.getOrNull(index) ?: return
+        val reported = path.edgeIds[index]
+        if (reported in snapshot.blockedEdgeIds) return
+        val blocked = snapshot.blockedEdgeIds + reported
+        val id = ++nextRequestId
+        activeRequestId = id
+        calculationJob?.cancel()
+        val report = BlockageReport(
+            BlockagePhase.SEARCHING, snapshot.nodeNames[join] ?: snapshot.pois.find { it.id == join }?.nameVi ?: join,
+            reported, path, snapshot.progressStepIndex, id,
+        )
+        _state.update { it.copy(blockage = report, blockedEdgeIds = blocked) }
+        calculationJob = scope.launch {
+            try {
+                val result = engine.reroute(join, path.destinationId, path.edgeIds.take(index), blocked)
+                if (id != activeRequestId) return@launch
+                if (!result.ok) {
+                    val phase = if (result.status == "NO_ROUTE") BlockagePhase.NO_ROUTE else BlockagePhase.ERROR
+                    _state.update { it.copy(blockage = report.copy(phase = phase)) }
+                    return@launch
+                }
+                val start = result.steps.edgeStarts().getOrNull(index)
+                check(result.originId == path.originId && result.destinationId == path.destinationId &&
+                    start != null && result.nodeIds.take(index + 1) == path.nodeIds.take(index + 1) &&
+                    result.edgeIds.take(index) == path.edgeIds.take(index) &&
+                    result.edgeIds.drop(index).none { it in blocked })
+                val physicalStep = path.steps[snapshot.progressStepIndex]
+                val phase = if (physicalStep.isOrientationAnchor || physicalStep.action == "confirm_direction") {
+                    BlockagePhase.GUIDING
+                } else {
+                    BlockagePhase.CONFIRM_LOCATION
+                }
+                _state.update { it.copy(
+                    route = result, currentStepIndex = start, progressStepIndex = start,
+                    blockage = report.copy(phase = phase),
+                ) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (id == activeRequestId) _state.update { it.copy(blockage = report.copy(phase = BlockagePhase.ERROR)) }
+            }
+        }
+    }
+
+    fun confirmJoinLocation() {
+        _state.update { state ->
+            val report = state.blockage
+            if (report?.phase == BlockagePhase.CONFIRM_LOCATION) {
+                state.copy(blockage = report.copy(phase = BlockagePhase.GUIDING, locationConfirmed = true))
+            } else state
+        }
+    }
+
+    fun undoBlockage() {
+        val report = _state.value.blockage ?: return
+        activeRequestId = ++nextRequestId
+        calculationJob?.cancel()
+        _state.update { it.copy(
+            route = report.previousRoute, progressStepIndex = report.previousProgress,
+            currentStepIndex = report.previousProgress, blockage = null,
+            blockedEdgeIds = it.blockedEdgeIds - report.reportedEdgeId,
+        ) }
     }
 
     fun previousStep() {
         _state.update { current ->
-            current.copy(currentStepIndex = (current.currentStepIndex - 1).coerceAtLeast(0))
+            if (current.guidancePaused) return@update current
+            current.copy(currentStepIndex = (current.currentStepIndex - 1).coerceAtLeast(0), blockage = null)
         }
     }
 
@@ -331,6 +419,9 @@ class JourneyViewModel(
                 route = null,
                 routeStatus = null,
                 currentStepIndex = 0,
+                progressStepIndex = 0,
+                blockage = null,
+                blockedEdgeIds = emptySet(),
                 errorMessage = null,
                 isLoading = false,
                 journeyId = null,
@@ -356,6 +447,9 @@ class JourneyViewModel(
                 route = null,
                 routeStatus = null,
                 currentStepIndex = 0,
+                progressStepIndex = 0,
+                blockage = null,
+                blockedEdgeIds = emptySet(),
                 errorMessage = null,
                 isLoading = false,
                 journeyId = null,

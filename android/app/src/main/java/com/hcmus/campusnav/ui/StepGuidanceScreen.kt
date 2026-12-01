@@ -67,10 +67,17 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.key
+import com.hcmus.campusnav.state.BlockagePhase
+import com.hcmus.campusnav.state.BlockageReport
 import com.hcmus.campusnav.R
 import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.navigation.RouteStepDto
@@ -101,6 +108,11 @@ fun StepGuidanceScreen(
     onCompleteJourney: () -> Unit,
     onResetRoute: () -> Unit,
     onBack: () -> Unit,
+    onReportBlocked: () -> Unit = {},
+    canReport: Boolean = steps.getOrNull(currentStepIndex)?.isArrivalCue == false,
+    blockage: BlockageReport? = null,
+    onConfirmLocation: () -> Unit = {},
+    onUndoReport: () -> Unit = {},
     dataLabel: String = "",
     provenance: String = "",
     modifier: Modifier = Modifier,
@@ -162,6 +174,14 @@ fun StepGuidanceScreen(
     val destTitle = destinationPoi?.nameVi ?: stringResource(R.string.route_destination_label)
     val isLastStep = safeIndex == steps.lastIndex
 
+    val changed = stringResource(R.string.guidance_block_changed, destTitle)
+    val pausedMessage = when (blockage?.phase) {
+        BlockagePhase.SEARCHING -> stringResource(R.string.guidance_block_searching)
+        BlockagePhase.NO_ROUTE -> stringResource(R.string.guidance_block_unavailable, destTitle)
+        BlockagePhase.ERROR -> stringResource(R.string.guidance_block_error, destTitle)
+        BlockagePhase.CONFIRM_LOCATION -> "$changed " + stringResource(R.string.guidance_block_location, blockage.landmarkName)
+        else -> null
+    }
     val currentStep = steps[safeIndex]
     val currentInstruction = currentStep.instructionVi
     val showCurrentDistance = shouldShowStepDistance(currentStep.distanceM, provenance)
@@ -170,7 +190,7 @@ fun StepGuidanceScreen(
         .filter { it.isNotBlank() }
         .joinToString(", ")
     val currentStepSummary = buildString {
-        append(stringResource(R.string.step_announcement, safeIndex + 1, totalSteps))
+        append(formatVietnameseStepAnnouncement(safeIndex + 1, totalSteps))
         append(' ')
         append(currentInstruction.trimEnd())
         if (showCurrentDistance && currentDistanceMeters > 0) {
@@ -200,7 +220,12 @@ fun StepGuidanceScreen(
     // Repeating the instruction toggles a short prefix so the live-region value
     // changes and is announced again.
     var repeatAnnouncement by remember(safeIndex) { mutableStateOf(false) }
-    val stepAnnouncementText = buildString {
+    var includeChangeNotice by rememberSaveable(blockage?.requestId) { mutableStateOf(true) }
+    val stepAnnouncementText = pausedMessage ?: buildString {
+        if (blockage?.phase == BlockagePhase.GUIDING && includeChangeNotice && !blockage.locationConfirmed) {
+            append(changed)
+            append(' ')
+        }
         if (repeatAnnouncement) {
             append(stringResource(R.string.guidance_repeat_prefix))
             append(' ')
@@ -248,6 +273,7 @@ fun StepGuidanceScreen(
     }
 
     fun repeatCurrentStepAnnouncement(): Boolean {
+        includeChangeNotice = false
         repeatAnnouncement = !repeatAnnouncement
         return true
     }
@@ -264,16 +290,18 @@ fun StepGuidanceScreen(
         if (safeIndex > 0) {
             add(CustomAccessibilityAction("Bước trước") { handleBackwardAction() })
         }
-        add(CustomAccessibilityAction("Đặt lại hành trình") {
-            showResetConfirmDialog = true
-            true
-        })
+        if (canReport) {
+            add(CustomAccessibilityAction(stringResource(R.string.guidance_block_button)) {
+                onReportBlocked()
+                true
+            })
+        }
     }
 
     // Density-aware horizontal swipe gesture (56dp minimum travel), active only
     // when neither accessibility services nor an external keyboard own navigation.
     val swipeThresholdPx = with(density) { 56.dp.toPx() }
-    val gestureModifier = if (!showStepControls) {
+    val gestureModifier = if (!showStepControls && pausedMessage == null) {
         var totalDragX by remember { mutableFloatStateOf(0f) }
         var isDragHandled by remember { mutableStateOf(false) }
         Modifier.pointerInput(safeIndex, isLastStep, swipeThresholdPx) {
@@ -306,7 +334,7 @@ fun StepGuidanceScreen(
         Modifier
     }
 
-    val keyboardStepModifier = if (!isTouchExplorationEnabled) {
+    val keyboardStepModifier = if (!isTouchExplorationEnabled && pausedMessage == null) {
         Modifier.onKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
             when (event.key) {
@@ -339,8 +367,9 @@ fun StepGuidanceScreen(
         ) {
             // Top Header with destination title. In visual swipe mode, show an
             // unmistakable close icon (never a replay arrow) for resetting the
-            // journey. When TalkBack / accessibility controls are active, Reset
-            // is exposed explicitly in the bottom control bar after Next/Prev/Repeat.
+            // journey. TalkBack users leave the screen with the system back
+            // action; the bottom control bar below carries Next, Previous,
+            // Repeat and Báo đoạn bị chặn instead of a reset button.
             VoiceNavHeader(
                 title = stringResource(R.string.guidance_destination_header, destTitle),
                 titleSemantics = false,
@@ -403,7 +432,12 @@ fun StepGuidanceScreen(
         ) {
             Spacer(Modifier.height(16.dp))
 
-            // Animated step content transition
+            if (pausedMessage != null) {
+                Text(
+                    text = pausedMessage, style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center, modifier = Modifier.clearAndSetSemantics { },
+                )
+            } else key(steps) {
             AnimatedContent(
                 targetState = safeIndex,
                 transitionSpec = {
@@ -498,6 +532,7 @@ fun StepGuidanceScreen(
                 }
             }
 
+            }
             Spacer(Modifier.height(24.dp))
         }
 
@@ -526,7 +561,12 @@ fun StepGuidanceScreen(
                 )
             }
 
-            if (showStepControls) {
+            if (pausedMessage != null) {
+                if (blockage?.phase == BlockagePhase.CONFIRM_LOCATION) {
+                    VoiceNavButton(text = stringResource(R.string.guidance_block_confirm), onClick = onConfirmLocation)
+                }
+                VoiceNavButton(text = stringResource(R.string.guidance_block_undo), onClick = onUndoReport, isPrimary = false)
+            } else {
                 // Next is composed first and aligned to the visual end, so it
                 // is the first accessibility control while Previous remains on
                 // the left visually.
@@ -562,10 +602,6 @@ fun StepGuidanceScreen(
                     )
                 }
 
-                // Explicit secondary row: Repeat current step + Reset route.
-                // Exposed directly in semantic order after Next and Previous so
-                // newbie TalkBack users can replay any step or reset without
-                // hunting for hidden custom actions or ambiguous header icons.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -578,14 +614,17 @@ fun StepGuidanceScreen(
                         height = 52.dp,
                         modifier = Modifier.weight(1f),
                     )
-                    VoiceNavButton(
-                        text = stringResource(R.string.guidance_reset_button),
-                        onClick = { showResetConfirmDialog = true },
+                    if (canReport) VoiceNavButton(
+                        text = stringResource(R.string.guidance_block_button),
+                        onClick = onReportBlocked,
                         isPrimary = false,
                         height = 52.dp,
                         modifier = Modifier.weight(1f),
                     )
                 }
+                if (blockage != null) VoiceNavButton(
+                    text = stringResource(R.string.guidance_block_undo), onClick = onUndoReport, isPrimary = false,
+                )
             }
 
             // Single always-visible polite live-region node placed outside the
@@ -603,13 +642,14 @@ fun StepGuidanceScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.clearAndSetSemantics {
                     liveRegion = LiveRegionMode.Polite
-                    text = androidx.compose.ui.text.AnnotatedString(stepAnnouncementText)
+                    text = vietnameseSpokenText(stepAnnouncementText)
                 },
             )
 
-            Text(
+            if (pausedMessage == null) Text(
                 text = stringResource(
                     when {
+                        !canReport -> R.string.guidance_review_hint
                         isTouchExplorationEnabled -> R.string.talkback_navigation_hint
                         showStepControls -> R.string.accessibility_navigation_hint
                         else -> R.string.swipe_navigation_hint
@@ -744,6 +784,57 @@ private fun GuidanceUnavailableScreen(
 internal fun shouldShowStepDistance(distanceM: Double, provenance: String): Boolean {
     if (provenance.equals("surveyed", ignoreCase = true)) return false
     return distanceM.isFinite() && distanceM >= 1.0
+}
+
+/**
+ * Formats step progress into natural Vietnamese words (e.g. "Bước thứ ba trên bảy bước.")
+ * so Google TTS / TalkBack never mispronounces bare digits like "Bước 3" as English "BA" ("bi ây").
+ */
+internal fun formatVietnameseStepAnnouncement(stepNumber: Int, totalSteps: Int): String {
+    val safeStep = stepNumber.coerceAtLeast(1)
+    val safeTotal = totalSteps.coerceAtLeast(safeStep)
+    return "Bước ${vietnameseStepOrdinal(safeStep)} trên ${vietnameseCardinal(safeTotal)} bước."
+}
+
+internal fun vietnameseStepOrdinal(number: Int): String = when (number) {
+    1 -> "thứ nhất"
+    2 -> "thứ hai"
+    3 -> "thứ ba"
+    4 -> "thứ tư"
+    else -> "thứ ${vietnameseCardinal(number)}"
+}
+
+internal fun vietnameseCardinal(number: Int): String {
+    if (number <= 0) return number.toString()
+    val units = arrayOf("", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín")
+    if (number < 10) return units[number]
+    if (number == 10) return "mười"
+    if (number < 20) {
+        val ones = number % 10
+        return if (ones == 5) "mười lăm" else "mười ${units[ones]}"
+    }
+    if (number < 100) {
+        val tens = number / 10
+        val ones = number % 10
+        return when (ones) {
+            0 -> "${units[tens]} mươi"
+            1 -> "${units[tens]} mươi mốt"
+            4 -> "${units[tens]} mươi tư"
+            5 -> "${units[tens]} mươi lăm"
+            else -> "${units[tens]} mươi ${units[ones]}"
+        }
+    }
+    return number.toString()
+}
+
+/**
+ * Wraps spoken accessibility text with an explicit vi-VN LocaleSpan so TalkBack
+ * locks the TTS voice to Vietnamese instead of auto-switching to English.
+ */
+internal fun vietnameseSpokenText(text: String): AnnotatedString = buildAnnotatedString {
+    withStyle(SpanStyle(localeList = VietnameseLocaleList)) {
+        append(text)
+    }
 }
 
 /**

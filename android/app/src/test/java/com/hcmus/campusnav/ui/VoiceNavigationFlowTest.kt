@@ -280,7 +280,11 @@ class VoiceNavigationFlowTest {
             content.contains("AlertDialog("),
         )
         assertTrue(
-            "StepGuidanceScreen must expose reset route to TalkBack customActions",
+            "StepGuidanceScreen must expose blocked-segment reporting to TalkBack customActions",
+            content.contains("guidance_block_button"),
+        )
+        assertFalse(
+            "StepGuidanceScreen must no longer expose reset as a TalkBack custom action",
             content.contains("CustomAccessibilityAction(\"Đặt lại hành trình\")"),
         )
         assertTrue(

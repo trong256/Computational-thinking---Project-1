@@ -20,6 +20,7 @@ from campus_nav import (  # noqa: E402
     CampusData,
     Edge,
     EdgeAction,
+    GraphIntegrityError,
     InstructionGenerationError,
     InstructionLimits,
     Landmark,
@@ -78,9 +79,9 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
             self.assertIsNone(edge["length_m"])
 
         self.assertEqual(len(nodes), 19)
-        self.assertEqual(len(edges), 43)
+        self.assertEqual(len(edges), 46)
         self.assertEqual(pois, ["N01", "N02", "N10", "N11", "N12", "N13", "N18"])
-        self.assertEqual(statuses, {"READY": 36, "NEEDS_SURVEY": 4, "REJECTED": 3})
+        self.assertEqual(statuses, {"READY": 39, "NEEDS_SURVEY": 4, "REJECTED": 3})
 
     def test_validators_pass_surveyed_and_synthetic_datasets(self) -> None:
         surveyed_opts = ValidationOptions(
@@ -134,7 +135,12 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertEqual(ok_routes[("N01", "N12")]["edge_ids"], ["E01", "E02", "E05", "E13", "E14"])
         self.assertIn(ok_routes[("N02", "N13")]["edge_ids"], (["E03", "E04", "E08", "E40", "E10"], ["E03", "E04", "E18", "E07", "E10"]))
         self.assertEqual(ok_routes[("N02", "N18")]["edge_ids"], ["E03", "E04", "E08", "E42"])
+        self.assertFalse(any(e["from_id"] == "N08" and e["to_id"] == "N12" for e in self.raw["edges"]))
+        self.assertIn("E45", ok_routes[("N12", "N02")]["edge_ids"])
+        self.assertIn("E46", ok_routes[("N02", "N12")]["edge_ids"])
         for (origin, dest), route in ok_routes.items():
+            if origin == "N12":
+                self.assertEqual(route["edge_ids"][0], "E37" if dest == "N11" else "E44")
             if dest == "N18":
                 self.assertEqual(route["edge_ids"][-1], "E42")
             if origin == "N18":
@@ -153,16 +159,74 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
             bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N01", "N11", "surveyed")
         )
         e13_steps = [s for s in res["steps"] if s["edge_id"] == "E13"]
-        self.assertEqual(len(e13_steps), 1)
-        step = e13_steps[0]
-        self.assertEqual(step["action"], "turn_right_90")
-        self.assertTrue(step["instruction_vi"].startswith("Rẽ phải"))
-        self.assertNotIn("Rẽ trái", step["instruction_vi"])
-        self.assertTrue(step["landmark_texts"])
-        self.assertIn("vỉa hè", step["instruction_vi"])
-        self.assertIn("ghế đá bên trái", step["instruction_vi"])
-        self.assertIn("dùng gậy dò vỉa hè bên phải", step["instruction_vi"])
-        self.assertNotIn("N08", step["instruction_vi"])
+        self.assertFalse(any(s["action"] == "confirm_direction" for s in e13_steps))
+        text = " ".join(s["instruction_vi"] for s in e13_steps)
+        self.assertNotIn("rẽ", text.lower())
+        self.assertIn("ghế đá ở bên trái", text)
+        self.assertIn("dùng gậy dò mép vỉa hè", text.lower())
+        self.assertNotIn("N08", text)
+
+    def test_all_directed_steps_keep_notes_landmarks_and_entry_checks(self) -> None:
+        edges = {edge["id"]: edge for edge in self.raw["edges"]}
+        pois = [node["id"] for node in self.raw["nodes"] if node["is_poi"]]
+        for start in pois:
+            for end in pois:
+                if start == end:
+                    continue
+                route = json.loads(bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG),
+                                                start, end, "surveyed"))
+                previous = "origin"
+                for index, edge_id in enumerate(route["edge_ids"]):
+                    edge = edges[edge_id]
+                    self.assertEqual([edge["from_id"], edge["to_id"]], route["node_ids"][index:index + 2])
+                    steps = [s for s in route["steps"] if s["edge_id"] == edge_id]
+                    text = " ".join(s["instruction_vi"] for s in steps)
+                    meta = edge["metadata"]
+                    self.assertIn(edge["accessibility_note"] or "", text)
+                    self.assertIn(meta["walking_landmark_vi"], [lm for s in steps for lm in s["landmark_texts"]])
+                    cue = meta.get("approach_instructions_vi", {}).get(previous)
+                    self.assertIn(cue or meta["walking_instruction_vi"], text)
+                    expected = bool(meta.get("entry_check_vi") and not cue
+                                    and previous not in meta.get("confirmed_approaches", []))
+                    self.assertEqual(steps[0]["action"] == "confirm_direction", expected)
+                    self.assertEqual(edge["routing_status"], "READY")
+                    previous = edge_id
+
+    def test_same_crossing_depends_on_entry_heading(self) -> None:
+        def crossing(origin):
+            result = json.loads(bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG),
+                                             origin, "N12", "surveyed"))
+            return " ".join(s["instruction_vi"] for s in result["steps"] if s["edge_id"] == "E14")
+
+        self.assertNotIn("quay lưng", crossing("N11"))
+        self.assertIn("quay lưng về cửa", crossing("N01"))
+
+    def test_planter_role_on_wall_routes_and_turns_match_heading(self) -> None:
+        turns = set()
+        for origin in self.raw["nodes"]:
+            for dest in self.raw["nodes"]:
+                if not origin["is_poi"] or not dest["is_poi"] or origin == dest:
+                    continue
+                route = json.loads(bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG),
+                                                origin["id"], dest["id"], "surveyed"))
+                path = route["edge_ids"]
+                for index, edge in enumerate(path):
+                    steps = [s for s in route["steps"] if s["edge_id"] == edge]
+                    spoken = " ".join(s["instruction_vi"] for s in steps).lower()
+                    cards = " ".join(lm for s in steps for lm in s["landmark_texts"]).lower()
+                    if edge in {"E08", "E14", "E37", "E41", "E42", "E43"}:
+                        self.assertNotIn("bồn cây", spoken + cards)
+                    if edge in {"E34", "E40"}:
+                        self.assertNotIn("bồn cây", cards)
+                        self.assertIn("vỉa hè sát tường", spoken)
+                        self.assertIn("ngang", spoken)
+                    pair = (path[index - 1], edge) if index else None
+                    expected = {("E43", "E34"): "trái", ("E43", "E40"): "phải",
+                                ("E08", "E42"): "phải", ("E41", "E42"): "trái"}
+                    if pair in expected:
+                        self.assertIn("rẽ " + expected[pair], spoken)
+                        turns.add(pair)
+        self.assertEqual(len(turns), 4)
 
     def test_e10_preserves_bollard_sequence_without_silent_landmark_drop(self) -> None:
         res = json.loads(
@@ -173,9 +237,11 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         combined_text = " ".join(s["instruction_vi"] for s in e10_steps)
         all_landmarks = [lm for s in e10_steps for lm in s["landmark_texts"]]
 
-        self.assertEqual(e10_steps[0]["action"], "turn_right_90")
+        self.assertIn("Từ vỉa hè, rẽ phải", combined_text)
+        self.assertFalse(any(s["action"] == "confirm_direction" for s in e10_steps))
+        self.assertIn("xe máy đậu bên phải", combined_text)
         self.assertTrue(all_landmarks, "E10 landmark_texts must not be dropped")
-        self.assertIn("cột chắn inox", combined_text)
+        self.assertIn("cột chắn kim loại", combined_text)
         self.assertIn("rẽ phải giữ cột bên phải", combined_text)
         self.assertIn("hành lang mái vòm", combined_text)
 
@@ -201,8 +267,8 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         for unrelated in ("Tòa I", "Tòa A", "Tòa B", "Giảng đường 1"):
             self.assertNotIn(unrelated, full_n02_n12)
 
-        # No route may leak internal node/edge IDs or awkward duplicated prefixes.
-        forbidden_tokens = ("N08", "N09", "N17", "E06", "GD1", "dọc theo Dọc", "dọc theo Từ")
+        # No route may leak internal node/edge IDs, awkward prefixes, or TTS-hostile loanwords/abbreviations.
+        forbidden_tokens = ("N08", "N09", "N17", "E06", "GD1", "dọc theo Dọc", "dọc theo Từ", "inox", "15-20", " cm")
         for u in poi_ids:
             for v in poi_ids:
                 if u == v:
@@ -250,7 +316,8 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertEqual(r_n10_n14.status, RouteStatus.OK)
         self.assertEqual(r_n10_n13.status, RouteStatus.OK)
         self.assertIn("bồn cây trước Tòa B", r_n10_n14.steps[0].instruction_vi)
-        self.assertIn("đi vòng qua", r_n10_n14.steps[0].instruction_vi)
+        self.assertIn("chậu cây", r_n10_n14.steps[0].instruction_vi.lower())
+        self.assertNotIn("để vào hành lang", r_n10_n13.steps[0].instruction_vi)
 
 
 class InstructionRobustnessTest(unittest.TestCase):
@@ -346,7 +413,8 @@ class InstructionRobustnessTest(unittest.TestCase):
         self.assertIn("cột chắn inox", combined)
         self.assertIn("rẽ phải giữ cột chắn bên phải", combined)
         self.assertIn("lối vào hành lang Tòa A", combined)
-        self.assertTrue(edge_steps[0].landmark_texts)
+        self.assertEqual(edge_steps[0].instruction_vi, edge.accessibility_note)
+        self.assertEqual(edge_steps[1].landmark_texts, (legacy_e10_landmark,))
         for step in edge_steps:
             self.assertLessEqual(count_words(step.instruction_vi), 30)
 
@@ -450,6 +518,52 @@ class InstructionRobustnessTest(unittest.TestCase):
         self.assertEqual(res.status, RouteStatus.OK)
         self.assertEqual(res.edge_ids, ("E11",))
         self.assertIn("stable_edge_id_tie_break_provisional", res.provisional)
+
+
+class RerouteBlockageTest(unittest.TestCase):
+    """Blocked-segment rerouting on the surveyed map used by Android.
+
+    Covers the walked prefix, the parallel path, direction pairs, the
+    incoming-direction sentence, and the rejoin point after a detour.
+    """
+
+    def setUp(self) -> None:
+        bridge.clear_cache()
+        self.engine = bridge._engine(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")
+
+    def tearDown(self) -> None:
+        bridge.clear_cache()
+
+    def test_block_e05_at_n04_keeps_prefix_and_uses_parallel_e06(self) -> None:
+        result = self.engine.reroute("N04", "N10", ["E01", "E02"], ["E05"])
+        self.assertEqual(result.status, RouteStatus.OK)
+        self.assertEqual(result.node_ids, ("N01", "N03", "N04", "N08", "N10"))
+        self.assertEqual(result.edge_ids, ("E01", "E02", "E06", "E09"))
+        # The walked prefix is glued back before the new continuation.
+        e06_steps = [s for s in result.steps if s.edge_id == "E06"]
+        e06_text = " ".join(s.instruction_vi for s in e06_steps)
+        self.assertIn("vỉa hè sát tường", e06_text)
+        # The sentence follows the incoming direction from E02.
+        self.assertIn("Bồn cây ở bên phải", e06_text)
+        # The rejoin point keeps its entry check because E06 is not a
+        # confirmed approach for E09.
+        e09_steps = [s for s in result.steps if s.edge_id == "E09"]
+        self.assertEqual(e09_steps[0].action, "confirm_direction")
+
+    def test_block_e05_also_blocks_its_reverse_e31(self) -> None:
+        result = self.engine.reroute("N08", "N01", ["E26"], ["E05"])
+        self.assertEqual(result.status, RouteStatus.OK)
+        self.assertEqual(result.edge_ids, ("E26", "E32", "E28", "E27"))
+        self.assertNotIn("E31", result.edge_ids)
+
+    def test_blocking_both_parallels_returns_no_route(self) -> None:
+        result = self.engine.reroute("N04", "N10", ["E01", "E02"], ["E05", "E06"])
+        self.assertFalse(result.ok)
+        self.assertEqual(result.status, RouteStatus.NO_ROUTE)
+
+    def test_completed_prefix_must_end_at_the_reported_junction(self) -> None:
+        with self.assertRaises(GraphIntegrityError):
+            self.engine.reroute("N04", "N10", ["E01"], ["E05"])
 
 
 class AndroidBridgeSyncAndReachabilityTest(unittest.TestCase):

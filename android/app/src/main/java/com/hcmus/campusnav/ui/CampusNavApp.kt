@@ -93,6 +93,7 @@ fun CampusNavApp(
     viewModel: JourneyViewModel,
     showReadyStatusOnConfirmation: Boolean = false,
     speechRecognizerFactory: ((Context) -> VoiceSpeechSession)? = null,
+    onExitApp: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val reduceMotion = rememberShouldReduceMotion()
@@ -188,7 +189,10 @@ fun CampusNavApp(
                 currentScreen = VoiceNavScreen.DESTINATION_VOICE
             }
             VoiceNavScreen.STEP_GUIDANCE -> {
-                currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
+                if (state.guidancePaused) {
+                    viewModel.restartRouteSelection()
+                    currentScreen = VoiceNavScreen.DESTINATION_VOICE
+                } else currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
             }
             VoiceNavScreen.ORIGIN_VOICE,
             VoiceNavScreen.JOURNEY_COMPLETE,
@@ -369,6 +373,11 @@ fun CampusNavApp(
                                                 destinationPoi = state.destinationPoi,
                                                 steps = steps,
                                                 currentStepIndex = state.currentStepIndex,
+                                                canReport = state.activeEdgeIndex != null,
+                                                blockage = state.blockage,
+                                                onReportBlocked = { if (isActive) viewModel.reportBlockedSegment() },
+                                                onConfirmLocation = viewModel::confirmJoinLocation,
+                                                onUndoReport = viewModel::undoBlockage,
                                                 onPreviousStep = viewModel::previousStep,
                                                 onNextStep = viewModel::nextStep,
                                                 onCompleteJourney = {
@@ -410,6 +419,11 @@ fun CampusNavApp(
                                                     }
                                                 },
                                                 isActive = isActive,
+                                                onExitApp = {
+                                                    if (isActive) {
+                                                        onExitApp()
+                                                    }
+                                                },
                                             )
                                         }
                                     }
@@ -474,7 +488,7 @@ internal fun reconcileVoiceNavScreen(
             }
         VoiceNavScreen.STEP_GUIDANCE ->
             when {
-                hasOrigin && hasDestination && state.canStartGuidance ->
+                hasOrigin && hasDestination && (state.canStartGuidance || state.guidancePaused) ->
                     VoiceNavScreen.STEP_GUIDANCE
                 hasOrigin && hasDestination -> VoiceNavScreen.ROUTE_CONFIRMATION
                 hasOrigin -> VoiceNavScreen.DESTINATION_VOICE

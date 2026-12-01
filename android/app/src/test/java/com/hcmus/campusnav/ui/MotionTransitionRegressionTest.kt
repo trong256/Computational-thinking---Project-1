@@ -577,7 +577,7 @@ class MotionTransitionRegressionTest {
             useUnmergedTree = true,
         ).fetchSemanticsNode()
         val liveText = liveNode.config[SemanticsProperties.Text].joinToString(" ") { it.text }
-        assertTrue(liveText.contains("Bước 2 trên 2"))
+        assertTrue(liveText.contains("Bước thứ hai trên hai bước."))
         assertTrue(liveText.contains("Rẽ phải bước hai"))
 
         composeRule.mainClock.autoAdvance = true

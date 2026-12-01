@@ -316,11 +316,46 @@ class NavigationEngine:
         if origin_id == destination_id:
             return self._failure(RouteStatus.SAME_ENDPOINT, origin_id, destination_id)
 
-        path = self._shortest_path(origin_id, destination_id)
+        return self._route_from_join(origin_id, destination_id, (), frozenset())
+
+    def reroute(
+        self, join_id: str, destination_id: str, completed_ids: list[str], blocked_ids: list[str]
+    ) -> RouteResult:
+        """Keep the walked prefix and search only from its last confirmed node."""
+        if join_id not in self.graph.nodes:
+            return self._failure(RouteStatus.ORIGIN_NOT_FOUND, join_id, destination_id)
+        destination = self.graph.nodes.get(destination_id)
+        if destination is None:
+            return self._failure(RouteStatus.DESTINATION_NOT_FOUND, join_id, destination_id)
+        if self.require_poi_endpoints and not destination.is_poi:
+            return self._failure(RouteStatus.DESTINATION_NOT_POI, join_id, destination_id)
+        prefix = tuple(self.graph.edges[e] for e in completed_ids)
+        if any(a.to_id != b.from_id for a, b in zip(prefix, prefix[1:])) or (
+            prefix and prefix[-1].to_id != join_id
+        ):
+            raise GraphIntegrityError("completed path does not end at the reported junction")
+        blocked = set(blocked_ids)
+        for edge in self.graph.edges.values():
+            reverse = self.graph.edges.get(edge.reverse_of)
+            if reverse and (reverse.from_id, reverse.to_id) == (edge.to_id, edge.from_id):
+                if edge.id in blocked or reverse.id in blocked:
+                    blocked.update((edge.id, reverse.id))
+        return self._route_from_join(join_id, destination_id, prefix, frozenset(blocked))
+
+    def _route_from_join(
+        self, join_id: str, destination_id: str, prefix: tuple[Edge, ...], blocked: frozenset[str]
+    ) -> RouteResult:
+        origin_id = prefix[0].from_id if prefix else join_id
+        path = self._shortest_path(join_id, destination_id, blocked, prefix[-1].id if prefix else None)
         if path is None:
             return self._failure(RouteStatus.NO_ROUTE, origin_id, destination_id)
 
         node_ids, edges, total_cost = path
+        if prefix:
+            node_ids = (*[edge.from_id for edge in prefix], *node_ids)
+            edges = prefix + edges
+            total_cost += sum(self.cost_model.cost(edge, prefix[i-1] if i else None)
+                              for i, edge in enumerate(prefix))
         try:
             steps = self.instructions.generate(self.campus, node_ids, edges)
         except InstructionGenerationError:
@@ -383,15 +418,15 @@ class NavigationEngine:
         )
 
     def _shortest_path(
-        self, origin_id: str, destination_id: str
+        self, origin_id: str, destination_id: str, blocked: frozenset[str], incoming_id: str | None
     ) -> tuple[tuple[str, ...], tuple[Edge, ...], float] | None:
-        start_state = (origin_id, None)
+        start_state = (origin_id, incoming_id)
         distances: dict[tuple[str, str | None], float] = {start_state: 0.0}
         previous: dict[tuple[str, str | None], tuple[str, str | None]] = {}
         incoming: dict[tuple[str, str | None], Edge] = {}
         counter = itertools.count()
         heap: list[tuple[float, int, str, str | None]] = [
-            (0.0, next(counter), origin_id, None)
+            (0.0, next(counter), origin_id, incoming_id)
         ]
 
         while heap:
@@ -409,7 +444,7 @@ class NavigationEngine:
                 self.graph.edges[incoming_edge_id] if incoming_edge_id else None
             )
             for edge in self.graph.adjacency[node_id]:
-                if edge.routing_status != "READY":
+                if edge.routing_status != "READY" or edge.id in blocked:
                     continue
                 step_cost = self.cost_model.cost(edge, previous_edge)
                 if not math.isfinite(step_cost) or step_cost <= 0:

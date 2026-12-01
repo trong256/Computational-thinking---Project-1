@@ -342,8 +342,8 @@
       ],
       "zone": "Khu vực Tòa B",
       "is_poi": true,
-      "orientation_anchor": "Bạn đứng tại bồn cây trước Tòa B, quay mặt vào tường Tòa B. Chậu cây chắn phía trước, hãy đi vòng qua để vào hành lang.",
-      "arrival_cue": "Bạn đã đến bồn cây trước Tòa B. Hành lang cao hơn mặt sân, hãy quay mặt vào tòa nhà khi bước lên.",
+      "orientation_anchor": "Bạn đứng tại bồn cây trước Tòa B. Có chậu cây chắn phía trước khi bạn quay mặt vào tường tòa nhà.",
+      "arrival_cue": "Bạn đã đến bồn cây trước Tòa B. Hành lang cao hơn mặt sân.",
       "surveyed_at": "2026-11-12",
       "status": "NEEDS_SURVEY",
       "metadata": {
@@ -416,8 +416,8 @@
       ],
       "zone": "Khu vực Tòa A",
       "is_poi": true,
-      "orientation_anchor": "Bạn đang đứng tại lối vào hành lang Tòa A, quay lưng về bãi xe và đối diện hàng cột.",
-      "arrival_cue": "Bạn đã đến lối vào hành lang mái vòm Tòa A, có hàng cột chắn inox cạnh bãi xe.",
+      "orientation_anchor": "Bạn đang ở lối vào hành lang Tòa A, cạnh hàng cột chắn và bãi xe.",
+      "arrival_cue": "Bạn đã đến lối vào hành lang mái vòm Tòa A, có hàng cột chắn kim loại cạnh bãi xe.",
       "surveyed_at": "2026-11-12",
       "status": "READY",
       "metadata": {
@@ -588,7 +588,7 @@
           "text_vi": "bồn cây và vỉa hè bên trái"
         }
       ],
-      "accessibility_note": "Vỉa hè có gờ bê tông cao 15-20 cm so với mặt đường.",
+      "accessibility_note": "Vỉa hè có gờ bê tông cao khoảng 15 đến 20 xăng ti mét.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -596,7 +596,9 @@
         "branch_assignment": "B01,B02",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ cổng, men theo bồn cây bên trái. Qua hết bồn, tiếp tục theo mép vỉa hè bên trái.",
+        "walking_landmark_vi": "mép vỉa hè bên trái"
       }
     },
     {
@@ -620,7 +622,9 @@
         "branch_assignment": "B01,B02",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ vỉa hè bên trái, đi qua khoảng sân. Đầu dãy bồn cây là mốc ở cuối đoạn.",
+        "walking_landmark_vi": "vỉa hè bên trái"
       }
     },
     {
@@ -644,7 +648,9 @@
         "branch_assignment": "B03",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi vào sân trường, men theo vỉa hè bên phải.",
+        "walking_landmark_vi": "vỉa hè bên phải"
       }
     },
     {
@@ -668,7 +674,9 @@
         "branch_assignment": "B03",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ vỉa hè bên phải, đi qua khoảng sân. Đầu dãy bồn cây là mốc ở cuối đoạn.",
+        "walking_landmark_vi": "vỉa hè bên phải"
       }
     },
     {
@@ -692,7 +700,9 @@
         "branch_assignment": "B01,B02 (flat road)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi dọc dãy bồn cây bên trái đến hết dãy.",
+        "walking_landmark_vi": "dãy bồn cây bên trái"
       }
     },
     {
@@ -708,7 +718,7 @@
           "text_vi": "vỉa hè bên trái sát tường tòa nhà, bồn cây ở bên phải"
         }
       ],
-      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc tiếp cận xe lăn.",
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc xe lăn.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -716,7 +726,9 @@
         "branch_assignment": "B01,B02 (sidewalk curb)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi trên vỉa hè sát tường. Bồn cây ở bên phải.",
+        "walking_landmark_vi": "vỉa hè sát tường"
       }
     },
     {
@@ -745,7 +757,9 @@
           "7.cạnh"
         ],
         "correction_note": "2026-11-26: Reassigned from direct N06->N09 to the second half of the LEFT path (N17->N09). Left path must pass through N17 per owner correction.",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ khe hở, men theo dãy bồn cây bên phải đến hết dãy.",
+        "walking_landmark_vi": "khe hở"
       }
     },
     {
@@ -761,12 +775,14 @@
           "text_vi": "vỉa hè sát tường tòa nhà bên phải tới ngã rẽ lối ngang"
         }
       ],
-      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc hạ thấp.",
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Men theo vỉa hè sát tường bên phải đến chỗ giao với lối ngang.",
+        "walking_landmark_vi": "chỗ giao với lối ngang"
       }
     },
     {
@@ -790,7 +806,16 @@
         "branch_assignment": "B06,B07 (Tòa B connector)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27"
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ cuối dãy bồn cây, đi qua sân nhựa. Đến bồn cây trước tòa nhà là hết đoạn.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân tới bồn cây trước tòa nhà trước khi đi tiếp.",
+        "walking_landmark_vi": "sân nhựa",
+        "confirmed_approaches": [
+          "E05",
+          "E36",
+          "E44",
+          "E46"
+        ]
       }
     },
     {
@@ -803,7 +828,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "hàng cột chắn inox, đi thẳng tới cột chắn rồi rẽ phải giữ cột bên phải đến hành lang mái vòm"
+          "text_vi": "hàng cột chắn kim loại, đi thẳng tới cột chắn rồi rẽ phải giữ cột bên phải đến hành lang mái vòm"
         }
       ],
       "accessibility_note": "Mặt đường phẳng, chú ý xe máy đậu bên phải và cọc tiêu cảnh báo.",
@@ -821,7 +846,16 @@
           "8.đỉnh"
         ],
         "correction_note": "2026-11-26: Owner confirmed bollard-row approach to N13: right turn from N09 toward bollards, then right turn keeping bollards on the right.",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi đến hàng cột chắn kim loại. Tới hàng cột, rẽ phải giữ cột bên phải đến hành lang mái vòm.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối đến hàng cột chắn trước khi đi tiếp.",
+        "walking_landmark_vi": "hàng cột chắn kim loại",
+        "approach_instructions_vi": {
+          "E40": "Từ vỉa hè, rẽ phải về hàng cột chắn kim loại. Tới hàng cột, rẽ phải giữ cột bên phải đến hành lang mái vòm."
+        },
+        "confirmed_approaches": [
+          "E45"
+        ]
       }
     },
     {
@@ -885,7 +919,7 @@
           "text_vi": "vỉa hè có ghế đá bên trái đến sảnh phía trước"
         }
       ],
-      "accessibility_note": "Cuối bồn cây dùng gậy dò vỉa hè bên phải.",
+      "accessibility_note": "Tại góc cuối dãy bồn cây, dùng gậy dò mép vỉa hè.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
@@ -894,7 +928,17 @@
         "photos_corroborating": [],
         "photo_keys_excel": [],
         "correction_note": "2026-11-26: Owner confirmed turn right at N08 on left branch (or locate right-side sidewalk with cane from outer branch) to reach N11; updated action from turn_left_90 to turn_right_90.",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Theo vỉa hè dẫn đến sảnh. Dãy ghế đá ở bên trái theo chiều đi đến sảnh.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối lên vỉa hè có ghế đá trước khi đi tiếp.",
+        "walking_landmark_vi": "Dãy ghế đá ở bên trái",
+        "approach_instructions_vi": {
+          "E46": "Qua hết lối ngang, theo vỉa hè đến sảnh. Dãy ghế đá ở bên trái theo chiều đi."
+        },
+        "confirmed_approaches": [
+          "E05",
+          "E26"
+        ]
       }
     },
     {
@@ -918,7 +962,16 @@
         "branch_assignment": "B02,B05 (Tòa I to Tòa C yard)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi qua sân đến chân bậc thang trước hành lang Tòa C.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến bậc thang trước khi đi tiếp.",
+        "confirmed_approaches": [
+          "origin"
+        ],
+        "walking_landmark_vi": "chân bậc thang",
+        "approach_instructions_vi": {
+          "E13": "Tại sảnh có ghế đá, quay lưng về cửa rồi đi qua sân đến chân bậc thang trước hành lang Tòa C."
+        }
       }
     },
     {
@@ -1017,7 +1070,9 @@
           "7.cạnh"
         ],
         "correction_note": "2026-11-26: Reinterpreted as the first half of the LEFT N06-N09 path. Owner confirmed N17 lies on the left path, recognized by the gap between two planter sections.",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Men theo dãy bồn cây bên phải đến khe hở giữa hai bồn cây.",
+        "walking_landmark_vi": "khe hở giữa hai bồn cây"
       }
     },
     {
@@ -1091,7 +1146,13 @@
         "branch_assignment": "B10 (Cột cờ -> Tòa B, owner-confirmed)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27"
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ bệ cột cờ, đi qua sân tới bồn cây trước tòa nhà.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến bồn cây trước khi đi tiếp.",
+        "walking_landmark_vi": "tới bồn cây trước tòa nhà",
+        "confirmed_approaches": [
+          "E24"
+        ]
       }
     },
     {
@@ -1115,7 +1176,13 @@
         "branch_assignment": "B10 (Tòa B -> Cột cờ, owner-confirmed)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27"
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ bồn cây, đi qua sân đến bệ cột cờ.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến bệ cột cờ trước khi đi tiếp.",
+        "walking_landmark_vi": "bệ cột cờ",
+        "confirmed_approaches": [
+          "origin"
+        ]
       }
     },
     {
@@ -1139,7 +1206,13 @@
         "branch_assignment": "B10 (Cột cờ -> Tòa A, owner-confirmed)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27"
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ bệ cột cờ, đi qua sân đến hàng cột hành lang.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến hàng cột trước khi đi tiếp.",
+        "walking_landmark_vi": "hàng cột hành lang",
+        "confirmed_approaches": [
+          "E22"
+        ]
       }
     },
     {
@@ -1163,7 +1236,13 @@
         "branch_assignment": "B10 (Tòa A -> Cột cờ, owner-confirmed)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27"
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ hành lang, đi qua sân đến bệ cột cờ.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến bệ cột cờ trước khi đi tiếp.",
+        "walking_landmark_vi": "bệ cột cờ",
+        "confirmed_approaches": [
+          "origin"
+        ]
       }
     },
     {
@@ -1184,7 +1263,9 @@
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ khe giữa hai bồn cây, theo lối ngang đến chỗ giao với vỉa hè.",
+        "walking_landmark_vi": "khe giữa hai bồn cây"
       }
     },
     {
@@ -1208,7 +1289,13 @@
         "branch_assignment": "B06,B07 (Tòa B connector)",
         "photos_corroborating": [],
         "photo_keys_excel": [],
-        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27"
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ bồn cây trước Tòa B, đi qua sân nhựa đến đầu dãy bồn cây dài.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân tới dãy bồn cây dài trước khi đi tiếp.",
+        "walking_landmark_vi": "sân nhựa",
+        "confirmed_approaches": [
+          "origin"
+        ]
       }
     },
     {
@@ -1224,13 +1311,15 @@
           "text_vi": "vỉa hè ra phía Cổng phụ trái"
         }
       ],
-      "accessibility_note": "Vỉa hè có gờ bê tông cao 15-20 cm so với mặt đường.",
+      "accessibility_note": "Vỉa hè có gờ bê tông cao khoảng 15 đến 20 xăng ti mét.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E01",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Theo vỉa hè ra Cổng phụ trái.",
+        "walking_landmark_vi": "Cổng phụ trái"
       }
     },
     {
@@ -1252,7 +1341,9 @@
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E02",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Men theo mép sân đến vỉa hè.",
+        "walking_landmark_vi": "mép sân"
       }
     },
     {
@@ -1274,7 +1365,9 @@
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E03",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Theo vỉa hè ra Cổng phụ phải.",
+        "walking_landmark_vi": "Cổng phụ phải"
       }
     },
     {
@@ -1296,7 +1389,9 @@
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E04",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Men theo mép sân đến vỉa hè.",
+        "walking_landmark_vi": "mép sân"
       }
     },
     {
@@ -1318,7 +1413,16 @@
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E05",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Giữ dãy bồn cây ngoài sân bên phải, men theo mép bồn đến hết dãy.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận nhánh dọc dãy bồn cây ngoài sân trước khi đi tiếp.",
+        "walking_landmark_vi": "dãy bồn cây ngoài sân",
+        "approach_instructions_vi": {
+          "E36": "Từ vỉa hè ghế đá, men theo dãy bồn cây ngoài sân, giữ bồn bên phải đến hết dãy.",
+          "E46": "Tới cuối lối ngang, men theo dãy bồn cây ngoài sân, giữ bồn bên phải đến hết dãy.",
+          "E26": "Từ sân nhựa, men theo dãy bồn cây ngoài sân, giữ bồn bên phải đến hết dãy.",
+          "E44": "Tới cuối nhánh một chiều, men theo dãy bồn cây ngoài sân, giữ bồn bên phải đến hết dãy."
+        }
       }
     },
     {
@@ -1334,13 +1438,15 @@
           "text_vi": "vỉa hè dọc dãy bồn cây cho đến hết bồn cây"
         }
       ],
-      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc tiếp cận xe lăn.",
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc xe lăn.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E06",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Theo vỉa hè dọc dãy bồn cây đến hết dãy.",
+        "walking_landmark_vi": "vỉa hè dọc dãy bồn cây"
       }
     },
     {
@@ -1362,7 +1468,14 @@
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E07",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Giữ dãy bồn cây bên trái, men theo mép bồn đến khe hở giữa hai bồn.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận nhánh dọc dãy bồn cây dẫn đến khe hở trước khi đi tiếp.",
+        "walking_landmark_vi": "khe hở giữa hai bồn",
+        "approach_instructions_vi": {
+          "E45": "Tới cuối lối ngang, giữ dãy bồn cây bên trái và men theo đến khe hở giữa hai bồn.",
+          "E35": "Từ phía hàng cột chắn, giữ dãy bồn cây bên trái và men theo đến khe hở giữa hai bồn."
+        }
       }
     },
     {
@@ -1378,13 +1491,19 @@
           "text_vi": "vỉa hè sát tường tòa nhà cho đến hết dãy bồn cây"
         }
       ],
-      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc hạ thấp.",
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
         "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
-        "reverse_of": "E08"
+        "reverse_of": "E08",
+        "walking_instruction_vi": "Theo vỉa hè sát tường về phía cổng. Đoạn này kết thúc ngang đầu dãy bồn cây phía cổng.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận chiều vỉa hè dẫn về phía cổng trước khi đi tiếp.",
+        "walking_landmark_vi": "vỉa hè sát tường",
+        "approach_instructions_vi": {
+          "E43": "Tới vỉa hè, rẽ trái rồi theo vỉa hè sát tường về phía cổng. Đoạn này kết thúc ngang đầu dãy bồn cây phía cổng."
+        }
       }
     },
     {
@@ -1397,7 +1516,7 @@
       "landmarks": [
         {
           "type": "structural",
-          "text_vi": "hàng cột chắn inox rồi theo lối sân tới góc cuối dãy bồn cây"
+          "text_vi": "hàng cột chắn kim loại rồi theo lối sân tới góc cuối dãy bồn cây"
         }
       ],
       "accessibility_note": "Chú ý xe máy và cọc tiêu ở khu vực bãi xe.",
@@ -1406,7 +1525,13 @@
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E10",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Men theo hàng cột chắn kim loại, rồi theo lối sân đến góc cuối dãy bồn cây.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối ra sân dọc hàng cột chắn trước khi đi tiếp.",
+        "walking_landmark_vi": "hàng cột chắn",
+        "approach_instructions_vi": {
+          "origin": "Từ cửa hành lang, men theo hàng cột chắn rồi theo lối sân đến góc cuối dãy bồn cây."
+        }
       }
     },
     {
@@ -1422,13 +1547,19 @@
           "text_vi": "vỉa hè có hàng ghế đá đến góc cuối dãy bồn cây"
         }
       ],
-      "accessibility_note": "Chú ý mép vỉa hè tại bồn cây.",
+      "accessibility_note": "Chú ý mép vỉa hè ở cuối đoạn, gần bồn cây.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E13",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Theo vỉa hè có hàng ghế đá đến góc cuối dãy bồn cây.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận vỉa hè có hàng ghế đá trước khi đi tiếp.",
+        "walking_landmark_vi": "vỉa hè có hàng ghế đá",
+        "approach_instructions_vi": {
+          "origin": "Từ cửa sảnh, theo vỉa hè có hàng ghế đá đến góc cuối dãy bồn cây."
+        }
       }
     },
     {
@@ -1450,7 +1581,13 @@
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E14",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi qua sân đến sảnh có hàng ghế đá.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến sảnh có ghế đá trước khi đi tiếp.",
+        "walking_landmark_vi": "sảnh có hàng ghế đá",
+        "approach_instructions_vi": {
+          "origin": "Ở chân bậc thang, quay lưng về sảnh Tòa C rồi đi qua sân đến sảnh có hàng ghế đá."
+        }
       }
     },
     {
@@ -1472,7 +1609,9 @@
       "unit_cost": 1.0,
       "metadata": {
         "reverse_of": "E18",
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Theo dãy bồn cây phía sân đến hết dãy.",
+        "walking_landmark_vi": "dãy bồn cây phía sân"
       }
     },
     {
@@ -1494,7 +1633,9 @@
       "unit_cost": 1.0,
       "metadata": {
         "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
-        "reverse_of": "E25"
+        "reverse_of": "E25",
+        "walking_instruction_vi": "Theo lối ngang đến khe hở giữa hai bồn cây.",
+        "walking_landmark_vi": "khe hở giữa hai bồn cây"
       }
     },
     {
@@ -1510,12 +1651,21 @@
           "text_vi": "vỉa hè sát tường tòa nhà cho đến cuối dãy bồn cây"
         }
       ],
-      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc hạ thấp.",
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Theo vỉa hè sát tường về phía sân trong. Cuối đoạn là vị trí ngang cuối dãy bồn cây.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận chiều vỉa hè dẫn tới cuối dãy bồn cây trước khi đi tiếp.",
+        "confirmed_approaches": [
+          "E08"
+        ],
+        "walking_landmark_vi": "vỉa hè sát tường",
+        "approach_instructions_vi": {
+          "E43": "Tới vỉa hè, rẽ phải rồi theo vỉa hè sát tường về phía sân trong. Cuối đoạn là vị trí ngang cuối dãy bồn cây."
+        }
       }
     },
     {
@@ -1531,13 +1681,20 @@
           "text_vi": "vỉa hè sát tường tòa nhà tới ngã rẽ lối ngang"
         }
       ],
-      "accessibility_note": "Vỉa hè cao 15-20 cm, không có lối dốc hạ thấp.",
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc.",
       "surveyed_at": "2026-11-12",
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
         "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
-        "reverse_of": "E40"
+        "reverse_of": "E40",
+        "walking_instruction_vi": "Men theo vỉa hè sát tường đến chỗ giao với lối ngang.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận nhánh vỉa hè dẫn đến lối ngang trước khi đi tiếp.",
+        "walking_landmark_vi": "chỗ giao với lối ngang",
+        "approach_instructions_vi": {
+          "E35": "Từ phía hàng cột chắn, theo vỉa hè sát tường giảng đường đến chỗ giao với lối ngang.",
+          "E45": "Qua hết lối ngang giữa sân, theo vỉa hè sát tường giảng đường đến chỗ giao với lối ngang."
+        }
       }
     },
     {
@@ -1558,7 +1715,14 @@
       "routing_status": "READY",
       "unit_cost": 1.0,
       "metadata": {
-        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều."
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Theo lối ngang đến Giảng đường 1.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận nhánh lối ngang dẫn về Giảng đường 1 trước khi đi tiếp.",
+        "walking_landmark_vi": "lối ngang",
+        "approach_instructions_vi": {
+          "E08": "Từ phía cổng đi vào, rẽ phải tại lối ngang và theo lối này đến Giảng đường 1.",
+          "E41": "Từ phía sân trong đi ra, rẽ trái tại lối ngang và theo lối này đến Giảng đường 1."
+        }
       }
     },
     {
@@ -1580,7 +1744,101 @@
       "unit_cost": 1.0,
       "metadata": {
         "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
-        "reverse_of": "E42"
+        "reverse_of": "E42",
+        "walking_instruction_vi": "Từ Giảng đường 1, theo lối ngang ra chỗ giao với vỉa hè.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận đầu lối ngang dẫn ra vỉa hè trước khi đi tiếp.",
+        "walking_landmark_vi": "chỗ giao với vỉa hè",
+        "approach_instructions_vi": {
+          "origin": "Quay lưng về cửa Giảng đường 1, theo lối ngang đến chỗ giao với vỉa hè."
+        }
+      }
+    },
+    {
+      "id": "E44",
+      "from_id": "N12",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "nhánh một chiều trước Tòa I đến cuối bồn cây trái"
+        }
+      ],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "source": "Sơ đồ do chủ dự án cung cấp ngày 2026-11-29",
+        "field_survey_confirmation": "Chủ dự án xác nhận ngày 2026-11-29: đã khảo sát thực địa theo chiều của cạnh này.",
+        "walking_instruction_vi": "Từ chân bậc thang, theo nhánh một chiều trước Tòa I. Cuối nhánh là góc cuối dãy bồn cây.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận đầu nhánh một chiều trước Tòa I trước khi đi tiếp.",
+        "walking_landmark_vi": "nhánh một chiều trước Tòa I",
+        "confirmed_approaches": [
+          "origin"
+        ]
+      }
+    },
+    {
+      "id": "E45",
+      "from_id": "N08",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối ngang giữa hai bồn cây đến cuối bồn cây phải"
+        }
+      ],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "source": "Sơ đồ do chủ dự án cung cấp ngày 2026-11-29",
+        "field_survey_confirmation": "Chủ dự án xác nhận ngày 2026-11-29: đã khảo sát thực địa theo chiều của cạnh này.",
+        "walking_instruction_vi": "Đi qua lối ngang giữa sân. Cuối lối là đầu dãy bồn cây phía giảng đường.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối ngang sang dãy bồn cây đối diện trước khi đi tiếp.",
+        "walking_landmark_vi": "lối ngang giữa sân",
+        "confirmed_approaches": [
+          "E05",
+          "E26",
+          "E36",
+          "E44"
+        ]
+      }
+    },
+    {
+      "id": "E46",
+      "from_id": "N09",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối ngang giữa hai bồn cây đến cuối bồn cây trái"
+        }
+      ],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "source": "Sơ đồ do chủ dự án cung cấp ngày 2026-11-29",
+        "field_survey_confirmation": "Chủ dự án xác nhận ngày 2026-11-29: đã khảo sát thực địa theo chiều của cạnh này.",
+        "walking_instruction_vi": "Đi qua lối ngang giữa sân. Cuối lối là đầu dãy bồn cây phía đối diện.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối ngang sang dãy bồn cây đối diện trước khi đi tiếp.",
+        "walking_landmark_vi": "lối ngang giữa sân",
+        "confirmed_approaches": [
+          "E35",
+          "E40"
+        ]
       }
     }
   ]
