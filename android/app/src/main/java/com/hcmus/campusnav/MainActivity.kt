@@ -7,6 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hcmus.campusnav.state.JourneyViewModel
+import com.hcmus.campusnav.state.FileJourneyStore
+import java.io.File
 import com.hcmus.campusnav.ui.CampusNavApp
 import com.hcmus.campusnav.ui.VoiceNavigatorTheme
 
@@ -22,10 +24,11 @@ class MainActivity : ComponentActivity() {
         }
 
         val container = (application as CampusNavApplication).container
+        val journeyStore = FileJourneyStore(File(noBackupFilesDir, "active-journey-v1.json"))
         setContent {
             VoiceNavigatorTheme {
                 val journeyViewModel: JourneyViewModel = viewModel(
-                    factory = JourneyViewModel.factory(container.navigationEngine),
+                    factory = JourneyViewModel.factory(container.navigationEngine, journeyStore),
                 )
                 CampusNavApp(viewModel = journeyViewModel, onExitApp = { finishAffinity() })
             }

@@ -79,8 +79,8 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon :app:lintDebug --stacktrace
 
-      - name: Upload Android lint reports on failure
-        if: ${{ failure() && steps.android-lint.outcome == 'failure' }}
+      - name: Upload Android lint reports
+        if: ${{ !cancelled() && steps.android-lint.outcome != 'skipped' }}
         uses: actions/upload-artifact@v7
         with:
           name: android-debug-lint-reports

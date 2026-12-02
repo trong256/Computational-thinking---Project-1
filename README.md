@@ -42,6 +42,24 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Chọn **Tòa I** làm điểm đi và **Tòa C** làm đích, xác nhận rồi nghe đến dấu hiệu cửa hành lang Tòa C. Có thể chọn từ danh sách khi thiếu quyền micro hoặc dịch vụ nhận dạng tiếng Việt. Lõi tính tuyến chạy cục bộ. Khả năng nhận dạng giọng nói ngoại tuyến phụ thuộc dịch vụ trên điện thoại.
 
+### Tiếp tục hành trình sau khi đóng ứng dụng
+
+Ứng dụng tự lưu tuyến đang dùng, bước đang nghe, bước đã tiến tới, các đoạn bị chặn và trạng thái đổi đường vào bộ nhớ riêng trên điện thoại. Khi mở lại, app tải bản đồ rồi khôi phục màn hình xác nhận, hướng dẫn hoặc hoàn tất tương ứng. Không tính lại tuyến từ điểm xuất phát. Bấm **Bước trước** chỉ đổi bước đang nghe; tiến độ để báo đoạn bị chặn vẫn được giữ riêng.
+
+Bản lưu dùng JSON có phiên bản và thay file nguyên tử qua `AtomicFile`, nằm trong `noBackupFilesDir/active-journey-v1.json`. Mỗi thay đổi hành trình được ghi xong trước khi thao tác trả về; không đợi `onDestroy`. Chỉ lưu trạng thái định tuyến, không lưu âm thanh hay phiên micro. `rememberSaveable` vẫn giữ trạng thái giao diện khi Activity được tạo lại; dữ liệu trên đĩa phục vụ cả trường hợp đóng hẳn app.
+
+- Đang chờ xác nhận mốc: mở lại vẫn chờ xác nhận đúng mốc.
+- App bị đóng khi đang tìm đường tránh: mở lại giữ tuyến và đoạn chặn, tạm dừng hướng dẫn ở trạng thái lỗi có nút hoàn tác; không kẹt ở trạng thái đang tìm đường.
+- Đặt lại, đổi điểm hoặc chọn lại lộ trình: xóa bản lưu tuyến cũ.
+- Bản đồ đổi SHA-256, bản lưu hỏng hoặc bước không hợp lệ: không áp chỉ số bước cũ lên tuyến mới; hiển thị thông báo chọn lại hành trình.
+- Xóa dữ liệu ứng dụng hoặc gỡ cài đặt sẽ xóa hành trình đã lưu.
+
+Các kiểm thử khôi phục dùng file và ViewModel mới, cùng ca giao diện khởi động khi bản đồ tải bất đồng bộ. Đây chưa phải bằng chứng thử process death, TalkBack hoặc SpeechRecognizer trên điện thoại thật.
+
+### Trạng thái backend
+
+Android và Python là các thành phần đang hoạt động. `package.json` gốc chỉ cung cấp lệnh trợ giúp; `backend/` là thư mục dự phòng, không có dịch vụ NestJS triển khai và không nằm trong npm workspaces. Không cần cài Node dependencies hay chạy server để dùng app. Xem [ghi chú backend](backend/README.md).
+
 ### Đọc tài liệu theo mục đích
 
 - [README nền tảng Android](android/README.md) ghi lại lý do chọn Chaquopy và các phương án từng được cân nhắc. Các đoạn nói chỉ có dữ liệu giả lập thuộc giai đoạn đầu.

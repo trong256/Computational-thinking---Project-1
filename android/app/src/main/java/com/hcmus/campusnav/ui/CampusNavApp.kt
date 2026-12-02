@@ -48,6 +48,7 @@ import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.state.EngineStatus
 import com.hcmus.campusnav.state.JourneyState
 import com.hcmus.campusnav.state.JourneyViewModel
+import com.hcmus.campusnav.state.JourneyResumeScreen
 
 /**
  * Voice-first navigation flow. Android's system splash is the only startup
@@ -106,9 +107,21 @@ fun CampusNavApp(
 
     var currentScreen by rememberSaveable { mutableStateOf(VoiceNavScreen.ORIGIN_VOICE) }
     var listPickerTarget by rememberSaveable { mutableStateOf(VoiceInputTarget.ORIGIN) }
+    val restoredScreen = if (state.restoredJourney) when (state.resumeScreen) {
+        JourneyResumeScreen.CONFIRMATION -> VoiceNavScreen.ROUTE_CONFIRMATION
+        JourneyResumeScreen.GUIDANCE -> VoiceNavScreen.STEP_GUIDANCE
+        JourneyResumeScreen.COMPLETED -> VoiceNavScreen.JOURNEY_COMPLETE
+    } else null
+
+    LaunchedEffect(restoredScreen) {
+        if (restoredScreen != null) {
+            currentScreen = restoredScreen
+            viewModel.acknowledgeRestoredJourney()
+        }
+    }
 
     val effectiveScreen = reconcileVoiceNavScreen(
-        requestedScreen = currentScreen,
+        requestedScreen = restoredScreen ?: currentScreen,
         listPickerTarget = listPickerTarget,
         state = state,
     )
@@ -191,7 +204,10 @@ fun CampusNavApp(
                 if (state.guidancePaused) {
                     viewModel.restartRouteSelection()
                     currentScreen = VoiceNavScreen.DESTINATION_VOICE
-                } else currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
+                } else {
+                    viewModel.showRouteConfirmation()
+                    currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
+                }
             }
             VoiceNavScreen.ORIGIN_VOICE,
             VoiceNavScreen.JOURNEY_COMPLETE,
@@ -203,11 +219,18 @@ fun CampusNavApp(
         containerColor = MaterialTheme.voicePalette.Background,
         contentColor = MaterialTheme.voicePalette.Text,
     ) { innerPadding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
+            state.persistenceNotice?.let { notice ->
+                Text(
+                    text = notice,
+                    modifier = Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             if (showRestorationGate) {
                 BackHandler {
                     currentScreen = VoiceNavScreen.ORIGIN_VOICE
@@ -346,6 +369,7 @@ fun CampusNavApp(
                                                     // transition. Repeated activation is harmless
                                                     // and never starts another route calculation.
                                                     if (isActive && viewModel.canEnterGuidance()) {
+                                                        viewModel.startGuidance()
                                                         currentScreen = VoiceNavScreen.STEP_GUIDANCE
                                                     }
                                                 },
@@ -378,6 +402,7 @@ fun CampusNavApp(
                                                     // Only enter the completion screen when the
                                                     // route's arrival cue confirms the rehearsal end.
                                                     if (isActive && viewModel.state.value.isJourneyCompleted) {
+                                                        viewModel.completeJourney()
                                                         currentScreen = VoiceNavScreen.JOURNEY_COMPLETE
                                                     }
                                                 },
@@ -389,6 +414,7 @@ fun CampusNavApp(
                                                 },
                                                 onBack = {
                                                     if (isActive) {
+                                                        viewModel.showRouteConfirmation()
                                                         currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
                                                     }
                                                 },

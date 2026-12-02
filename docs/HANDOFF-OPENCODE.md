@@ -1,4 +1,18 @@
-# Bàn giao OpenCode · Báo đoạn bị chặn · 01/12/2026
+# Bàn giao OpenCode · Khôi phục hành trình · 02/12/2026
+
+## Cập nhật mới nhất: lưu hành trình và dọn cấu hình dự án
+
+- `MainActivity` truyền `FileJourneyStore` vào `JourneyViewModel`; bản lưu JSON có phiên bản nằm trong `noBackupFilesDir/active-journey-v1.json`. Lưu tuyến hiện tại, bước đang xem, tiến độ, cạnh bị chặn, báo chặn/route trước để hoàn tác, mode và màn hình xác nhận/hướng dẫn/hoàn tất. Ghi nguyên tử và kiểm tra nội dung đã ghi trước khi trả về thao tác.
+- Mở lại tải bản đồ trước, đối chiếu SHA-256/POI/chỉ số bước rồi khôi phục đúng tuyến, không gọi `findRoute` từ đầu. `SEARCHING` bị ngắt chuyển thành `ERROR` có hoàn tác, không tự bỏ cạnh chặn. Bản đồ thay đổi hoặc bản lưu không hợp lệ được loại bỏ và có thông báo chọn lại.
+- `JourneyPersistenceTest`: 14 ca dùng file thật và ViewModel mới, bao gồm Bước trước rồi mở lại/báo chặn, CONFIRM_LOCATION, GUIDING, NO_ROUTE, ERROR, SEARCHING bị ngắt, hoàn tất, đặt lại, bản lưu hỏng, thay checksum, lỗi lưu, ghi dở. `PosixAtomicFileShadow` chỉ mô phỏng phép rename thay thế file của Android/Linux trên Windows; các thao tác AtomicFile khác vẫn chạy thật.
+- `JourneyRestoreUiTest`: tải campus bất đồng bộ và khôi phục trực tiếp câu hướng dẫn đang nghe trong cây thông báo TalkBack. Không nhầm nhãn hero đã chủ động ẩn khỏi cây accessibility với nội dung mà TalkBack nhận.
+- Xác minh cục bộ: 281 Android tests đạt, 34 Python tests đạt, lint 0 lỗi / 95 cảnh báo, assembleDebug thành công. APK tại `android/app/build/outputs/apk/debug/app-debug.apk`.
+- Metadata gốc đổi sang Voice Navigator; gỡ npm workspace và các lệnh/dependency NestJS chưa có triển khai. `backend/README.md` giải thích thư mục dự phòng. CI tải báo cáo lint cả khi thành công.
+- **Chưa kiểm chứng trên thiết bị thật:** ADB không có thiết bị kết nối. Cần thử force-stop/mở launcher, vuốt khỏi recents, khởi động lại điện thoại, đóng app trong pha xác nhận mốc; kiểm tra đúng bước, thông báo TalkBack một lần, micro không tự bật và Python runtime tải được. Cài APK bằng `adb install -r` để giữ dữ liệu; không gỡ app nếu muốn kiểm tra khôi phục.
+
+Các mục bên dưới là lịch sử bàn giao ngày 01/12; số test và mô tả working tree trong phần này không đại diện trạng thái mới nhất.
+
+## Lịch sử: báo đoạn bị chặn · 01/12/2026
 
 Mở đúng workspace `D:\Trong\2. My project\android-ui-ux`. Mã đang làm đã lưu trên đĩa, cùng nhiều chỉnh sửa chưa commit có từ trước lượt này. Giữ nguyên working tree. Báo cáo nền về chỉ dẫn đi bộ nằm ở `docs/ra-soat-goc-di-bo-42-tuyen.md`.
 

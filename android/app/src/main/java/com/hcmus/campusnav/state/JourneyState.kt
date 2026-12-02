@@ -71,6 +71,9 @@ data class JourneyState(
     val destinationAvailability: Map<String, DestinationAvailability> = emptyMap(),
     val destinationAvailabilityOriginId: String? = null,
     val isLoadingDestinationAvailability: Boolean = false,
+    val resumeScreen: JourneyResumeScreen = JourneyResumeScreen.CONFIRMATION,
+    val restoredJourney: Boolean = false,
+    val persistenceNotice: String? = null,
 ) {
     val guidancePaused: Boolean
         get() = blockage != null && blockage.phase != BlockagePhase.GUIDING

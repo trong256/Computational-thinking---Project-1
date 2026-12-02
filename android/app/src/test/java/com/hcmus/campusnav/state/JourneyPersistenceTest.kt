@@ -1,0 +1,207 @@
+package com.hcmus.campusnav.state
+
+import android.app.Application
+import com.hcmus.campusnav.navigation.*
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class, shadows = [PosixAtomicFileShadow::class])
+class JourneyPersistenceTest {
+    @get:Rule val folder = TemporaryFolder()
+    private val file: File get() = File(folder.root, "journey.json")
+
+    private class Engine(var sha: String = "survey-v1") : NavigationEngine {
+        var failLoad = false
+        var routeCalls = 0
+        var held: CompletableDeferred<RouteResultDto>? = null
+        var rerouteArgs: List<Any>? = null
+        override suspend fun loadCampus(): CampusSnapshot {
+            if (failLoad) throw EngineDataException("load failed")
+            return CampusSnapshot("Survey", "surveyed", "unit", listOf(
+                PoiSummary("A", "Tòa A", emptyList(), "", true, null),
+                PoiSummary("C", "Tòa B", emptyList(), "", true, null)), sha, mapOf("B" to "Đầu bồn cây"))
+        }
+        override suspend fun findRoute(originId: String, destinationId: String): RouteResultDto {
+            routeCalls++
+            return path()
+        }
+        override suspend fun reroute(joinId: String, destinationId: String, completed: List<String>, blocked: Set<String>): RouteResultDto {
+            rerouteArgs = listOf(joinId, destinationId, completed, blocked)
+            return held?.await() ?: path("E03")
+        }
+    }
+
+    private fun vm(engine: Engine = Engine(), store: JourneyStore = FileJourneyStore(file)) =
+        JourneyViewModel(engine, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), store)
+
+    private fun started(engine: Engine = Engine()): JourneyViewModel = vm(engine).apply {
+        selectOrigin("A"); selectDestination("C"); findRoute(); startGuidance()
+    }
+
+    @Test fun `fresh store and VM restore reviewed step and physical progress without recalculation`() {
+        val first = started()
+        repeat(2) { first.nextStep() }
+        first.previousStep()
+        val freshEngine = Engine()
+        val second = vm(freshEngine)
+        assertEquals(1, second.state.value.currentStepIndex)
+        assertEquals(2, second.state.value.progressStepIndex)
+        assertEquals(first.state.value.route, second.state.value.route)
+        assertEquals(0, freshEngine.routeCalls)
+        assertTrue(second.state.value.restoredJourney)
+        assertEquals(JourneyResumeScreen.GUIDANCE, second.state.value.resumeScreen)
+        second.reportBlockedSegment()
+        assertEquals(listOf("B", "C", listOf("E01"), setOf("E02")), freshEngine.rerouteArgs)
+    }
+
+    @Test fun `reroute confirmation survives reopening and can be confirmed`() {
+        val first = started().apply { repeat(2) { nextStep() }; reportBlockedSegment() }
+        val second = vm()
+        assertEquals(first.state.value.route, second.state.value.route)
+        assertEquals(BlockagePhase.CONFIRM_LOCATION, second.state.value.blockage?.phase)
+        assertEquals(setOf("E02"), second.state.value.blockedEdgeIds)
+        second.nextStep()
+        assertEquals(2, second.state.value.currentStepIndex)
+        second.confirmJoinLocation()
+        assertFalse(vm().state.value.guidancePaused)
+        assertTrue(vm().state.value.blockage?.locationConfirmed == true)
+    }
+
+    @Test fun `undo after reopening restores previous route and removes reported block`() {
+        started().apply { repeat(2) { nextStep() }; reportBlockedSegment() }
+        vm().undoBlockage()
+        val reopened = vm().state.value
+        assertEquals(path(), reopened.route)
+        assertTrue(reopened.blockedEdgeIds.isEmpty())
+        assertNull(reopened.blockage)
+        assertEquals(2, reopened.progressStepIndex)
+    }
+
+    @Test fun `interrupted reroute stays paused and can be undone rather than hanging in SEARCHING`() {
+        val engine = Engine().apply { held = CompletableDeferred() }
+        started(engine).apply { repeat(2) { nextStep() }; reportBlockedSegment() }
+        val second = vm()
+        assertEquals(BlockagePhase.ERROR, second.state.value.blockage?.phase)
+        assertTrue(second.state.value.guidancePaused)
+        assertEquals(setOf("E02"), second.state.value.blockedEdgeIds)
+        second.undoBlockage()
+        assertFalse(second.state.value.guidancePaused)
+    }
+
+    @Test fun `NO_ROUTE and ERROR blockage states retain undo information`() {
+        for (phase in listOf(BlockagePhase.NO_ROUTE, BlockagePhase.ERROR)) {
+            val first = started().apply { repeat(2) { nextStep() }; reportBlockedSegment() }
+            val saved = checkNotNull(JourneyCheckpoint.from(first.state.value))
+            FileJourneyStore(file).write(saved.copy(route = path(), blockage = saved.blockage!!.copy(phase = phase)))
+            val second = vm()
+            assertEquals(phase, second.state.value.blockage?.phase)
+            second.undoBlockage()
+            assertEquals(path(), second.state.value.route)
+            second.resetRoute()
+        }
+    }
+
+    @Test fun `arrival step and completed screen are distinct after relaunch`() {
+        val first = started().apply { repeat(3) { nextStep() } }
+        assertEquals(JourneyResumeScreen.GUIDANCE, vm().state.value.resumeScreen)
+        first.completeJourney()
+        val completed = vm().state.value
+        assertEquals(JourneyResumeScreen.COMPLETED, completed.resumeScreen)
+        assertTrue(completed.isJourneyCompleted)
+    }
+
+    @Test fun `route prepared before start reopens at confirmation`() {
+        vm().apply { selectOrigin("A"); selectDestination("C"); findRoute() }
+        assertEquals(JourneyResumeScreen.CONFIRMATION, vm().state.value.resumeScreen)
+        val active = vm().apply { startGuidance(); nextStep(); showRouteConfirmation() }
+        val reopened = vm().state.value
+        assertEquals(JourneyResumeScreen.CONFIRMATION, reopened.resumeScreen)
+        assertEquals(active.state.value.currentStepIndex, reopened.currentStepIndex)
+    }
+
+    @Test fun `reset and change destination never resurrect the old journey`() {
+        started().apply { nextStep(); resetRoute() }
+        assertNull(vm().state.value.route)
+        started().restartRouteSelection()
+        assertNull(vm().state.value.route)
+        started().selectDestination("B")
+        assertNull(vm().state.value.route)
+    }
+
+    @Test fun `changed survey checksum discards saved route and explains why`() {
+        started().nextStep()
+        val state = vm(Engine("survey-v2")).state.value
+        assertNull(state.route)
+        assertNotNull(state.persistenceNotice)
+        assertNull(FileJourneyStore(file).read())
+    }
+
+    @Test fun `corrupt JSON and unsupported schema do not crash or restore a route`() {
+        for (raw in listOf("{broken", "{\"version\":99,\"checkpoint\":{}}")) {
+            file.writeText(raw)
+            val state = vm().state.value
+            assertEquals(EngineStatus.READY, state.engineStatus)
+            assertNull(state.route)
+            assertNotNull(state.persistenceNotice)
+        }
+    }
+
+    @Test fun `out of bounds and reversed progress are rejected`() {
+        for ((current, progress) in listOf(99 to 99, -1 to 2, 2 to 1)) {
+            val first = started()
+            val saved = checkNotNull(JourneyCheckpoint.from(first.state.value))
+            FileJourneyStore(file).write(saved.copy(currentStepIndex = current, progressStepIndex = progress))
+            val state = vm().state.value
+            assertNull(state.route)
+            assertNotNull(state.persistenceNotice)
+        }
+    }
+
+    @Test fun `temporary campus load failure preserves checkpoint for retry`() {
+        started().nextStep()
+        val engine = Engine().apply { failLoad = true }
+        val second = vm(engine)
+        assertEquals(EngineStatus.ERROR, second.state.value.engineStatus)
+        assertNotNull(FileJourneyStore(file).read())
+        engine.failLoad = false
+        second.loadCampus()
+        assertEquals(1, second.state.value.currentStepIndex)
+        assertTrue(second.state.value.restoredJourney)
+    }
+
+    @Test fun `save failure does not crash guidance and reports inability to persist`() {
+        val failingStore = object : JourneyStore {
+            override fun read(): JourneyCheckpoint? = null
+            override fun write(checkpoint: JourneyCheckpoint?) { throw IOException("disk full") }
+        }
+        val vm = vm(store = failingStore)
+        vm.selectOrigin("A"); vm.selectDestination("C"); vm.findRoute(); vm.startGuidance(); vm.nextStep()
+        assertEquals(1, vm.state.value.currentStepIndex)
+        assertNotNull(vm.state.value.persistenceNotice)
+    }
+
+    @Test fun `unfinished replacement file leaves the last committed journey readable`() {
+        started().nextStep()
+        File(file.path + ".new").writeText("{partial write")
+        assertEquals(1, vm().state.value.currentStepIndex)
+        assertFalse(File(file.path + ".new").exists())
+    }
+
+    companion object {
+        private fun step(number: Int, edge: String?, from: String, to: String, arrival: Boolean = false) =
+            RouteStepDto(number, "Chỉ dẫn $number", if (arrival) "arrival" else "go_straight", 0.0,
+                edge, from, to, listOf("Mốc $to"), number == 1, arrival, emptyList())
+        private fun path(lastEdge: String = "E02") = RouteResultDto("OK", true, "A", "C", "", listOf("A", "B", "C"),
+            listOf("E01", lastEdge), 0.0, 2.0, "unit", listOf(step(1, null, "A", "A"),
+                step(2, "E01", "A", "B"), step(3, lastEdge, "B", "C"), step(4, null, "C", "C", true)), emptyList(), "surveyed")
+    }
+}
