@@ -101,12 +101,12 @@ fun JourneyCompleteScreen(
                     modifier = Modifier
                         .size(128.dp)
                         .clip(CircleShape)
-                        .background(palette.Surface),
+                        .background(palette.Accent),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_check),
                         contentDescription = null,
-                        tint = palette.Accent,
+                        tint = palette.OnAccent,
                         modifier = Modifier.size(64.dp),
                     )
                 }
@@ -151,19 +151,22 @@ fun JourneyCompleteScreen(
             ) {
                 VoiceNavButton(
                     text = stringResource(R.string.start_another_journey_action),
-                    onClick = onStartNewJourney,
+                    onClick = { if (isActive) onStartNewJourney() },
                     isPrimary = true,
+                    enabled = isActive,
+                    leadingIcon = R.drawable.ic_refresh,
                 )
                 VoiceNavButton(
                     text = stringResource(R.string.exit_app_action),
-                    onClick = onExitApp,
+                    onClick = { if (isActive) onExitApp() },
                     isPrimary = false,
+                    enabled = isActive,
                 )
             }
         }
 
         // N5 completion reset confirmation dialog.
-        if (showResetDialog) {
+        if (isActive && showResetDialog) {
             AlertDialog(
                 onDismissRequest = { showResetDialog = false },
                 title = {
@@ -202,7 +205,7 @@ fun JourneyCompleteScreen(
                     )
                 },
                 containerColor = palette.Surface,
-                shape = RoundedCornerShape(14.dp),
+                shape = MaterialTheme.shapes.large,
             )
         }
     }

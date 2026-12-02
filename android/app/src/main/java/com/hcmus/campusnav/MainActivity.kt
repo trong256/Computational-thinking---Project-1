@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // Active VoiceNavigator screens use the Night Navigator dark canvas (#071120),
+        // Active VoiceNavigator screens use the navy canvas (#0B1421),
         // so status and navigation bar icons must stay light even in system light mode.
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false

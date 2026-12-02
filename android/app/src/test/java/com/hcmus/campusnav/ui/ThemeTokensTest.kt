@@ -31,11 +31,13 @@ class ThemeTokensTest {
     }
 
     @Test
-    fun `dark color scheme uses authoritative high-contrast dark accent`() {
+    fun `dark material controls use the shared navy and cyan palette`() {
         val dark = VoiceNavigatorDarkColorScheme
-        assertEquals(VoiceNavigatorBrandColors.DarkAccent, dark.primary)
-        assertEquals(Color(0xFF0A1C3C), dark.background)
-        assertEquals(Color(0xFF0D2249), dark.surface)
+        assertEquals(VoiceNavigatorPalette.Accent, dark.primary)
+        assertEquals(VoiceNavigatorPalette.Background, dark.background)
+        assertEquals(VoiceNavigatorPalette.Surface, dark.surface)
+        assertEquals(VoiceNavigatorPalette.Surface, dark.surfaceContainerHigh)
+        assertEquals(VoiceNavigatorPalette.Text, dark.onSurface)
     }
 
     @Test

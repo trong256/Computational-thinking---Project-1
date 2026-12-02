@@ -376,10 +376,10 @@ fun CampusNavApp(
                                                 canReport = state.activeEdgeIndex != null,
                                                 blockage = state.blockage,
                                                 onReportBlocked = { if (isActive) viewModel.reportBlockedSegment() },
-                                                onConfirmLocation = viewModel::confirmJoinLocation,
-                                                onUndoReport = viewModel::undoBlockage,
-                                                onPreviousStep = viewModel::previousStep,
-                                                onNextStep = viewModel::nextStep,
+                                                onConfirmLocation = { if (isActive) viewModel.confirmJoinLocation() },
+                                                onUndoReport = { if (isActive) viewModel.undoBlockage() },
+                                                onPreviousStep = { if (isActive) viewModel.previousStep() },
+                                                onNextStep = { if (isActive) viewModel.nextStep() },
                                                 onCompleteJourney = {
                                                     // Only enter the completion screen when the
                                                     // route's arrival cue confirms the rehearsal end.

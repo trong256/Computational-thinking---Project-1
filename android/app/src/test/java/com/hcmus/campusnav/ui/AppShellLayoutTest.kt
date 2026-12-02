@@ -65,16 +65,16 @@ class AppShellLayoutTest {
     }
 
     @Test
-    fun `shared voice header no longer renders an app-owned back control`() {
+    fun `visual back control delegates to the Android back dispatcher`() {
         val headerFile = resolveSourceFile("ui/VoiceComponents.kt")
         val content = headerFile.readText()
 
-        assertFalse(
-            "VoiceNavHeader must not expose a Quay lại back action",
-            content.contains("Quay lại"),
+        assertTrue(
+            "Back control must use the existing Android navigation handler",
+            content.contains("dispatcher?.onBackPressed()"),
         )
-        assertFalse(
-            "VoiceNavHeader must not use the back-arrow asset",
+        assertTrue(
+            "Back control must display the back-arrow asset",
             content.contains("ic_arrow_back"),
         )
     }

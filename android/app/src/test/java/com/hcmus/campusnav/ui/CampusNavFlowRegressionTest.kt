@@ -1,10 +1,17 @@
 package com.hcmus.campusnav.ui
 
 import androidx.activity.ComponentActivity
+import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -12,6 +19,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -43,6 +51,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -69,27 +78,32 @@ class CampusNavFlowRegressionTest {
     private class FakeVoiceSpeechSession : VoiceSpeechSession {
         private var onReady: (() -> Unit)? = null
         private var onEnd: (() -> Unit)? = null
-        private var onResult: ((String) -> Unit)? = null
+        private var onResults: ((List<String>) -> Unit)? = null
         private var onError: ((Int) -> Unit)? = null
         var cancelled: Boolean = false
         var destroyed: Boolean = false
 
         override fun startListening(
+            biasingStrings: List<String>,
             onReady: () -> Unit,
             onEndOfSpeech: () -> Unit,
-            onResult: (String) -> Unit,
+            onResults: (List<String>) -> Unit,
             onError: (Int) -> Unit,
         ) {
             this.onReady = onReady
             this.onEnd = onEndOfSpeech
-            this.onResult = onResult
+            this.onResults = onResults
             this.onError = onError
             onReady()
         }
 
         fun emitResult(spoken: String) {
+            emitResults(listOf(spoken))
+        }
+
+        fun emitResults(spoken: List<String>) {
             onEnd?.invoke()
-            onResult?.invoke(spoken)
+            onResults?.invoke(spoken)
         }
 
         override fun cancel() {
@@ -227,6 +241,144 @@ class CampusNavFlowRegressionTest {
             "N18" to DestinationAvailability("N18", reachable = false, stepCount = 0, status = "NO_ROUTE"),
         ),
     )
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w320dp-h640dp-hdpi")
+    fun `compact display with doubled text keeps journey buttons reachable`() {
+        val app = RuntimeEnvironment.getApplication()
+        val viewModel = JourneyViewModel(ControllableFlowEngine(testPois), testScope)
+        composeRule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                VoiceNavigatorTheme { CampusNavApp(viewModel) }
+            }
+        }
+        composeRule.waitForIdle()
+        fun openListAndConfirm(name: String) {
+            composeRule.onNodeWithText(app.getString(R.string.choose_from_list))
+                .assertIsDisplayed().performClick()
+            composeRule.waitForIdle()
+            scrollToPoi(name)
+            composeRule.onNodeWithContentDescription(name).performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
+                .performScrollTo().assertIsDisplayed().performClick()
+            composeRule.waitForIdle()
+        }
+        openListAndConfirm("Cổng phụ trái")
+        openListAndConfirm("Cổng phụ phải")
+        composeRule.onNodeWithText(app.getString(R.string.start_navigation_action))
+            .assertIsDisplayed().performClick()
+        composeRule.waitForIdle()
+        for (label in listOf(R.string.guidance_next_action, R.string.guidance_previous_action,
+            R.string.guidance_repeat_button, R.string.guidance_block_button)) {
+            val button = composeRule.onNodeWithText(app.getString(label)).assertIsDisplayed()
+            val bounds = button.fetchSemanticsNode().boundsInRoot
+            val viewport = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+            assertTrue("Button must fit in the viewport: $label", viewport.contains(bounds.topLeft) &&
+                bounds.right <= viewport.right && bounds.bottom <= viewport.bottom)
+        }
+        composeRule.onNodeWithText(app.getString(R.string.guidance_next_action)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.guidance_complete_action)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.start_another_journey_action))
+            .assertIsDisplayed().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.where_are_you)).assertExists()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w393dp-h873dp-xxhdpi")
+    fun `navy redesign visible back and journey actions work through app entry point`() {
+        val app = RuntimeEnvironment.getApplication()
+        val places = listOf("Cổng phụ trái", "Cổng phụ phải", "Tòa B", "Tòa I", "Tòa C", "Tòa A", "Giảng đường 1")
+            .mapIndexed { index, name ->
+                PoiSummary("P$index", name, emptyList(), "", true, name)
+            }
+        val engine = ControllableFlowEngine(places)
+        val viewModel = JourneyViewModel(engine, testScope)
+        composeRule.setContent { VoiceNavigatorTheme { CampusNavApp(viewModel) } }
+        composeRule.waitForIdle()
+
+        fun capture(name: String) {
+            composeRule.waitForIdle()
+            val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
+            val file = File("build/outputs/ui-review/$name.png")
+            file.parentFile?.mkdirs()
+            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        fun openList() {
+            composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).performClick()
+            composeRule.waitForIdle()
+        }
+        fun back() {
+            composeRule.onNodeWithContentDescription(app.getString(R.string.navigate_back))
+                .assertIsDisplayed().performClick()
+            composeRule.waitForIdle()
+        }
+        fun select(name: String) {
+            composeRule.onNodeWithContentDescription(name, substring = true).performClick()
+            composeRule.waitForIdle()
+        }
+        fun confirm() {
+            composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
+                .performScrollTo().performClick()
+            composeRule.waitForIdle()
+        }
+
+        capture("01-origin")
+        openList()
+        capture("02-origin-list")
+        composeRule.onNodeWithText(app.getString(R.string.view_campus_map)).performClick()
+        composeRule.onNodeWithText(app.getString(R.string.campus_map_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(app.getString(R.string.close_campus_map)).performClick()
+        back()
+        composeRule.onNodeWithText(app.getString(R.string.where_are_you)).assertIsDisplayed()
+        openList()
+        select("Cổng phụ trái")
+        capture("03-place-confirmation")
+        composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.select_origin_title)).assertExists()
+        select("Cổng phụ trái")
+        confirm()
+        capture("04-destination")
+        back()
+        assertEquals("P0", viewModel.state.value.originId)
+        openList()
+        select("Cổng phụ trái. " + app.getString(R.string.poi_selected_state))
+        confirm()
+        openList()
+        capture("05-destination-list")
+        select("Cổng phụ phải")
+        confirm()
+        capture("06-route-confirmation")
+        composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.where_do_you_want_to_go)).assertExists()
+        openList()
+        select("Cổng phụ phải")
+        confirm()
+        composeRule.onNodeWithText(app.getString(R.string.start_navigation_action))
+            .assertIsEnabled().performClick()
+        composeRule.waitForIdle()
+        capture("07-guidance")
+        composeRule.onNodeWithText(app.getString(R.string.guidance_repeat_button)).performClick()
+        composeRule.onNodeWithText(app.getString(R.string.guidance_next_action)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.guidance_previous_action)).performClick()
+        composeRule.waitForIdle()
+        assertEquals(0, viewModel.state.value.currentStepIndex)
+        composeRule.onNodeWithText(app.getString(R.string.guidance_next_action)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.guidance_complete_action)).performClick()
+        composeRule.waitForIdle()
+        capture("08-complete")
+        composeRule.onNodeWithText(app.getString(R.string.start_another_journey_action)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.where_are_you)).assertIsDisplayed()
+    }
 
     @Test
     fun `list selection confirms origin and destination, reselects within same role, and blocks unavailable destination`() {

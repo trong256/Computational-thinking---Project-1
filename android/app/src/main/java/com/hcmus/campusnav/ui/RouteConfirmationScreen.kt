@@ -180,9 +180,9 @@ fun RouteConfirmationScreen(
                         },
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.large,
                         color = palette.Surface,
-                        border = BorderStroke(1.dp, palette.ControlOutline.copy(alpha = 0.8f)),
+                        border = BorderStroke(1.dp, palette.BorderDivider),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
@@ -295,6 +295,7 @@ fun RouteConfirmationScreen(
                     enabled = canStart && !hasTriggeredStart,
                     isPrimary = true,
                     contentDescription = startDescription,
+                    leadingIcon = R.drawable.ic_direction_straight,
                 )
 
                 if (showRetryAction) {

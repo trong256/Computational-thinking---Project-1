@@ -74,14 +74,14 @@ val VoiceNavigatorLightColorScheme = lightColorScheme(
  * Material Design 3 Dark Color Scheme for VoiceNavigator.
  */
 val VoiceNavigatorDarkColorScheme = darkColorScheme(
-    primary = VoiceNavigatorBrandColors.DarkAccent,
-    onPrimary = Color(0xFF002F6C),
-    primaryContainer = Color(0xFF0A35A8),
-    onPrimaryContainer = Color(0xFFDCE8FD),
-    secondary = Color(0xFFAFC4EA),
+    primary = VoiceNavigatorPalette.Accent,
+    onPrimary = VoiceNavigatorPalette.OnAccent,
+    primaryContainer = VoiceNavigatorPalette.Raised,
+    onPrimaryContainer = VoiceNavigatorPalette.Text,
+    secondary = VoiceNavigatorPalette.Accent,
     onSecondary = Color(0xFF1B2F4E),
-    secondaryContainer = Color(0xFF2F4364),
-    onSecondaryContainer = Color(0xFFD7E3F8),
+    secondaryContainer = VoiceNavigatorPalette.Raised,
+    onSecondaryContainer = VoiceNavigatorPalette.Text,
     tertiary = Color(0xFF88D5B3),
     onTertiary = Color(0xFF003828),
     tertiaryContainer = Color(0xFF00513B),
@@ -90,14 +90,16 @@ val VoiceNavigatorDarkColorScheme = darkColorScheme(
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF0A1C3C),           // Deep Navy Canvas
-    onBackground = Color(0xFFE1E7F5),
-    surface = Color(0xFF0D2249),              // Elevated Dark Navy Card Surface
-    onSurface = Color(0xFFE1E7F5),
-    surfaceVariant = Color(0xFF172E58),
-    onSurfaceVariant = Color(0xFFC4D1EA),
-    outline = Color(0xFF8D96A8),
-    outlineVariant = Color(0xFF434D5E),
+    background = VoiceNavigatorPalette.Background,
+    onBackground = VoiceNavigatorPalette.Text,
+    surface = VoiceNavigatorPalette.Surface,
+    onSurface = VoiceNavigatorPalette.Text,
+    surfaceVariant = VoiceNavigatorPalette.Raised,
+    onSurfaceVariant = VoiceNavigatorPalette.Muted,
+    surfaceContainerHigh = VoiceNavigatorPalette.Surface,
+    surfaceContainer = VoiceNavigatorPalette.Surface,
+    outline = VoiceNavigatorPalette.ControlOutline,
+    outlineVariant = VoiceNavigatorPalette.BorderDivider,
 )
 
 /**
@@ -236,29 +238,28 @@ val VoiceNavigatorTypography = Typography(
 
 /**
  * Shape tokens refined for a cleaner, modern, systematic feel:
- * - Buttons & Input fields: 8–12dp (medium: 10dp)
- * - Cards: 12–16dp (large: 14dp)
+ * - Buttons and input fields use 12dp corners.
+ * - Grouped content uses 16dp outer corners.
  * - Micro containers & badges: 4-8dp
  */
 val VoiceNavigatorShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(10.dp),
-    large = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
     extraLarge = RoundedCornerShape(20.dp),
 )
 
 /**
- * Authoritative VoiceNavigator Design System palette matching the Figma specification:
- * bg: #071120, surface: #112438, raised: #19324D, accent: #76DDF0, text: #F3F7FF, muted: #AEC1D6.
+ * Shared navy and cyan palette for the approved grouped-list interface.
  */
 object VoiceNavigatorPalette {
-    val Background = Color(0xFF071120)
-    val Surface = Color(0xFF112438)
-    val Raised = Color(0xFF19324D)
-    val Accent = Color(0xFF76DDF0)
-    val Text = Color(0xFFF3F7FF)
-    val Muted = Color(0xFFAEC1D6)
+    val Background = Color(0xFF0B1421)
+    val Surface = Color(0xFF1A2A3C)
+    val Raised = Color(0xFF243B50)
+    val Accent = Color(0xFF7CDCE8)
+    val Text = Color(0xFFF5F8FC)
+    val Muted = Color(0xFFBCCAD9)
     val BorderDivider = Color(0xFF354C65)
     val ControlOutline = Color(0xFF6E89A8)
     val OnAccent = Color(0xFF062737)
@@ -303,13 +304,13 @@ val MaterialTheme.spacing: VoiceNavigatorSpacing
 /**
  * Primary VoiceNavigator Theme composable.
  *
- * @param darkTheme Whether to render dark color scheme. Defaults to system setting.
+ * @param darkTheme Whether to render dark color scheme. Defaults to the approved navy theme.
  * @param dynamicColor Whether to use Android 12+ dynamic wallpaper colors.
  *                     Defaults to false to preserve strict brand identity compliance.
  */
 @Composable
 fun VoiceNavigatorTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {

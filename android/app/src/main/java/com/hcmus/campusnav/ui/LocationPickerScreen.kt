@@ -1,5 +1,8 @@
 package com.hcmus.campusnav.ui
 
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -35,13 +38,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -49,6 +53,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +62,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -101,18 +108,59 @@ fun LocationPickerScreen(
     isActive: Boolean = true,
     initialListState: LazyListState? = null,
 ) {
+    val context = LocalContext.current
+    val accessibilityManager = remember(context) {
+        context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+    }
+    var isTalkBackEnabled by remember(accessibilityManager) {
+        mutableStateOf(accessibilityManager.isTalkBackActive())
+    }
+    DisposableEffect(accessibilityManager) {
+        isTalkBackEnabled = accessibilityManager.isTalkBackActive()
+        val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { enabled ->
+            isTalkBackEnabled = enabled ||
+                (accessibilityManager?.isEnabled == true && accessibilityManager.hasSpokenAccessibilityService())
+        }
+        val accessibilityStateListener = AccessibilityManager.AccessibilityStateChangeListener { enabled ->
+            isTalkBackEnabled = accessibilityManager?.isTouchExplorationEnabled == true ||
+                (enabled && accessibilityManager.hasSpokenAccessibilityService())
+        }
+        accessibilityManager?.addTouchExplorationStateChangeListener(touchExplorationListener)
+        accessibilityManager?.addAccessibilityStateChangeListener(accessibilityStateListener)
+        onDispose {
+            accessibilityManager?.removeTouchExplorationStateChangeListener(touchExplorationListener)
+            accessibilityManager?.removeAccessibilityStateChangeListener(accessibilityStateListener)
+        }
+    }
     val palette = MaterialTheme.voicePalette
     val reduceMotion = rememberShouldReduceMotion()
     val navSharedScope = LocalNavSharedTransitionScope.current
     val navAnimatedScope = LocalNavAnimatedVisibilityScope.current
     val listState = initialListState ?: rememberSaveable(target, saver = LazyListState.Saver) { LazyListState() }
     var showMap by rememberSaveable { mutableStateOf(false) }
-    if (showMap) {
+    LaunchedEffect(isTalkBackEnabled) {
+        if (isTalkBackEnabled) {
+            showMap = false
+        }
+    }
+    if (showMap && !isTalkBackEnabled) {
         AlertDialog(
             onDismissRequest = { showMap = false },
-            title = { Text("Sơ đồ khuôn viên") },
-            text = { Image(painterResource(R.drawable.campus_plan), "Sơ đồ các tòa nhà và hai cổng phụ", Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = { showMap = false }) { Text("Đóng") } },
+            title = { Text(stringResource(R.string.campus_map_title)) },
+            text = {
+                Image(
+                    painterResource(R.drawable.campus_plan),
+                    stringResource(R.string.campus_map_description),
+                    Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showMap = false }) { Text(stringResource(R.string.close_campus_map)) }
+            },
+            containerColor = palette.Surface,
+            titleContentColor = palette.Text,
+            textContentColor = palette.Muted,
+            shape = MaterialTheme.shapes.large,
         )
     }
     val focusManager = LocalFocusManager.current
@@ -193,12 +241,17 @@ fun LocationPickerScreen(
                     .fillMaxSize()
                     .padding(horizontal = 24.dp, vertical = 16.dp),
             ) {
+                if (confirmationPoi == null) VoiceNavBackButton(enabled = isActive)
                 VoiceNavHeader(
                     title = if (confirmationPoi == null) titleText else stringResource(R.string.selected_poi_heading),
                     titleSemantics = confirmationPoi == null,
                 )
-                if (confirmationPoi == null && target == VoiceInputTarget.ORIGIN) {
-                    TextButton(onClick = { showMap = true }) { Text("Xem sơ đồ") }
+                if (!isTalkBackEnabled && confirmationPoi == null && target == VoiceInputTarget.ORIGIN) {
+                    TextButton(onClick = { if (isActive) showMap = true }) {
+                        Icon(painterResource(R.drawable.ic_map), contentDescription = null, Modifier.size(24.dp))
+                        Spacer(Modifier.size(10.dp))
+                        Text(stringResource(R.string.view_campus_map), style = MaterialTheme.typography.titleMedium)
+                    }
                 }
 
                 AnimatedContent(
@@ -340,7 +393,7 @@ fun LocationPickerScreen(
                                         singleLine = true,
                                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = MaterialTheme.shapes.medium,
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedTextColor = palette.Text,
                                             unfocusedTextColor = palette.Text,
@@ -377,12 +430,12 @@ fun LocationPickerScreen(
                                                 .weight(1f)
                                                 .fillMaxWidth(),
                                             contentPadding = PaddingValues(bottom = 16.dp),
-                                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                                            verticalArrangement = Arrangement.Top,
                                         ) {
-                                            items(
+                                            itemsIndexed(
                                                 items = filteredPois,
-                                                key = { it.id },
-                                            ) { poi ->
+                                                key = { _, poi -> poi.id },
+                                            ) { index, poi ->
                                                 val isSelected = poi.id == currentSelection
                                                 val isOtherEndpoint = poi.id == otherEndpointId
                                                 val selectedStateLabel = stringResource(R.string.poi_selected_state)
@@ -414,12 +467,6 @@ fun LocationPickerScreen(
                                                 }
 
                                                 val containerColor = if (isSelected) palette.Raised else palette.Surface
-                                                val border = if (isSelected) {
-                                                    BorderStroke(2.dp, palette.Accent)
-                                                } else {
-                                                    BorderStroke(1.dp, palette.ControlOutline.copy(alpha = 0.75f))
-                                                }
-
                                                 Surface(
                                                     onClick = {
                                                         if (isPanelActive && !isOtherEndpoint) {
@@ -428,9 +475,13 @@ fun LocationPickerScreen(
                                                         }
                                                     },
                                                     enabled = isPanelActive && !isOtherEndpoint,
-                                                    shape = RoundedCornerShape(14.dp),
+                                                    shape = RoundedCornerShape(
+                                                        topStart = if (index == 0) 16.dp else 0.dp,
+                                                        topEnd = if (index == 0) 16.dp else 0.dp,
+                                                        bottomStart = if (index == filteredPois.lastIndex) 16.dp else 0.dp,
+                                                        bottomEnd = if (index == filteredPois.lastIndex) 16.dp else 0.dp,
+                                                    ),
                                                     color = containerColor,
-                                                    border = border,
                                                     modifier = Modifier
                                                         .fillMaxWidth()
                                                         .heightIn(min = 60.dp)
@@ -464,7 +515,7 @@ fun LocationPickerScreen(
                                                             Text(
                                                                 text = poi.nameVi,
                                                                 style = MaterialTheme.typography.titleMedium.copy(
-                                                                    fontSize = 17.sp,
+                                                                    fontSize = 18.sp,
                                                                     fontWeight = FontWeight.SemiBold,
                                                                 ),
                                                                 color = if (isOtherEndpoint) palette.Muted else palette.Text,
@@ -496,8 +547,23 @@ fun LocationPickerScreen(
                                                                 tint = palette.Accent,
                                                                 modifier = Modifier.size(24.dp),
                                                             )
+                                                        } else if (!isOtherEndpoint) {
+                                                            Icon(
+                                                                painter = painterResource(R.drawable.ic_chevron_right),
+                                                                contentDescription = null,
+                                                                tint = palette.Muted,
+                                                                modifier = Modifier.size(20.dp),
+                                                            )
                                                         }
                                                     }
+                                                }
+                                                if (index < filteredPois.lastIndex) {
+                                                    HorizontalDivider(
+                                                        color = palette.BorderDivider,
+                                                        modifier = Modifier
+                                                            .background(palette.Surface)
+                                                            .padding(start = 54.dp, end = 16.dp),
+                                                    )
                                                 }
                                             }
                                         }
@@ -542,9 +608,9 @@ private fun SelectedPoiConfirmation(
     ) {
         Spacer(Modifier.height(16.dp))
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = MaterialTheme.shapes.large,
             color = palette.Raised,
-            border = BorderStroke(2.dp, palette.Accent),
+            border = BorderStroke(1.dp, palette.ControlOutline),
             modifier = Modifier
                 .fillMaxWidth()
                 // The live status above is the accessible selected-place
@@ -635,4 +701,17 @@ private fun SelectedPoiConfirmation(
             isPrimary = false,
         )
     }
+}
+
+private fun AccessibilityManager?.hasSpokenAccessibilityService(): Boolean {
+    if (this == null) return false
+    return getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN)
+        .any { service ->
+            (service.feedbackType and AccessibilityServiceInfo.FEEDBACK_SPOKEN) != 0
+        }
+}
+
+private fun AccessibilityManager?.isTalkBackActive(): Boolean {
+    if (this == null) return false
+    return isTouchExplorationEnabled || (isEnabled && hasSpokenAccessibilityService())
 }

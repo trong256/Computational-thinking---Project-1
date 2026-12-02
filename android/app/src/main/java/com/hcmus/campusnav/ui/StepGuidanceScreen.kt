@@ -405,7 +405,7 @@ fun StepGuidanceScreen(
                 Text(
                     text = "BƯỚC ${safeIndex + 1} / $totalSteps",
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 16.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                     ),
                     color = palette.Accent,
@@ -481,8 +481,8 @@ fun StepGuidanceScreen(
                     Text(
                         text = instruction,
                         style = MaterialTheme.typography.headlineLarge.copy(
-                            fontSize = if (showStepControls) 28.sp else 36.sp,
-                            lineHeight = if (showStepControls) 36.sp else 44.sp,
+                            fontSize = if (showStepControls) 26.sp else 30.sp,
+                            lineHeight = if (showStepControls) 34.sp else 40.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                         color = palette.Text,
@@ -705,7 +705,7 @@ fun StepGuidanceScreen(
                 )
             },
             containerColor = palette.Surface,
-            shape = RoundedCornerShape(14.dp),
+            shape = MaterialTheme.shapes.large,
         )
     }
 }

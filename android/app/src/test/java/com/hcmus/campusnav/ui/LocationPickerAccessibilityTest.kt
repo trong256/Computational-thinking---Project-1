@@ -1,5 +1,8 @@
 package com.hcmus.campusnav.ui
 
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -17,14 +20,17 @@ import com.hcmus.campusnav.R
 import com.hcmus.campusnav.navigation.DestinationAvailability
 import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.state.EngineStatus
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -35,6 +41,54 @@ class LocationPickerAccessibilityTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun resetAccessibilityState() {
+        setAccessibilityState(
+            touchExplorationEnabled = false,
+            serviceEnabled = false,
+            spokenFeedbackServiceEnabled = false,
+        )
+    }
+
+    @After
+    fun cleanupAccessibilityState() {
+        setAccessibilityState(
+            touchExplorationEnabled = false,
+            serviceEnabled = false,
+            spokenFeedbackServiceEnabled = false,
+        )
+    }
+
+    private fun setAccessibilityState(
+        touchExplorationEnabled: Boolean,
+        serviceEnabled: Boolean,
+        spokenFeedbackServiceEnabled: Boolean = false,
+        nonSpokenServiceEnabled: Boolean = false,
+    ) {
+        val context = RuntimeEnvironment.getApplication()
+        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        val services = buildList {
+            if (spokenFeedbackServiceEnabled) {
+                add(
+                    AccessibilityServiceInfo().apply {
+                        feedbackType = AccessibilityServiceInfo.FEEDBACK_SPOKEN
+                    },
+                )
+            }
+            if (nonSpokenServiceEnabled) {
+                add(
+                    AccessibilityServiceInfo().apply {
+                        feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
+                    },
+                )
+            }
+        }
+        val shadow = shadowOf(manager)
+        shadow.setEnabledAccessibilityServiceList(services)
+        shadow.setTouchExplorationEnabled(touchExplorationEnabled)
+        shadow.setEnabled(serviceEnabled)
+    }
 
     private val origin = PoiSummary(
         id = "N01",
@@ -402,5 +456,93 @@ class LocationPickerAccessibilityTest {
                 app.getString(R.string.choose_poi),
             ),
         )
+    }
+
+    private fun showOriginPicker(onSelect: (String) -> Unit = {}) {
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                LocationPickerScreen(
+                    target = VoiceInputTarget.ORIGIN,
+                    pois = listOf(origin, destination),
+                    selectedId = null,
+                    otherEndpointId = null,
+                    onSelect = onSelect,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `origin picker shows map button and opens map dialog when TalkBack is off`() {
+        setAccessibilityState(touchExplorationEnabled = false, serviceEnabled = false)
+        showOriginPicker()
+
+        composeRule.onNodeWithText("Xem sơ đồ")
+            .assertExists()
+            .performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Sơ đồ khuôn viên").assertExists()
+    }
+
+    @Test
+    fun `origin picker hides map button when TalkBack touch exploration is enabled`() {
+        setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
+        showOriginPicker()
+
+        composeRule.onNodeWithText("Xem sơ đồ").assertDoesNotExist()
+        assertTrue(
+            "Map button must not remain in clickable semantics when TalkBack is enabled",
+            clickableLabels().none { it.contains("Xem sơ đồ") },
+        )
+    }
+
+    @Test
+    fun `origin picker hides map button when spoken accessibility service is enabled`() {
+        setAccessibilityState(
+            touchExplorationEnabled = false,
+            serviceEnabled = true,
+            spokenFeedbackServiceEnabled = true,
+        )
+        showOriginPicker()
+
+        composeRule.onNodeWithText("Xem sơ đồ").assertDoesNotExist()
+    }
+
+    @Test
+    fun `origin picker keeps map button visible when only non-spoken accessibility service is enabled`() {
+        setAccessibilityState(
+            touchExplorationEnabled = false,
+            serviceEnabled = true,
+            spokenFeedbackServiceEnabled = false,
+            nonSpokenServiceEnabled = true,
+        )
+        showOriginPicker()
+
+        composeRule.onNodeWithText("Xem sơ đồ").assertExists()
+    }
+
+    @Test
+    fun `origin picker hides map button and closes open map dialog when TalkBack turns on dynamically`() {
+        setAccessibilityState(touchExplorationEnabled = false, serviceEnabled = false)
+        showOriginPicker()
+
+        composeRule.onNodeWithText("Xem sơ đồ")
+            .assertExists()
+            .performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Sơ đồ khuôn viên").assertExists()
+
+        setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Sơ đồ khuôn viên").assertDoesNotExist()
+        composeRule.onNodeWithText("Xem sơ đồ").assertDoesNotExist()
+
+        setAccessibilityState(touchExplorationEnabled = false, serviceEnabled = false)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Xem sơ đồ").assertExists()
+        composeRule.onNodeWithText("Sơ đồ khuôn viên").assertDoesNotExist()
     }
 }

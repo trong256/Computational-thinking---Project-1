@@ -94,12 +94,12 @@ class VoiceNavigationFlowTest {
 
     @Test
     fun `design system palette matches required specifications`() {
-        assertEquals(Color(0xFF071120), VoiceNavigatorPalette.Background)
-        assertEquals(Color(0xFF112438), VoiceNavigatorPalette.Surface)
-        assertEquals(Color(0xFF19324D), VoiceNavigatorPalette.Raised)
-        assertEquals(Color(0xFF76DDF0), VoiceNavigatorPalette.Accent)
-        assertEquals(Color(0xFFF3F7FF), VoiceNavigatorPalette.Text)
-        assertEquals(Color(0xFFAEC1D6), VoiceNavigatorPalette.Muted)
+        assertEquals(Color(0xFF0B1421), VoiceNavigatorPalette.Background)
+        assertEquals(Color(0xFF1A2A3C), VoiceNavigatorPalette.Surface)
+        assertEquals(Color(0xFF243B50), VoiceNavigatorPalette.Raised)
+        assertEquals(Color(0xFF7CDCE8), VoiceNavigatorPalette.Accent)
+        assertEquals(Color(0xFFF5F8FC), VoiceNavigatorPalette.Text)
+        assertEquals(Color(0xFFBCCAD9), VoiceNavigatorPalette.Muted)
         assertEquals(Color(0xFF354C65), VoiceNavigatorPalette.BorderDivider)
         assertEquals(Color(0xFF062737), VoiceNavigatorPalette.OnAccent)
     }

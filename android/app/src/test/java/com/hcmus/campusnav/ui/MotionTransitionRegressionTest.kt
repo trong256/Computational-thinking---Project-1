@@ -104,26 +104,27 @@ class MotionTransitionRegressionTest {
     private class FakeVoiceSpeechSession : VoiceSpeechSession {
         private var onReady: (() -> Unit)? = null
         private var onEnd: (() -> Unit)? = null
-        private var onResult: ((String) -> Unit)? = null
+        private var onResults: ((List<String>) -> Unit)? = null
         private var onError: ((Int) -> Unit)? = null
         var cancelled: Boolean = false
 
         override fun startListening(
+            biasingStrings: List<String>,
             onReady: () -> Unit,
             onEndOfSpeech: () -> Unit,
-            onResult: (String) -> Unit,
+            onResults: (List<String>) -> Unit,
             onError: (Int) -> Unit,
         ) {
             this.onReady = onReady
             this.onEnd = onEndOfSpeech
-            this.onResult = onResult
+            this.onResults = onResults
             this.onError = onError
             onReady()
         }
 
         fun emitResult(spoken: String) {
             onEnd?.invoke()
-            onResult?.invoke(spoken)
+            onResults?.invoke(listOf(spoken))
         }
 
         override fun cancel() {

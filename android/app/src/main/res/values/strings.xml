@@ -67,6 +67,12 @@
 
     <!-- Voice-First Navigation Flow -->
     <string name="where_are_you">Bạn muốn xuất phát từ đâu?</string>
+    <string name="navigate_back">Quay lại</string>
+    <string name="mic_idle_label">Chạm để nói</string>
+    <string name="view_campus_map">Xem sơ đồ</string>
+    <string name="campus_map_title">Sơ đồ khuôn viên</string>
+    <string name="campus_map_description">Sơ đồ các tòa nhà và hai cổng phụ</string>
+    <string name="close_campus_map">Đóng</string>
     <string name="where_do_you_want_to_go">Bạn muốn đến đâu?</string>
     <string name="tap_to_speak_origin">Chạm micro và nói tên địa điểm.</string>
     <string name="tap_to_speak_dest">Chạm micro và nói tên địa điểm.</string>
@@ -83,6 +89,8 @@
     <string name="voice_service_error">Dịch vụ nhận diện giọng nói gặp lỗi. Vui lòng thử lại hoặc chọn bằng danh sách.</string>
     <string name="voice_unrecognized_speech">Không nhận ra nội dung nói. Vui lòng thử lại hoặc chọn bằng danh sách.</string>
     <string name="voice_ambiguous_location">Có nhiều địa điểm phù hợp. Vui lòng nói rõ hơn hoặc chọn bằng danh sách.</string>
+    <string name="voice_ambiguous_menu_prompt">Có %1$s địa điểm phù hợp. Vui lòng chọn một địa điểm hoặc ghi âm lại.</string>
+    <string name="record_again_action">Ghi âm lại</string>
     <string name="voice_origin_dest_conflict">Điểm xuất phát và điểm đến phải khác nhau. Vui lòng chọn địa điểm khác.</string>
     <string name="voice_recognition_cancelled">Đã hủy nhận diện. Chạm micro để thử lại hoặc chọn bằng danh sách.</string>
     <string name="unrecognized_location_message">Không tìm thấy địa điểm phù hợp trong khuôn viên. Vui lòng thử lại hoặc chọn bằng danh sách.</string>

@@ -1,5 +1,6 @@
 package com.hcmus.campusnav.ui
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -26,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -72,8 +74,8 @@ fun rememberResponsiveMaxWidth(): Dp {
 }
 
 /**
- * Standard VoiceNavigator primary / secondary button adhering to the refined border radius:
- * - 8–12dp corner radius (default 10dp)
+ * Shared primary and secondary actions.
+ * - 12dp corner radius
  * - 60dp minimum height, growing vertically at large font scales
  * - High contrast accessibility (>=3:1 non-text outline on secondary buttons)
  */
@@ -84,9 +86,10 @@ fun VoiceNavButton(
     modifier: Modifier = Modifier,
     isPrimary: Boolean = true,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(10.dp),
+    shape: Shape = RoundedCornerShape(12.dp),
     height: Dp = 60.dp,
     contentDescription: String? = null,
+    leadingIcon: Int? = null,
 ) {
     val palette = MaterialTheme.voicePalette
 
@@ -123,10 +126,19 @@ fun VoiceNavButton(
                 contentDescription?.let { this.contentDescription = it }
             },
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
+            if (leadingIcon != null) {
+                Icon(
+                    painter = painterResource(leadingIcon),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+            }
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleMedium.copy(
@@ -136,8 +148,7 @@ fun VoiceNavButton(
                 ),
                 color = contentColor,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
     }
@@ -146,7 +157,7 @@ fun VoiceNavButton(
 /**
  * Prominent Voice Microphone Button:
  * - Large circular button in center of screen
- * - State 1 (Idle): High-contrast outline & mic symbol
+ * - State 1 (Idle): Solid accent fill and dark microphone
  * - State 2 (Listening): Pulsing waveform ripple effect & active fill
  * - State 3 (Processing): Disabled/busy ring with progress indicator
  */
@@ -187,17 +198,10 @@ fun VoiceMicButton(
             onClick = onClick,
             enabled = enabled,
             shape = CircleShape,
-            color = if (isListening) palette.Accent else palette.Raised,
-            border = BorderStroke(
-                width = if (isListening) 3.dp else 2.dp,
-                color = when {
-                    isListening -> palette.Text
-                    isBusy -> palette.ControlOutline
-                    else -> palette.Accent
-                },
-            ),
+            color = if (isBusy) palette.Raised else palette.Accent,
+            border = if (isListening) BorderStroke(2.dp, palette.Text) else null,
             modifier = Modifier
-                .size(112.dp)
+                .size(128.dp)
                 .semantics {
                     role = Role.Button
                     this.contentDescription = when {
@@ -209,7 +213,7 @@ fun VoiceMicButton(
         ) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(112.dp),
+                modifier = Modifier.size(128.dp),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_mic),
@@ -217,13 +221,34 @@ fun VoiceMicButton(
                     tint = when {
                         isListening -> palette.OnAccent
                         isBusy -> palette.Muted
-                        else -> palette.Accent
+                        else -> palette.OnAccent
                     },
-                    // Large 60dp glyph inside a 112dp circular touch target.
+                    // Large 60dp glyph inside a 128dp circular touch target.
                     modifier = Modifier.size(60.dp),
                 )
             }
         }
+    }
+}
+
+/** Uses the same dispatcher as Android Back, including nested confirmation states. */
+@Composable
+fun VoiceNavBackButton(
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    IconButton(
+        onClick = { dispatcher?.onBackPressed() },
+        enabled = enabled && dispatcher != null,
+        modifier = modifier.size(48.dp),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_arrow_back),
+            contentDescription = stringResource(R.string.navigate_back),
+            tint = MaterialTheme.voicePalette.Text,
+            modifier = Modifier.size(26.dp),
+        )
     }
 }
 
@@ -295,13 +320,11 @@ fun VoiceNavHeader(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 22.sp,
-                    lineHeight = 28.sp,
+                    fontSize = 26.sp,
+                    lineHeight = 34.sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
                 color = palette.Text,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 modifier = if (titleSemantics) {
                     Modifier.semantics { heading() }
                 } else {
@@ -452,9 +475,8 @@ fun LandmarkCard(
     val palette = MaterialTheme.voicePalette
 
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.large,
         color = palette.Surface,
-        border = BorderStroke(1.dp, palette.BorderDivider.copy(alpha = 0.5f)),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
