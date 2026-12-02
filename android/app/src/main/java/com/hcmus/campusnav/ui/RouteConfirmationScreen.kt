@@ -150,7 +150,7 @@ fun RouteConfirmationScreen(
             )
 
             // Scrollable context area is composed before the bottom actions so
-            // TalkBack traverses endpoints, provenance, safety, and status first.
+            // TalkBack traverses endpoints and any loading or error status first.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -217,12 +217,7 @@ fun RouteConfirmationScreen(
 
                 }
 
-                // Provenance is static context, independent of route status.
-                // Surveyed data is not safety-verified and keeps its separate
-                // caution note visible even after the route becomes READY.
-                ProvenanceInfo(dataLabel = dataLabel, provenance = provenance)
-                if (provenance.equals("surveyed", ignoreCase = true)) SafetyNote()
-
+                if (effectiveReadiness != RouteReadiness.READY) {
                 // Status row with a stable leading spinner slot.
                 Row(
                     modifier = Modifier
@@ -262,6 +257,7 @@ fun RouteConfirmationScreen(
                             }
                         },
                     )
+                }
                 }
             }
 

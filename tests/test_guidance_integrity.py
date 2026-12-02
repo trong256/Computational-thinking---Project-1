@@ -222,7 +222,10 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         gate_steps = steps_for("N11", "N01")
         crossing = " ".join(step["instruction_vi"] for step in gate_steps if step["edge_id"] == "E28")
         self.assertIn("Từ đầu dãy bồn cây dài phía cổng", crossing)
-        self.assertIn("Dừng ở gờ vỉa hè", crossing)
+        self.assertTrue(any(
+            "băng qua sân và dừng ở gờ vỉa hè" in step["instruction_vi"]
+            for step in gate_steps if step["edge_id"] == "E28"
+        ))
 
         building_steps = steps_for("N13", "N11")
         text = " ".join(step["instruction_vi"] for step in building_steps)

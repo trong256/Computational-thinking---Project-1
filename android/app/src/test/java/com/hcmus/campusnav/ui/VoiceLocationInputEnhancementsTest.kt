@@ -122,6 +122,43 @@ class VoiceLocationInputEnhancementsTest {
     }
 
     @Test
+    fun `devmode displays actual alternatives without selecting a location`() {
+        val session = ControllableSpeechSession(autoReady = true)
+        var selected: String? = null
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                VoiceLocationInputScreen(
+                    target = VoiceInputTarget.ORIGIN,
+                    pois = surveyedPois,
+                    engineStatus = EngineStatus.READY,
+                    engineErrorMessage = null,
+                    currentSelectedPoi = null,
+                    otherEndpointPoi = null,
+                    onLocationConfirmed = { selected = it },
+                    onOpenListPicker = {},
+                    speechRecognizerFactory = { session },
+                )
+            }
+        }
+        composeRule.onNodeWithText("Devmode").performClick()
+        composeRule.onNodeWithContentDescription(RuntimeEnvironment.getApplication().getString(R.string.mic_button_desc)).performScrollTo().performClick()
+        composeRule.runOnIdle { session.emitResults(listOf("tòa bê", "Tòa B")) }
+        composeRule.onNodeWithText("1. tòa bê").assertExists()
+        composeRule.onNodeWithText("2. Tòa B").assertExists()
+        composeRule.onNodeWithText("Kết quả xét chung: Tòa B").assertExists()
+        assertNull(selected)
+        val manager = RuntimeEnvironment.getApplication().getSystemService(Context.ACCESSIBILITY_SERVICE)
+            as android.view.accessibility.AccessibilityManager
+        composeRule.runOnIdle {
+            shadowOf(manager).setEnabled(true)
+            shadowOf(manager).setTouchExplorationEnabled(true)
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Devmode").assertDoesNotExist()
+        composeRule.onNodeWithText("1. tòa bê").assertDoesNotExist()
+    }
+
+    @Test
     fun `speech intent requests 5 max results and attaches biasing strings only on Android 13 plus`() {
         val biasing = buildVoiceBiasingStrings(surveyedPois, excludedPoiId = "N01")
 

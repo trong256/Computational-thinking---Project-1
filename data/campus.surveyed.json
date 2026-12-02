@@ -1342,7 +1342,7 @@
       "metadata": {
         "reverse_of": "E02",
         "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
-        "walking_instruction_vi": "Từ đầu dãy bồn cây dài phía cổng, băng qua sân về phía cổng phụ trái. Dừng ở gờ vỉa hè dẫn ra cổng.",
+        "walking_instruction_vi": "Từ đầu dãy bồn cây dài phía cổng, băng qua sân và dừng ở gờ vỉa hè dẫn ra cổng phụ trái.",
         "walking_landmark_vi": "gờ vỉa hè"
       }
     },
@@ -1390,7 +1390,7 @@
       "metadata": {
         "reverse_of": "E04",
         "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
-        "walking_instruction_vi": "Từ đầu dãy bồn cây phía cổng, băng qua sân về phía cổng phụ phải. Dừng ở gờ vỉa hè dẫn ra cổng.",
+        "walking_instruction_vi": "Từ đầu dãy bồn cây phía cổng, băng qua sân và dừng ở gờ vỉa hè dẫn ra cổng phụ phải.",
         "walking_landmark_vi": "gờ vỉa hè"
       }
     },

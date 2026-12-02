@@ -112,10 +112,10 @@
     <string name="route_destination_description">Điểm đến: %1$s</string>
     <string name="choose_again_action">Chọn lại lộ trình</string>
     <string name="choose_again_description">Chọn lại lộ trình và quay về màn hình chọn điểm đến</string>
-    <string name="start_navigation_description">Tập trước lộ trình từ %1$s đến %2$s</string>
+    <string name="start_navigation_description">Bắt đầu từ %1$s đến %2$s</string>
     <string name="change_origin_action">Thay đổi điểm xuất phát</string>
     <string name="change_dest_action">Thay đổi điểm đến</string>
-    <string name="start_navigation_action">Tập trước lộ trình</string>
+    <string name="start_navigation_action">Bắt đầu</string>
     <string name="guidance_title">Hướng dẫn</string>
     <string name="guidance_pane_title">Hướng dẫn đến %1$s</string>
     <string name="guidance_repeat_prefix">Đọc lại.</string>

@@ -516,7 +516,7 @@ class CampusNavFlowRegressionTest {
         assertEquals("N11", viewModel.state.value.destinationId)
         assertEquals(1, engine.routeCalls.size)
         assertEquals(RouteReadiness.READY, viewModel.state.value.routeReadiness)
-        composeRule.onNodeWithText(app.getString(R.string.route_status_ready)).assertExists()
+        composeRule.onNodeWithText(app.getString(R.string.start_navigation_action)).assertExists()
         composeRule.onNodeWithText(app.getString(R.string.start_navigation_action))
             .assertIsEnabled()
     }
@@ -861,7 +861,7 @@ class CampusNavFlowRegressionTest {
             }
         }
 
-        composeRule.onNodeWithText(app.getString(R.string.route_status_ready)).assertExists()
+        composeRule.onNodeWithText(app.getString(R.string.start_navigation_action)).assertExists()
         val startButton = composeRule.onNodeWithText(app.getString(R.string.start_navigation_action))
         startButton.performClick()
         startButton.performClick()

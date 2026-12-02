@@ -106,7 +106,7 @@ class RouteConfirmationAccessibilityTest {
 
         val actions = clickableLabels()
         assertEquals(2, actions.size)
-        assertTrue(actions[0].contains("Tập trước lộ trình"))
+        assertTrue(actions[0].contains("Bắt đầu"))
         assertTrue(actions[1].contains("Chọn lại lộ trình"))
     }
 
@@ -125,7 +125,7 @@ class RouteConfirmationAccessibilityTest {
         showScreen(RouteReadiness.LOADING)
 
         composeRule.onNodeWithText("Đang tìm tuyến đường…").assertExists()
-        composeRule.onNodeWithText("Tập trước lộ trình").assertIsNotEnabled()
+        composeRule.onNodeWithText("Bắt đầu").assertIsNotEnabled()
     }
 
     @Test
@@ -133,14 +133,7 @@ class RouteConfirmationAccessibilityTest {
         var startClicks = 0
         showScreen(RouteReadiness.READY, onStart = { startClicks += 1 })
 
-        composeRule.onNodeWithText("Tuyến đường đã sẵn sàng.")
-            .assertExists()
-            .assert(
-                SemanticsMatcher.expectValue(
-                    SemanticsProperties.LiveRegion,
-                    LiveRegionMode.Polite,
-                ),
-            )
+        composeRule.onNodeWithText("Tuyến đường đã sẵn sàng.").assertDoesNotExist()
         val app = RuntimeEnvironment.getApplication()
         val originDescription = app.getString(
             R.string.route_origin_description,
@@ -153,7 +146,7 @@ class RouteConfirmationAccessibilityTest {
         composeRule.onNodeWithContentDescription(
             "$originDescription. $destinationDescription",
         ).assertExists()
-        composeRule.onNodeWithText("Tập trước lộ trình")
+        composeRule.onNodeWithText("Bắt đầu")
             .assertIsEnabled()
             .performClick()
 
@@ -182,7 +175,7 @@ class RouteConfirmationAccessibilityTest {
         assertTrue(
             composeRule.onAllNodesWithText(destination.nameVi).fetchSemanticsNodes().isEmpty(),
         )
-        composeRule.onNodeWithText("Tập trước lộ trình").assertIsEnabled()
+        composeRule.onNodeWithText("Bắt đầu").assertIsEnabled()
     }
 
     @Test
@@ -210,7 +203,7 @@ class RouteConfirmationAccessibilityTest {
                     LiveRegionMode.Assertive,
                 ),
             )
-        composeRule.onNodeWithText("Tập trước lộ trình").assertIsNotEnabled()
+        composeRule.onNodeWithText("Bắt đầu").assertIsNotEnabled()
     }
 
     @Test
@@ -219,7 +212,7 @@ class RouteConfirmationAccessibilityTest {
 
         composeRule.onNodeWithText("Tuyến đường không có bước hướng dẫn. Vui lòng chọn lại lộ trình.")
             .assertExists()
-        composeRule.onNodeWithText("Tập trước lộ trình").assertIsNotEnabled()
+        composeRule.onNodeWithText("Bắt đầu").assertIsNotEnabled()
     }
 
     @Test
@@ -229,42 +222,42 @@ class RouteConfirmationAccessibilityTest {
         composeRule.onNodeWithText(
             "Tuyến đường không hợp lệ hoặc không khớp điểm đi và điểm đến. Vui lòng chọn lại lộ trình.",
         ).assertExists()
-        composeRule.onNodeWithText("Tập trước lộ trình").assertIsNotEnabled()
+        composeRule.onNodeWithText("Bắt đầu").assertIsNotEnabled()
     }
 
     @Test
-    fun `ready surveyed route exposes provenance and safety context before guidance`() {
+    fun `ready route hides supplementary banners`() {
         showScreen(
             readiness = RouteReadiness.READY,
             dataLabel = "Bản đồ khảo sát thực địa",
             provenance = "surveyed",
         )
 
-        composeRule.onNodeWithText("Bản đồ khảo sát thực địa").assertExists()
+        composeRule.onNodeWithText("Bản đồ khảo sát thực địa").assertDoesNotExist()
         composeRule.onNodeWithText(
             RuntimeEnvironment.getApplication().getString(R.string.surveyed_banner),
-        ).assertExists()
+        ).assertDoesNotExist()
         composeRule.onNodeWithText(
             RuntimeEnvironment.getApplication().getString(R.string.not_safe_note),
-        ).assertExists()
+        ).assertDoesNotExist()
     }
 
     @Test
-    fun `provenance banner shows synthetic label for synthetic data`() {
+    fun `confirmation hides synthetic banner`() {
         showScreen(
             readiness = RouteReadiness.READY,
             dataLabel = "Synthetic M1 fixture",
             provenance = "synthetic",
         )
 
-        composeRule.onNodeWithText("Synthetic M1 fixture").assertExists()
+        composeRule.onNodeWithText("Synthetic M1 fixture").assertDoesNotExist()
         composeRule.onNodeWithText(
             RuntimeEnvironment.getApplication().getString(R.string.synthetic_banner),
-        ).assertExists()
+        ).assertDoesNotExist()
     }
 
     @Test
-    fun `provenance banner shows unknown label for missing provenance`() {
+    fun `confirmation hides unknown banner`() {
         showScreen(
             readiness = RouteReadiness.READY,
             dataLabel = "",
@@ -273,6 +266,6 @@ class RouteConfirmationAccessibilityTest {
 
         composeRule.onNodeWithText(
             RuntimeEnvironment.getApplication().getString(R.string.unknown_banner),
-        ).assertExists()
+        ).assertDoesNotExist()
     }
 }

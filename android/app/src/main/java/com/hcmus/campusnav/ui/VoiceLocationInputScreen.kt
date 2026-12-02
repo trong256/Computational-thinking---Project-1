@@ -1,5 +1,8 @@
 package com.hcmus.campusnav.ui
 
+import android.view.accessibility.AccessibilityManager
+import androidx.compose.material3.TextButton
+import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -206,6 +209,32 @@ fun VoiceLocationInputScreen(
     speechRecognizerFactory: ((Context) -> VoiceSpeechSession)? = null,
 ) {
     val context = LocalContext.current
+    val accessibilityManager = remember(context) {
+        context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+    }
+    var isTalkBackEnabled by remember(accessibilityManager) {
+        mutableStateOf(accessibilityManager.isTalkBackActive())
+    }
+    DisposableEffect(accessibilityManager) {
+        isTalkBackEnabled = accessibilityManager.isTalkBackActive()
+        val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { enabled ->
+            isTalkBackEnabled = enabled ||
+                (accessibilityManager?.isEnabled == true && accessibilityManager.hasSpokenAccessibilityService())
+        }
+        val accessibilityStateListener = AccessibilityManager.AccessibilityStateChangeListener { enabled ->
+            isTalkBackEnabled = accessibilityManager?.isTouchExplorationEnabled == true ||
+                (enabled && accessibilityManager.hasSpokenAccessibilityService())
+        }
+        accessibilityManager?.addTouchExplorationStateChangeListener(touchExplorationListener)
+        accessibilityManager?.addAccessibilityStateChangeListener(accessibilityStateListener)
+        onDispose {
+            accessibilityManager?.removeTouchExplorationStateChangeListener(touchExplorationListener)
+            accessibilityManager?.removeAccessibilityStateChangeListener(accessibilityStateListener)
+        }
+    }
+    var devMode by remember { mutableStateOf(false) }
+    var devCandidates by remember { mutableStateOf<List<String>>(emptyList()) }
+    val currentDevMode by rememberUpdatedState(devMode && !isTalkBackEnabled)
     val palette = MaterialTheme.voicePalette
     val reduceMotion = rememberShouldReduceMotion()
 
@@ -287,6 +316,11 @@ fun VoiceLocationInputScreen(
     // destination until the user explicitly confirms a single place or picks
     // one from the disambiguation menu.
     fun processSpokenCandidates(spokenCandidates: List<String>) {
+        if (currentDevMode) {
+            devCandidates = spokenCandidates.toList()
+            micState = MicState.IDLE
+            return
+        }
         when (
             val result = VoiceRecognitionMatcher.matchCandidates(
                 spokenCandidates = spokenCandidates,
@@ -473,6 +507,19 @@ fun VoiceLocationInputScreen(
         handleMicClick()
     }
 
+    fun closeDevMode() {
+        cancelRecognition()
+        devMode = false
+        devCandidates = emptyList()
+        recognizedPoi = null
+        ambiguousCandidates = emptyList()
+        micState = MicState.IDLE
+    }
+    LaunchedEffect(isTalkBackEnabled) {
+        if (isTalkBackEnabled && devMode) closeDevMode()
+    }
+    BackHandler(enabled = devMode) { closeDevMode() }
+
     LaunchedEffect(isActive) {
         if (!isActive) {
             attemptTracker.invalidate()
@@ -548,9 +595,12 @@ fun VoiceLocationInputScreen(
                     .fillMaxWidth()
                     .verticalScroll(scrollState),
             ) {
+                if (devMode) {
+                    VoiceRecognitionDiagnostics(devCandidates, pois)
+                }
                 // Single Hero Question Heading (no duplicate top-bar question).
                 Text(
-                    text = screenTitle,
+                    text = if (devMode) "Devmode" else screenTitle,
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontSize = 28.sp,
                         lineHeight = 36.sp,
@@ -558,7 +608,7 @@ fun VoiceLocationInputScreen(
                         lineBreak = LineBreak.Heading,
                     ),
                     color = palette.Text,
-                    textAlign = TextAlign.Start,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { heading() },
@@ -668,7 +718,7 @@ fun VoiceLocationInputScreen(
 
                     // Recognized Success Card
                     AnimatedVisibility(
-                        visible = micState == MicState.RECOGNIZED && recognizedPoi != null,
+                        visible = !devMode && micState == MicState.RECOGNIZED && recognizedPoi != null,
                         enter = if (reduceMotion) {
                             EnterTransition.None
                         } else {
@@ -711,7 +761,7 @@ fun VoiceLocationInputScreen(
             }
 
             // Bottom Actions: always-visible list fallback, plus Ghi âm lại on error.
-            if (showMainInput) {
+            if (showMainInput && !devMode) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -746,6 +796,23 @@ fun VoiceLocationInputScreen(
                 }
             }
         }
+
+            if (target == VoiceInputTarget.ORIGIN && !isTalkBackEnabled) {
+                TextButton(
+                    onClick = {
+                        if (devMode) closeDevMode() else {
+                            cancelRecognition()
+                            recognizedPoi = null
+                            ambiguousCandidates = emptyList()
+                            devCandidates = emptyList()
+                            devMode = true
+                            micState = MicState.IDLE
+                        }
+                    },
+                    enabled = isActive,
+                    modifier = Modifier.align(Alignment.TopEnd),
+                ) { Text(if (devMode) "Đóng Devmode" else "Devmode") }
+            }
 
         if (isActive && showMainInput && micState == MicState.AMBIGUOUS && ambiguousCandidates.size >= 2) {
             AmbiguousLocationMenuDialog(

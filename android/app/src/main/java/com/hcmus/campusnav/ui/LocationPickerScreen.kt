@@ -144,24 +144,7 @@ fun LocationPickerScreen(
         }
     }
     if (showMap && !isTalkBackEnabled) {
-        AlertDialog(
-            onDismissRequest = { showMap = false },
-            title = { Text(stringResource(R.string.campus_map_title)) },
-            text = {
-                Image(
-                    painterResource(R.drawable.campus_plan),
-                    stringResource(R.string.campus_map_description),
-                    Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { showMap = false }) { Text(stringResource(R.string.close_campus_map)) }
-            },
-            containerColor = palette.Surface,
-            titleContentColor = palette.Text,
-            textContentColor = palette.Muted,
-            shape = MaterialTheme.shapes.large,
-        )
+        CampusMapDialog(onDismiss = { showMap = false })
     }
     val focusManager = LocalFocusManager.current
     var searchQuery by rememberSaveable(target) { mutableStateOf("") }
@@ -703,7 +686,7 @@ private fun SelectedPoiConfirmation(
     }
 }
 
-private fun AccessibilityManager?.hasSpokenAccessibilityService(): Boolean {
+internal fun AccessibilityManager?.hasSpokenAccessibilityService(): Boolean {
     if (this == null) return false
     return getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN)
         .any { service ->
@@ -711,7 +694,7 @@ private fun AccessibilityManager?.hasSpokenAccessibilityService(): Boolean {
         }
 }
 
-private fun AccessibilityManager?.isTalkBackActive(): Boolean {
+internal fun AccessibilityManager?.isTalkBackActive(): Boolean {
     if (this == null) return false
     return isTouchExplorationEnabled || (isEnabled && hasSpokenAccessibilityService())
 }
