@@ -210,6 +210,26 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertNotIn("quay lưng", crossing("N11"))
         self.assertIn("quay lưng về cửa", crossing("N01"))
 
+    def test_reported_routes_name_the_approach_and_stopping_landmarks(self) -> None:
+        def steps_for(start: str, end: str) -> list[dict]:
+            return json.loads(bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG),
+                                          start, end, "surveyed"))["steps"]
+
+        lecture_steps = steps_for("N11", "N18")
+        self.assertEqual(lecture_steps[4]["edge_id"], "E41")
+        self.assertIn("men theo mép bồn cây", lecture_steps[4]["instruction_vi"])
+
+        gate_steps = steps_for("N11", "N01")
+        crossing = " ".join(step["instruction_vi"] for step in gate_steps if step["edge_id"] == "E28")
+        self.assertIn("Từ đầu dãy bồn cây dài phía cổng", crossing)
+        self.assertIn("Dừng ở gờ vỉa hè", crossing)
+
+        building_steps = steps_for("N13", "N11")
+        text = " ".join(step["instruction_vi"] for step in building_steps)
+        for landmark in ("Rẽ phải", "Từ bồn cây tròn", "Bước lên vỉa hè bên trái",
+                         "Quay lưng về bồn cây", "Men tường đến hết"):
+            self.assertIn(landmark, text)
+
     def test_planter_role_on_wall_routes_and_turns_match_heading(self) -> None:
         turns = set()
         for origin in self.raw["nodes"]:
@@ -223,7 +243,9 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                     steps = [s for s in route["steps"] if s["edge_id"] == edge]
                     spoken = " ".join(s["instruction_vi"] for s in steps).lower()
                     cards = " ".join(lm for s in steps for lm in s["landmark_texts"]).lower()
-                    if edge in {"E08", "E14", "E37", "E41", "E42", "E43"}:
+                    if edge in {"E08", "E14", "E37", "E42", "E43"} or (
+                        edge == "E41" and (not index or path[index - 1] != "E45")
+                    ):
                         self.assertNotIn("bồn cây", spoken + cards)
                     if edge in {"E34", "E40"}:
                         self.assertNotIn("bồn cây", cards)
