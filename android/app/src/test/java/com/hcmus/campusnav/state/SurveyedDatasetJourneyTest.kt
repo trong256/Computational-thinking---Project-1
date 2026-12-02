@@ -17,8 +17,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * End-to-end JourneyViewModel contract tests matching the finalized 18-node /
- * 25-edge / 9-POI surveyed dataset and Python bridge outputs (4 OK / 68 NO_ROUTE).
+ * JourneyViewModel contract tests using a fake bridge with the current seven POI IDs.
+ * Routes, step counts and failures below are synthetic scenarios for state handling;
+ * they do not describe reachability or guidance in the surveyed graph. Actual dataset
+ * and route integrity is checked by tests/test_guidance_integrity.py with the Python engine.
  */
 class SurveyedDatasetJourneyTest {
 
@@ -36,8 +38,8 @@ class SurveyedDatasetJourneyTest {
                 dataLabel = "Bản đồ khảo sát thực địa ĐH Khoa học Tự nhiên (Cơ sở 1 - Nguyễn Văn Cừ)",
                 provenance = "surveyed",
                 costPolicy = "topological_unit_step_count",
-                pois = finalizedPois,
-                dataSha256 = "4d17215b92bfd4f4de439850590d8a4966389ad98b1ab7ee2b865423ac304a74",
+                pois = fixturePois,
+                dataSha256 = "fake-bridge-fixture",
             )
         }
 
@@ -111,16 +113,16 @@ class SurveyedDatasetJourneyTest {
     private fun testScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @Test
-    fun `finalized surveyed dataset loads all 9 POIs without N17 and preserves provenance`() {
+    fun `bridge fixture loads the seven selectable POIs and preserves provenance`() {
         val vm = JourneyViewModel(SurveyedBridgeFakeEngine(), testScope())
         val state = vm.state.value
 
         assertEquals(EngineStatus.READY, state.engineStatus)
         assertEquals("surveyed", state.provenance)
         assertEquals("topological_unit_step_count", state.costPolicy)
-        assertEquals(9, state.pois.size)
+        assertEquals(7, state.pois.size)
         assertEquals(
-            listOf("N01", "N02", "N10", "N11", "N12", "N13", "N14", "N16", "N18"),
+            listOf("N01", "N02", "N10", "N11", "N12", "N13", "N18"),
             state.pois.map { it.id },
         )
         assertNull(state.pois.firstOrNull { it.id == "N17" })
@@ -162,7 +164,7 @@ class SurveyedDatasetJourneyTest {
     }
 
     @Test
-    fun `unreachable POI N18 returns NO_ROUTE blocks guidance and recovers when choosing reachable POI`() {
+    fun `simulated NO_ROUTE for N18 blocks guidance and recovers when choosing reachable POI`() {
         val engine = SurveyedBridgeFakeEngine()
         val vm = JourneyViewModel(engine, testScope())
 
@@ -222,7 +224,7 @@ class SurveyedDatasetJourneyTest {
 
         vm.loadCampus()
         assertEquals(EngineStatus.READY, vm.state.value.engineStatus)
-        assertEquals(9, vm.state.value.pois.size)
+        assertEquals(7, vm.state.value.pois.size)
     }
 
     @Test
@@ -231,7 +233,7 @@ class SurveyedDatasetJourneyTest {
 
         vm.selectOrigin("N01")
         val afterN01 = vm.state.value.destinationAvailability
-        assertEquals(8, afterN01.size)
+        assertEquals(6, afterN01.size)
         assertTrue(afterN01["N11"]?.reachable == true)
         assertEquals(6, afterN01["N11"]?.stepCount)
         assertTrue(afterN01["N12"]?.reachable == true)
@@ -249,15 +251,13 @@ class SurveyedDatasetJourneyTest {
     }
 
     companion object {
-        private val finalizedPois = listOf(
+        private val fixturePois = listOf(
             PoiSummary("N01", "Cổng phụ trái", listOf("cổng phụ trái", "cổng phụ 1", "cổng bên trái"), "Khu vực cổng phụ", true, "Trụ cổng sơn trắng và thanh chắn barrier tự động của Cổng phụ 1."),
             PoiSummary("N02", "Cổng phụ phải", listOf("cổng phụ phải", "cổng phụ 2", "cổng bên phải"), "Khu vực cổng phụ", true, "Trụ cổng sơn trắng có đèn cầu và gờ tường của Cổng phụ 2."),
             PoiSummary("N10", "Bồn cây trước Tòa B", listOf("bồn cây trước tòa b", "lối vào tòa b"), "Khu vực Tòa B", true, "Bồn cây trước Tòa B, tường Tòa B phía sau."),
             PoiSummary("N11", "Lối vào Tòa I gần Tòa C", listOf("lối vào tòa i gần tòa c", "sảnh tòa i", "tòa i"), "Khu vực Tòa I", true, "Cửa vào Tòa I, dãy ghế đá và hành lang Tòa I."),
             PoiSummary("N12", "Lối vào Tòa C", listOf("lối vào tòa c", "sảnh tòa c", "tòa c"), "Khu vực Tòa C", true, "Cửa vào hành lang Tòa C, đối diện Tòa I; bậc thang Tòa C ở phía trước."),
             PoiSummary("N13", "Lối vào hành lang Tòa A", listOf("lối vào tòa a", "hành lang tòa a", "sảnh tòa a", "tòa a"), "Khu vực Tòa A", true, "Hàng cột chắn inox giữa bãi xe và lối vào hành lang mái vòm kiểu Pháp của Tòa A."),
-            PoiSummary("N14", "Giao Tòa B và Tòa F", listOf("giao tòa b và f", "ngã ba b f", "điểm nối b f"), "Khu vực Tòa B-F", true, "Điểm giao Tòa B và Tòa F trong hành lang, tường gạch và cột tròn."),
-            PoiSummary("N16", "Giao Tòa C và Tòa F", listOf("giao tòa c và f", "ngã ba c f", "điểm nối c f"), "Khu vực Tòa C-F", true, "Giao Tòa C và Tòa F, hai cột bê tông hai bên khi đi từ Tòa C."),
             PoiSummary("N18", "Lối vào Giảng đường 1", listOf("lối vào giảng đường 1", "cửa giảng đường 1", "gd1"), "Khu vực Giảng đường 1", true, "Cửa chính Giảng đường 1 phía trước, tiếp cận thẳng từ lối rẽ ngang."),
         )
     }
