@@ -27,10 +27,7 @@ class MainActivity : ComponentActivity() {
                 val journeyViewModel: JourneyViewModel = viewModel(
                     factory = JourneyViewModel.factory(container.navigationEngine),
                 )
-                CampusNavApp(
-                    viewModel = journeyViewModel,
-                    onExitApp = { finishAffinity() },
-                )
+                CampusNavApp(viewModel = journeyViewModel, onExitApp = { finishAffinity() })
             }
         }
     }

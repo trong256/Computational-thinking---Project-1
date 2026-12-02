@@ -2,6 +2,7 @@ package com.hcmus.campusnav.navigation
 
 import android.util.Log
 import com.chaquo.python.Python
+import com.hcmus.campusnav.PythonStartupGate
 import com.hcmus.campusnav.data.CampusDataFiles
 import com.hcmus.campusnav.data.CampusDataSource
 import kotlinx.coroutines.Dispatchers
@@ -17,9 +18,9 @@ import org.json.JSONObject
  * This class contains transport and JSON conversion only. Route selection and
  * instruction generation remain in Python.
  */
-class PythonNavigationEngine(
+class PythonNavigationEngine internal constructor(
     private val dataSource: CampusDataSource,
-    private val pythonAvailable: Boolean,
+    private val pythonStartupGate: PythonStartupGate,
 ) : NavigationEngine {
 
     private val prepareMutex = Mutex()
@@ -88,7 +89,7 @@ class PythonNavigationEngine(
         }
 
     private fun ensurePython() {
-        if (!pythonAvailable || !Python.isStarted()) {
+        if (!pythonStartupGate.ensureStarted()) {
             throw EngineUnavailableException(
                 "Python core chưa được khởi động. Kiểm tra Chaquopy và Python 3.13 trên thiết bị.",
             )

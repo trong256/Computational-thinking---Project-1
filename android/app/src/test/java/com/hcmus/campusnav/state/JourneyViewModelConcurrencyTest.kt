@@ -398,7 +398,56 @@ class JourneyViewModelConcurrencyTest {
     }
 
     @Test
-    fun `test15 guidance is blocked while route calculation is delayed`() {
+    fun `test15 changing destination while calculating discards the old route response`() {
+        val vm = createViewModel()
+
+        vm.findRoute()
+        assertEquals(1, fakeEngine.routeRequests.size)
+        assertTrue(vm.state.value.isLoading)
+
+        vm.selectDestination("N03")
+        assertEquals("N01", vm.state.value.originId)
+        assertEquals("N03", vm.state.value.destinationId)
+        assertNull(vm.state.value.route)
+        assertFalse(vm.state.value.isLoading)
+
+        vm.findRoute()
+        assertEquals(2, fakeEngine.routeRequests.size)
+        assertEquals("N02", fakeEngine.routeRequests[0].destinationId)
+        assertEquals("N03", fakeEngine.routeRequests[1].destinationId)
+
+        fakeEngine.routeRequests[1].deferred.complete(sampleRoute("N01", "N03", "new destination"))
+        fakeEngine.routeRequests[0].deferred.complete(sampleRoute("N01", "N02", "stale destination"))
+
+        assertEquals("N03", vm.state.value.route?.destinationId)
+        assertEquals("Tuyến new destination", vm.state.value.route?.messageVi)
+        assertFalse(vm.state.value.isLoading)
+    }
+
+    @Test
+    fun `test16 rapid endpoint swaps invalidate an in-flight response and allow a fresh request`() {
+        val vm = createViewModel()
+        vm.findRoute()
+
+        vm.swapEndpoints()
+        vm.swapEndpoints()
+
+        assertEquals("N01", vm.state.value.originId)
+        assertEquals("N02", vm.state.value.destinationId)
+        assertNull(vm.state.value.route)
+        assertFalse(vm.state.value.isLoading)
+
+        vm.findRoute()
+        assertEquals(2, fakeEngine.routeRequests.size)
+        fakeEngine.routeRequests[1].deferred.complete(sampleRoute("N01", "N02", "fresh"))
+        fakeEngine.routeRequests[0].deferred.complete(sampleRoute("N01", "N02", "stale"))
+
+        assertEquals("Tuyến fresh", vm.state.value.route?.messageVi)
+        assertFalse(vm.state.value.isLoading)
+    }
+
+    @Test
+    fun `test17 guidance is blocked while route calculation is delayed`() {
         val vm = createViewModel()
         vm.findRoute()
 
@@ -409,7 +458,7 @@ class JourneyViewModelConcurrencyTest {
     }
 
     @Test
-    fun `test16 successful route allows guidance and repeated activation is side-effect free`() {
+    fun `test18 successful route allows guidance and repeated activation is side-effect free`() {
         val vm = createViewModel()
         vm.findRoute()
         fakeEngine.routeRequests[0].deferred.complete(sampleRoute("N01", "N02", "A"))
@@ -422,7 +471,7 @@ class JourneyViewModelConcurrencyTest {
     }
 
     @Test
-    fun `test17 failed route blocks guidance and exposes the engine message`() {
+    fun `test19 failed route blocks guidance and exposes the engine message`() {
         val vm = createViewModel()
         vm.findRoute()
         fakeEngine.routeRequests[0].deferred.complete(
@@ -442,7 +491,7 @@ class JourneyViewModelConcurrencyTest {
     }
 
     @Test
-    fun `test18 empty route cannot produce guidance`() {
+    fun `test20 empty route cannot produce guidance`() {
         val vm = createViewModel()
         vm.findRoute()
         fakeEngine.routeRequests[0].deferred.complete(
@@ -456,7 +505,7 @@ class JourneyViewModelConcurrencyTest {
     }
 
     @Test
-    fun `test19 route with blank step instruction is invalid and cannot produce guidance`() {
+    fun `test21 route with blank step instruction is invalid and cannot produce guidance`() {
         val vm = createViewModel()
         vm.findRoute()
         val route = sampleRoute("N01", "N02", "A")

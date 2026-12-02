@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -227,6 +228,64 @@ class CampusNavFlowRegressionTest {
         composeRule.onNode(hasScrollToNodeAction())
             .performScrollToNode(hasContentDescription(contentDescription))
         composeRule.waitForIdle()
+    }
+
+    @Test
+    fun `rehearsal screen and ViewModel progress survive saved state restoration`() {
+        val app = RuntimeEnvironment.getApplication()
+        val viewModel = JourneyViewModel(
+            ControllableFlowEngine(
+                pois = testPois,
+                availabilityByOrigin = defaultAvailability(),
+            ),
+            testScope,
+        )
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            VoiceNavigatorTheme {
+                CampusNavApp(viewModel)
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Cổng phụ trái").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).performClick()
+        composeRule.waitForIdle()
+        scrollToPoi("Lối vào Tòa I gần Tòa C")
+        composeRule.onNodeWithContentDescription("Lối vào Tòa I gần Tòa C").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.start_navigation_action)).performClick()
+        composeRule.waitForIdle()
+
+        viewModel.nextStep()
+        assertEquals(1, viewModel.state.value.currentStepIndex)
+        val guidancePane = app.getString(
+            R.string.guidance_pane_title,
+            "Lối vào Tòa I gần Tòa C",
+        )
+        composeRule.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, guidancePane),
+            useUnmergedTree = true,
+        ).assertExists()
+
+        // StateRestorationTester exercises the rememberSaveable Activity state
+        // contract; the same ViewModel models configuration-change retention.
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        assertEquals(1, viewModel.state.value.currentStepIndex)
+        composeRule.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, guidancePane),
+            useUnmergedTree = true,
+        ).assertExists()
     }
 
     private fun defaultAvailability(): Map<String, Map<String, DestinationAvailability>> = mapOf(
@@ -442,7 +501,7 @@ class CampusNavFlowRegressionTest {
         assertEquals("N01", viewModel.state.value.originId)
         composeRule.onNodeWithText(app.getString(R.string.select_destination_title)).assertExists()
 
-        // 4. Confirm reachable destination N11 -> enters confirmation, hides ready banner, enables start.
+        // 4. Confirm reachable destination N11 -> shows ready status and enables start.
         val reachableN11Desc = "Lối vào Tòa I gần Tòa C"
         scrollToPoi(reachableN11Desc)
         composeRule.onNodeWithContentDescription(reachableN11Desc).performClick()
@@ -457,10 +516,7 @@ class CampusNavFlowRegressionTest {
         assertEquals("N11", viewModel.state.value.destinationId)
         assertEquals(1, engine.routeCalls.size)
         assertEquals(RouteReadiness.READY, viewModel.state.value.routeReadiness)
-        assertTrue(
-            composeRule.onAllNodesWithText(app.getString(R.string.route_status_ready))
-                .fetchSemanticsNodes().isEmpty(),
-        )
+        composeRule.onNodeWithText(app.getString(R.string.route_status_ready)).assertExists()
         composeRule.onNodeWithText(app.getString(R.string.start_navigation_action))
             .assertIsEnabled()
     }
@@ -799,18 +855,13 @@ class CampusNavFlowRegressionTest {
                     errorMessage = null,
                     routeOriginId = "N01",
                     routeDestinationId = "N11",
-                    showReadyStatus = false,
                     onStartGuidance = { startCount++ },
                     onChooseAgain = {},
                 )
             }
         }
 
-        // Ready banner hidden when showReadyStatus = false.
-        assertTrue(
-            composeRule.onAllNodesWithText(app.getString(R.string.route_status_ready))
-                .fetchSemanticsNodes().isEmpty(),
-        )
+        composeRule.onNodeWithText(app.getString(R.string.route_status_ready)).assertExists()
         val startButton = composeRule.onNodeWithText(app.getString(R.string.start_navigation_action))
         startButton.performClick()
         startButton.performClick()
@@ -830,7 +881,6 @@ class CampusNavFlowRegressionTest {
                     errorMessage = null,
                     routeOriginId = "N02", // Stale mismatch!
                     routeDestinationId = "N11",
-                    showReadyStatus = false,
                     onStartGuidance = {},
                     onChooseAgain = {},
                 )
@@ -843,7 +893,7 @@ class CampusNavFlowRegressionTest {
     }
 
     @Test
-    fun `route error offers retry and recovers to guidance while NO_ROUTE blocks without false retry`() {
+    fun `route error requires destination reselection while NO_ROUTE stays blocked`() {
         val app = RuntimeEnvironment.getApplication()
         val engine = ControllableFlowEngine(
             pois = testPois,
@@ -880,12 +930,21 @@ class CampusNavFlowRegressionTest {
         assertFalse(viewModel.canEnterGuidance())
         composeRule.onNodeWithText("Lỗi tạm thời khi tính tuyến.").assertExists()
         composeRule.onNodeWithText(app.getString(R.string.start_navigation_action)).assertIsNotEnabled()
+        assertTrue(
+            composeRule.onAllNodesWithText(app.getString(R.string.retry))
+                .fetchSemanticsNodes().isEmpty(),
+        )
 
-        // 2. Retry succeeds and enters guidance!
+        // 2. Route recovery goes through choosing a destination again.
         engine.failRouteWithException = false
-        composeRule.onNodeWithText(app.getString(R.string.retry))
-            .assertExists()
-            .performClick()
+        composeRule.onNodeWithText(app.getString(R.string.choose_again_action)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).performClick()
+        composeRule.waitForIdle()
+        scrollToPoi("Lối vào Tòa I gần Tòa C")
+        composeRule.onNodeWithContentDescription("Lối vào Tòa I gần Tòa C").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action)).performClick()
         composeRule.waitForIdle()
 
         assertEquals(RouteReadiness.READY, viewModel.state.value.routeReadiness)

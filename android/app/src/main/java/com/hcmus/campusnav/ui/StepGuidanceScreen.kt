@@ -59,6 +59,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
@@ -85,18 +87,18 @@ import com.hcmus.campusnav.navigation.RouteStepDto
 /**
  * SCREEN 5 — Step Guidance Screen ("Hướng dẫn điều hướng từng bước")
  *
- * 1. TalkBack OFF: swipe left for next/complete; swipe right for previous.
- * 2. Accessibility ON: explicit Next and Previous controls are displayed.
- *    Application horizontal gestures are not attached at all.
- * 3. Next is the first accessible control and Previous is the second; the
- *    instruction, progress, and landmark are not traversal stops.
+ * 1. Next and Previous are visible during normal guidance in every mode.
+ * 2. Horizontal swipe is available during normal guidance without accessibility
+ *    services, touch exploration, or a hardware keyboard.
+ * 3. Next and Previous precede Reset in accessibility traversal. The
+ *    instruction, progress, and landmark are announced in the live region.
  * 4. The pane title is static destination context, announced once on entry.
  *    A single polite live-region node owns the changing step summary, distance,
  *    landmark, and final-step notice. A repeat action is available from Next.
  * 5. One haptic event when entering the final step; completion remains separate.
  * 6. An empty or invalid step list is never rendered as guidance.
- * 7. Dataset provenance and the no-live-position safety limitation are visible
- *    on the guidance screen.
+ * 7. Dataset provenance and the safety limitation are shown on route
+ *    confirmation before guidance can start.
  */
 @Composable
 fun StepGuidanceScreen(
@@ -113,7 +115,6 @@ fun StepGuidanceScreen(
     blockage: BlockageReport? = null,
     onConfirmLocation: () -> Unit = {},
     onUndoReport: () -> Unit = {},
-    dataLabel: String = "",
     provenance: String = "",
     modifier: Modifier = Modifier,
 ) {
@@ -353,7 +354,10 @@ fun StepGuidanceScreen(
             .background(palette.Background)
             .then(gestureModifier)
             .then(keyboardStepModifier)
-            .semantics { paneTitle = paneTitleText },
+            .semantics {
+                paneTitle = paneTitleText
+                isTraversalGroup = true
+            },
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -365,32 +369,24 @@ fun StepGuidanceScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Top Header with destination title. In visual swipe mode, show an
-            // unmistakable close icon (never a replay arrow) for resetting the
-            // journey. TalkBack users leave the screen with the system back
-            // action; the bottom control bar below carries Next, Previous,
-            // Repeat and Báo đoạn bị chặn instead of a reset button.
+            // Keep the same reset control available even while rerouting pauses guidance.
             VoiceNavHeader(
                 title = stringResource(R.string.guidance_destination_header, destTitle),
                 titleSemantics = false,
-                trailingContent = if (!showStepControls) {
-                    {
-                        IconButton(
-                            onClick = { showResetConfirmDialog = true },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clearAndSetSemantics { },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_close),
-                                contentDescription = null,
-                                tint = palette.Muted,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
+                trailingContent = {
+                    IconButton(
+                        onClick = { showResetConfirmDialog = true },
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { traversalIndex = 1f },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_close),
+                            contentDescription = stringResource(R.string.reset_route_action_desc),
+                            tint = palette.Muted,
+                            modifier = Modifier.size(24.dp),
+                        )
                     }
-                } else {
-                    null
                 },
             )
 
@@ -462,9 +458,7 @@ fun StepGuidanceScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    // Circular Direction Symbol (slightly more compact when
-                    // TalkBack control rows are visible so the landmark card
-                    // stays cleanly visible without clipping on phone screens)
+                    // Keep the direction symbol compact in accessibility and keyboard modes.
                     DirectionSymbolView(
                         action = step.action,
                         instructionVi = instruction,
@@ -727,7 +721,10 @@ private fun GuidanceUnavailableScreen(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
-            .semantics { paneTitle = paneTitleText }
+            .semantics {
+                paneTitle = paneTitleText
+                isTraversalGroup = true
+            }
             .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -777,13 +774,35 @@ private fun GuidanceUnavailableScreen(
 }
 
 /**
- * Enforces N4 distance honesty: surveyed datasets never display or announce
- * distance (even if an unexpected positive value is present), and 0.0, negative,
- * NaN, or infinite values are treated as unmeasured rather than zero distance.
+ * The screen has no build-controlled test-mode flag; production call sites use
+ * the safe defaults and therefore hide all distances, including synthetic ones.
+ * A controlled test can only pass when both step and total distances are valid.
  */
 internal fun shouldShowStepDistance(distanceM: Double, provenance: String): Boolean {
-    if (provenance.equals("surveyed", ignoreCase = true)) return false
-    return distanceM.isFinite() && distanceM >= 1.0
+    return shouldShowStepDistance(
+        distanceM = distanceM,
+        provenance = provenance,
+        totalDistanceM = 0.0,
+        controlledTestMode = false,
+    )
+}
+
+/**
+ * N4 policy for an explicitly controlled test harness. No application/build
+ * configuration currently enables this path, so production and release screens
+ * always omit distance, including when synthetic data is accidentally loaded.
+ */
+internal fun shouldShowStepDistance(
+    distanceM: Double,
+    provenance: String,
+    totalDistanceM: Double,
+    controlledTestMode: Boolean,
+): Boolean {
+    if (!controlledTestMode || !provenance.equals("synthetic", ignoreCase = true)) return false
+    return distanceM.isFinite() &&
+        distanceM >= 1.0 &&
+        totalDistanceM.isFinite() &&
+        totalDistanceM > 0.0
 }
 
 /**

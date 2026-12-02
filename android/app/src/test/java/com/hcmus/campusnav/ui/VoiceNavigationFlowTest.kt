@@ -159,23 +159,9 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
-    fun `step guidance screen eliminates displayed next prev reset buttons and uses gestures`() {
+    fun `step guidance supports swipe and guards touch exploration`() {
         val guidanceFile = resolveSourceFile("ui/StepGuidanceScreen.kt")
         val content = guidanceFile.readText()
-
-        // Verifies displayed control buttons are removed from UI
-        assertFalse(
-            "Step guidance screen must not display Next step button",
-            content.contains("Button(onClick = onNextStep)"),
-        )
-        assertFalse(
-            "Step guidance screen must not display Prev step button",
-            content.contains("Button(onClick = onPreviousStep)"),
-        )
-        assertFalse(
-            "Step guidance screen must not display Reset route button",
-            content.contains("VoiceNavButton(\n                text = stringResource(R.string.reset_route)"),
-        )
 
         // Verifies horizontal swipe gesture support
         assertTrue(
@@ -195,7 +181,7 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
-    fun `focus order remediation uses semantic order rather than focus hacks`() {
+    fun `focus order does not force focus or use deprecated announcements`() {
         val screenFiles = listOf(
             resolveSourceFile("ui/LocationPickerScreen.kt"),
             resolveSourceFile("ui/RouteConfirmationScreen.kt"),
@@ -208,10 +194,6 @@ class VoiceNavigationFlowTest {
             assertFalse(
                 "${file.name} must not force Compose input focus",
                 content.contains("FocusRequester") || content.contains("requestFocus"),
-            )
-            assertFalse(
-                "${file.name} must not reorder traversal with traversalIndex",
-                content.contains("traversalIndex"),
             )
             assertFalse(
                 "${file.name} must not use deprecated accessibility announcements",
@@ -283,9 +265,9 @@ class VoiceNavigationFlowTest {
             "StepGuidanceScreen must expose blocked-segment reporting to TalkBack customActions",
             content.contains("guidance_block_button"),
         )
-        assertFalse(
-            "StepGuidanceScreen must no longer expose reset as a TalkBack custom action",
-            content.contains("CustomAccessibilityAction(\"Đặt lại hành trình\")"),
+        assertTrue(
+            "StepGuidanceScreen must expose the confirmed reset action to TalkBack",
+            content.contains("contentDescription = stringResource(R.string.reset_route_action_desc)"),
         )
         assertTrue(
             "StepGuidanceScreen must use an unmistakable close icon for visual reset",

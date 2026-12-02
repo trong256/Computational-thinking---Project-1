@@ -60,6 +60,7 @@ class CampusNavAppStartupTest {
     fun `app starts directly at origin without a second logo-only splash or demo shell`() {
         val app = RuntimeEnvironment.getApplication()
         val originTitle = app.getString(R.string.where_are_you)
+        assertEquals("Bạn muốn xuất phát từ đâu?", originTitle)
         val viewModel = JourneyViewModel(StartupEngine(), testScope)
 
         composeRule.setContent {

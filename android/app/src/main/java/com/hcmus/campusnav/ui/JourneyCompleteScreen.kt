@@ -51,6 +51,7 @@ import com.hcmus.campusnav.navigation.PoiSummary
 @Composable
 fun JourneyCompleteScreen(
     destinationPoi: PoiSummary?,
+    totalSteps: Int,
     onStartNewJourney: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -140,6 +141,15 @@ fun JourneyCompleteScreen(
                     textAlign = TextAlign.Center,
                 )
 
+                if (totalSteps > 0) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.journey_completed_summary, totalSteps),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = palette.Muted,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
 
             // Bottom actions are visually anchored below the scrollable context.

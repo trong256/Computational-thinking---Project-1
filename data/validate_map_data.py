@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import sys
 from collections import defaultdict
@@ -149,27 +150,45 @@ def validate_draft_dataset(dataset_path: str | Path, survey_photo_base: str | Pa
             in_degree[to_id] += 1
             edges_by_endpoints[(from_id, to_id)].append(eid)
 
-        # Routing status audit
+        # Routing status audit. Surveyed edges must always state their
+        # eligibility; do not let an omitted status be interpreted as READY.
         routing_status = edge.get("routing_status")
-        if routing_status:
+        if routing_status is None:
+            if status == "ACTIVE_SURVEYED_FOUNDATION":
+                results["errors"].append(f"Edge {eid} is missing required 'routing_status'.")
+        else:
             if routing_status not in ("READY", "NEEDS_SURVEY", "REJECTED"):
                 results["errors"].append(f"Edge {eid} has invalid routing_status: {routing_status}")
+
+        # A supplied cost must be numeric, finite, and positive. READY edges
+        # require a cost because the surveyed topological model consumes it.
+        unit_cost = edge.get("unit_cost")
+        if unit_cost is None:
             if routing_status == "READY":
-                unit_cost = edge.get("unit_cost")
-                if unit_cost is not None and (not isinstance(unit_cost, (int, float)) or unit_cost <= 0):
-                    results["errors"].append(f"Edge {eid} has invalid unit_cost: {unit_cost}")
+                results["errors"].append(f"READY edge {eid} is missing required 'unit_cost'.")
+        elif (
+            isinstance(unit_cost, bool)
+            or not isinstance(unit_cost, (int, float))
+            or not math.isfinite(float(unit_cost))
+            or unit_cost <= 0
+        ):
+            results["errors"].append(f"Edge {eid} has invalid unit_cost: {unit_cost}")
 
         # Distance audit
         dist = edge.get("length_m")
         if dist is None:
             null_distance_count += 1
-        elif isinstance(dist, (int, float)):
-            if dist == 0:
-                results["errors"].append(f"Edge {eid} has distance=0. Zero distance must never be used for missing measurements!")
-            else:
-                measured_distance_count += 1
-        else:
+        elif isinstance(dist, bool) or not isinstance(dist, (int, float)):
             results["errors"].append(f"Edge {eid} has invalid length_m type: {type(dist)}")
+        elif not math.isfinite(float(dist)):
+            results["errors"].append(f"Edge {eid} has non-finite length_m: {dist}")
+        elif dist <= 0:
+            results["errors"].append(
+                f"Edge {eid} has non-positive length_m: {dist}. "
+                "Unmeasured distances must be null."
+            )
+        else:
+            measured_distance_count += 1
 
     results["null_distance_count"] = null_distance_count
     results["measured_distance_count"] = measured_distance_count
@@ -190,14 +209,16 @@ def validate_draft_dataset(dataset_path: str | Path, survey_photo_base: str | Pa
         elif in_d == 0 and out_d == 0:
             results["warnings"].append(f"Node {nid} has degree 0 (unconnected landmark).")
 
-    # 6. Physical photo audit (if path provided or discoverable)
-    if survey_photo_base is None:
-        cand = Path(r"D:\Trong\2. My project\0. Project 1\docs\map-survey")
-        if cand.exists():
-            survey_photo_base = cand
-
-    if survey_photo_base and Path(survey_photo_base).exists():
+    # 6. Physical photo audit only when a caller explicitly supplies the
+    # external survey-photo root. Never probe a developer-specific path.
+    if survey_photo_base is not None:
         base = Path(survey_photo_base)
+        if not base.exists():
+            results["errors"].append(f"Survey photo root does not exist: {base}")
+            return results
+        if not base.is_dir():
+            results["errors"].append(f"Survey photo root is not a directory: {base}")
+            return results
         dinh_dir = base / "Đỉnh"
         canh_dir = base / "Cạnh_chụp theo hướng di chuyển"
 
@@ -236,9 +257,22 @@ def validate_draft_dataset(dataset_path: str | Path, survey_photo_base: str | Pa
 
 
 def main() -> int:
+    # Windows consoles may default to cp1252, which cannot print Vietnamese
+    # survey labels. Keep the validator usable from its documented CLI.
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+        except (OSError, ValueError):
+            pass
+
     dataset_file = sys.argv[1] if len(sys.argv) > 1 else "data/synthetic/campus.draft.json"
+    survey_photo_base = Path(sys.argv[2]) if len(sys.argv) > 2 else None
     print(f"=== Validating VoiceNavigator Campus Dataset: {dataset_file} ===")
-    results = validate_draft_dataset(dataset_file)
+    results = validate_draft_dataset(dataset_file, survey_photo_base=survey_photo_base)
+    if survey_photo_base is None:
+        print("Photo file/hash audit skipped; pass the survey-photo root as a second argument to enable it.")
+    elif survey_photo_base.is_dir():
+        print(f"Photo file/hash audit performed: {survey_photo_base}")
 
     print(f"Status: {results['dataset_status']} | navigation_enabled: {results['navigation_enabled']} | provenance: {results['provenance']}")
     print(f"Nodes: {results['node_count']} | Edges: {results['edge_count']} | POIs: {results['poi_count']}")

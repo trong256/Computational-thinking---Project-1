@@ -4,6 +4,8 @@
 **Scope:** Kotlin + Jetpack Compose UI foundation, shared journey state, and a Python Navigation Core adapter boundary.  
 **Data:** existing synthetic M1 fixture only. No real campus data, paths, distances, entrances, or accessibility facts are included.
 
+> **Historical snapshot:** this file records the initial Android foundation, not the current repository state. The active app now defaults to surveyed data; use the root [README](../README.md) and current workflow for present-day project/build details.
+
 ---
 
 ## 1. Audit summary

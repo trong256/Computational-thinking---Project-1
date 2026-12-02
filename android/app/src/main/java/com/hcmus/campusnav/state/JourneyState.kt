@@ -179,16 +179,6 @@ data class JourneyState(
     val isNoRouteAvailable: Boolean
         get() = routeReadiness == RouteReadiness.FAILED && routeStatus == "NO_ROUTE"
 
-    val canRetryRoute: Boolean
-        get() = canStartRouteCalculation &&
-            !isLoading &&
-            (
-                routeReadiness == RouteReadiness.IDLE ||
-                    routeReadiness == RouteReadiness.EMPTY ||
-                    routeReadiness == RouteReadiness.INVALID ||
-                    (routeReadiness == RouteReadiness.FAILED && routeStatus != "NO_ROUTE")
-                )
-
     val hasMatchingEndpointsForRoute: Boolean
         get() = originPoi != null &&
             destinationPoi != null &&

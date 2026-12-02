@@ -1,12 +1,12 @@
 # VoiceNavigator — UI/UX Design Specification v1.3.1
 
 **Document type:** Consolidated UI/UX specification and product-decision record  
-**Status:** Revised specification for implementation planning after independent critical review. No implementation performed.  
+**Status:** Revised specification synchronized with PO-approved product decisions (`2026-12-02`, see `docs/review-remediation-decisions.md`).
 **Supersedes:** v1.3. v1.3 remains unchanged as a historical version.  
-**Date:** 2026-11-23  
-**Product scope:** Stationary pre-trip campus route rehearsal for blind and low-vision users.  
+**Date:** 2026-11-23 (PO decision sync: 2026-12-02)
+**Product scope:** Stationary pre-trip campus route rehearsal for blind and low-vision users (including static campus diagram preview and rehearsal-only simulated blockage rerouting; no GPS, no real-world obstacle detection, no app-level TTS).
 **Platform:** Native Android, Kotlin, Jetpack Compose, screen-reader-native TalkBack.  
-**Revision basis:** v1.3 plus the Independent Critical Review of v1.3 and the v1.3.1 corrections in §0.8.
+**Revision basis:** v1.3 plus the Independent Critical Review of v1.3, the v1.3.1 corrections in §0.8, and the PO-approved product decisions of 2026-12-02 (`docs/review-remediation-decisions.md`).
 
 ---
 
@@ -29,6 +29,7 @@ No source code, tests, build configuration, Python engine, campus data, string r
 | **v1.2** | Added process-recreation reconciliation, restoration gate, screen preconditions, state rows, acceptance gates, assumptions, and historical v1.2 IDs **v1.2-E12**, **v1.2-R11**, **v1.2-R12**. Correction C7. These historical IDs are not reused for v1.3.1 decisions or findings. |
 | **v1.3** | Consolidated v1.1 and v1.2 into one authoritative document. Incorporated approved decisions A8 (rehearsal completion copy), N1 (service-specific accessibility policy), N2 (UI-local restoration with safe fallback), N3 (context-dependent retry), N4 (controlled test-only synthetic distance), and N5 (completion Back confirmation). Resolved the five P1 findings and direct contradictions. Removed superseded v1.1/v1.2 statements. Updated TC-09 and TC-11 expectations. Pending A1, A3–A7, and A8b remain pending. |
 | **v1.3.1** | Revision after independent critical review. Added explicit forward transitions; fixed Screen 2 title/heading; defined the N4 test-mode contract; specified N5 focus and dialog lifecycle; made dynamic step announcements testable with a stable live-region baseline; resolved A8 terminology proposals, completion announcement sequence, multiple-input policy, TalkBack detection limits, live-region ownership, Screen 3 confirmation Back, campus-empty state, route-exception tests, conditional list fallback, and traceability IDs. P1 items with runtime dependencies remain explicitly unverified. |
+| **v1.3.1 (2026-12-02 PO sync)** | Synchronized official PO approval (`docs/review-remediation-decisions.md`) promoting **A1** (always-visible Next/Previous alongside swipe in touch-only mode), **A3** (independent “Bắt đầu hành trình khác” + “Thoát ứng dụng” completion actions), **A8b** (“Bạn muốn xuất phát từ đâu?”), **POD-CTA-REHEARSAL** (“Tập trước lộ trình”), and **POD-REHEARSAL-EXT** (static campus diagram preview and rehearsal-only simulated blockage reporting/rerouting), while explicitly reaffirming no GPS, no app-level TTS, and N3 route-failure recovery via “Chọn lại lộ trình”. Unapproved pending items (`A4–A7`, `POD-A8-related`, `POD-CAMPUS-EMPTY-EXIT`) remain pending. |
 
 ### 0.3 Approved product-owner decisions in v1.3.1
 
@@ -36,12 +37,17 @@ These are normative requirements, not recommendations.
 
 | ID | Approved decision | v1.3.1 effect |
 |---|---|---|
-| **A8** | Option B: rehearsal-completion wording instead of physical-arrival wording. | Screen 6, completion pane title, completion heading, reset-dialog message/cancel, and TC-11 are updated. Reset-dialog title and other non-A8 terminology remain pending. No Python/data changes. |
-| **N1** | Option C: separate behavior for TalkBack, Switch Access, external keyboard, and other accessibility services. | TC-09 remains TalkBack-specific; separate service policies are defined. “Accessibility active” is removed as normative wording. |
-| **N2** | Option A: UI-local restoration with safe fallback. | Rotation preserves the ViewModel journey; process recreation restores UI-local identifiers only; route/steps/endpoints are not promised. |
-| **N3** | Context-dependent retry. | Campus-data failure may retry `loadCampus()`; route failure stays on confirmation and uses route recovery; no automatic retry loop. |
-| **N4** | Option B, adjusted: distance only in an explicitly controlled test mode. | Production and release modes show no distance, including synthetic data. Controlled test mode may show valid positive distance under strict conditions. |
-| **N5** | Option B, adjusted: confirmation dialog before completion reset. | System Back on `JOURNEY_COMPLETE` opens a dialog; confirm resets, cancel stays. No seventh screen. |
+| **A1 (`POD-A1`)** | Always-visible Next/Previous step controls across all modes while retaining swipe in touch-only mode (approved 2026-12-02). | `STEP_GUIDANCE` shows Next/Previous in all modes during normal guidance; app swipe remains enabled when no accessibility service, touch exploration, or external keyboard is active, and disabled whenever any of those mechanisms is active. Amends E3/TC-09 touch-only button hiding. |
+| **A3 (`POD-A3`)** | Independent completion actions: “Bắt đầu hành trình khác” and “Thoát ứng dụng” (approved 2026-12-02). | Screen 6 exposes “Bắt đầu hành trình khác” (resets journey to `ORIGIN_VOICE`) and “Thoát ứng dụng” (exits app via `finishAffinity()`), preserves the step summary (`totalSteps > 0`), and retains N5 Back confirmation dialog. Updates TC-11. |
+| **A8 (`POD-A8`)** | Option B: rehearsal-completion wording instead of physical-arrival wording. | Screen 6, completion pane title, completion heading, reset-dialog message/cancel, and TC-11 are updated. Reset-dialog title and other non-A8 terminology remain pending. No Python/data changes. |
+| **A8b (`POD-A8b`)** | Origin prompt “Bạn muốn xuất phát từ đâu?” (approved 2026-12-02). | Screen 1 hero heading uses `where_are_you` = “Bạn muốn xuất phát từ đâu?” to reflect pre-trip rehearsal rather than live location detection. Pane title remains “Chọn điểm đi.” |
+| **POD-CTA-REHEARSAL** | Route confirmation primary CTA “Tập trước lộ trình” (approved 2026-12-02). | Screen 4 primary action uses `start_navigation_action` = “Tập trước lộ trình.” |
+| **POD-REHEARSAL-EXT** | Rehearsal-only blockage simulation, rerouting, and static campus diagram preview (approved 2026-12-02). | Retains static campus diagram preview (“Xem sơ đồ”) and simulated blockage reporting/rerouting/undo with explicit landmark confirmation in `STEP_GUIDANCE`. Blockage reporting is explicitly a pre-trip rehearsal simulation, not real-world obstacle detection; GPS and live tracking remain prohibited; reset remains available across all reroute paused phases. |
+| **N1 (`POD-N1`)** | Option C: separate behavior for TalkBack, Switch Access, external keyboard, and other accessibility services (combined with `POD-A1`). | Controls are visible and focusable in all modes; app swipe is disabled and mode-appropriate hints apply whenever TalkBack, Switch Access, external keyboard, or another accessibility service is active. “Accessibility active” is removed as normative wording. |
+| **N2 (`POD-N2`)** | Option A: UI-local restoration with safe fallback. | Rotation preserves the ViewModel journey; process recreation restores UI-local identifiers only; route/steps/endpoints are not promised. |
+| **N3 (`POD-N3`)** | Context-dependent retry (reaffirmed 2026-12-02). | Campus-data failure may retry `loadCampus()`; route failure stays on confirmation and recovers via “Chọn lại lộ trình” with no same-route retry button and no automatic retry loop. |
+| **N4 (`POD-N4`)** | Option B, adjusted: distance only in an explicitly controlled test mode. | Production and release modes show no distance, including synthetic data. Controlled test mode may show valid positive distance under strict conditions. |
+| **N5 (`POD-N5`)** | Option B, adjusted: confirmation dialog before completion reset. | System Back on `JOURNEY_COMPLETE` opens a dialog; confirm resets, cancel stays. No seventh screen. |
 
 ### 0.4 Pending decisions — not approved
 
@@ -49,13 +55,10 @@ These remain pending and must not be promoted to requirements by this document.
 
 | ID | Pending item | Baseline behavior in v1.3.1 |
 |---|---|---|
-| **A1** | Always-visible guidance controls | Baseline remains TC-09 plus N1 service policies. Always-visible controls are not approved. |
-| **A3** | Differentiating “Hoàn tất” vs “Bắt đầu hành trình khác” | Both actions retain current reset-to-origin behavior. N5 only changes system Back. |
 | **A4** | “Mở Cài đặt” action on permission denial | Baseline keeps the existing message and list fallback; no settings intent. |
 | **A5** | Be Vietnam Pro font | Baseline uses Android system sans. Do not bundle the font until approved. |
 | **A6** | Step count on route confirmation | Baseline omits the step-count row. |
 | **A7** | Light-default theme | Both token sets are documented, but the current default-theme behavior must not change until A7 is approved. |
-| **A8b** | Changing the origin prompt “Bạn đang ở đâu?” | Baseline keeps the prompt. Pane title is changed separately to avoid duplication. |
 | **POD-A8-related** | Standardizing non-A8 “hành trình” strings to “lộ trình” | Baseline keeps current non-A8 strings; only the approved A8 table is normative. |
 | **POD-CAMPUS-EMPTY-EXIT** | Visible back/exit action for campus-data-empty beyond system Back | Baseline uses system Back and a retry action; no new exit control. |
 
@@ -95,7 +98,12 @@ Authority used for v1.3.1:
 
 | Decision / correction | v1.3.1 sections | Status |
 |---|---|---|
+| **POD-A1** always-visible guidance controls + swipe | 7.5, 9.2, 9.5, 11.1, 11.4, 13.1, 13.2 | Approved (2026-12-02) |
+| **POD-A3** independent completion actions (start another / exit) | 5.1.1, 7.6, 9.6, 11.1, 11.5, 13.2 | Approved (2026-12-02) |
 | **POD-A8** rehearsal completion copy | 7.6, 9.6, 11.5, 13.2 | Approved |
+| **POD-A8b** origin prompt “Bạn muốn xuất phát từ đâu?” | 6.8, 7.1, 9.3, 11.9, 13.2 | Approved (2026-12-02) |
+| **POD-CTA-REHEARSAL** primary CTA “Tập trước lộ trình” | 4.1, 7.4, 13.2 | Approved (2026-12-02) |
+| **POD-REHEARSAL-EXT** simulated blockage reroute & static campus map preview | 1.1–1.3, 7.1, 7.5, 11.1, 13.2, 13.6 | Approved (2026-12-02) |
 | **POD-N1** accessibility-service policy | 9.2, 9.5, 11.4, 13.2 | Approved |
 | **POD-N2** UI-local restoration | 6.2–6.5, 11.6, 13.2 | Approved |
 | **POD-N3** context-dependent retry | 6.6, 8.4, 11.7, 13.2 | Approved |
@@ -193,7 +201,7 @@ Implications:
 - Origin is selected by the user, not detected. “Known origin” means a user-chosen campus place.
 - Destination is selected by the user, not inferred.
 - Guidance means rehearsal: a sequence of instructions and landmarks the user can review before starting the journey.
-- The app does not provide “you are here,” live progress, ETA, route time, turn-now prompts, GPS, compass tracking, or real-time rerouting.
+- The app does not provide “you are here,” live progress, ETA, route time, turn-now prompts, GPS, compass tracking, real-world obstacle detection, or live in-motion rerouting. Under `POD-REHEARSAL-EXT`, blockage reporting and rerouting during guidance are explicitly **rehearsal-only simulations** (with user-confirmed landmark anchor) to practice alternative paths before travel, and the optional campus diagram preview (“Xem sơ đồ”) is a static reference image rather than live map tracking.
 - The step-progress indicator is a **rehearsal progress indicator**, not live positional progress.
 - The route may later be walked by the user, but rehearsal does not certify the route for real-world walking. The existing safety note remains relevant.
 - All new copy must use rehearsal language: “xem lại lộ trình,” “các bước,” “mốc nhận diện,” “chuẩn bị trước khi đi.” Avoid “đang đi,” “tiếp tục đi,” “rẽ ngay,” “bạn đang ở đây,” and ETA language.
@@ -205,12 +213,12 @@ Implications:
 | Preserve existing architecture | Keep `CampusNavApp`, `VoiceNavScreen`, `JourneyViewModel`, `JourneyState`, Compose UI, and the Python engine. No Navigation Compose, new modules, new state machine, database, or persistence layer. |
 | Preserve screen-reader-native TalkBack | All changes remain in Compose semantics, pane titles, headings, live regions, and custom actions. |
 | No application-level TTS | No spoken output is added. TalkBack remains the only audio channel. Do not call `TextToSpeech`, `announceForAccessibility`, or play recorded prompts. |
-| No new product functionality | No map, GPS, live location, route preferences, accounts, notifications, analytics, offline downloads, or new screens. |
+| No live tracking or external platform expansion | No GPS, live location, real-world obstacle sensing, route preferences, accounts, notifications, analytics, offline downloads, or new screens. Static campus diagram preview (“Xem sơ đồ”) and rehearsal-only blockage simulation/rerouting are approved under `POD-REHEARSAL-EXT`. |
 | No source-code modification by this document | This document is a specification only. |
 | No changes to Python engine or campus data | Routing, instructions, provenance, and surveyed/synthetic separation are untouched. |
 | Preserve six screens | `ORIGIN_VOICE`, `DESTINATION_VOICE`, `LOCATION_LIST`, `ROUTE_CONFIRMATION`, `STEP_GUIDANCE`, `JOURNEY_COMPLETE`. |
 | Preserve TC-04 | Origin is not repeated visually or in semantics on the destination screen. |
-| Preserve TC-09 | TalkBack-specific baseline remains; N1 adds separate service policies. |
+| Preserve TC-09 / POD-A1 | Under `POD-A1` (2026-12-02), Next/Previous controls remain visible in all modes during normal guidance, swipe remains enabled in touch-only mode, and N1 disables app swipe when TalkBack, Switch Access, external keyboard, or another accessibility service is active. |
 | No invented distance, route time, safety claims, or geography | Production surveyed mode shows no distance. No ETA, route time, “safest route,” or geographic decoration. |
 | No silent synthetic fallback | Surveyed data is the default production source; synthetic data is test-only. |
 | `total_distance_m = 0.0` | Means unmeasured, not zero distance. |
@@ -219,8 +227,8 @@ Implications:
 ### 1.3 Out of scope
 
 - Application-level TTS, recorded voice prompts, or spoken turn-by-turn.
-- Live navigation, GPS, current-location detection, movement tracking, compass, live rerouting, ETA, or route time.
-- New map view, map tiles, route geometry, or geographic decoration.
+- Live navigation, GPS, current-location detection, movement tracking, compass, real-world obstacle detection, live in-motion rerouting, ETA, or route time.
+- Interactive map tiles, live route geometry overlay, or geographic decoration (a static campus diagram preview modal “Xem sơ đồ” is approved under `POD-REHEARSAL-EXT`).
 - New route preferences (avoid stairs, prefer ramps, shortest, etc.).
 - New screens, tabs, drawer, onboarding, settings, accounts, notifications, analytics, or data switching.
 - Changes to the Python routing engine, surveyed data, synthetic data, or route semantics.
@@ -553,7 +561,7 @@ Rules:
 - Loading: keep the label, show an inline 20dp spinner, block duplicate activation.
 - Pressed: state layer or 8% darkening; no layout shift.
 - Focus: 2dp `focus.ring` with 2dp offset.
-- Labels use rehearsal verbs, not movement commands: “Bắt đầu hướng dẫn,” “Chọn lại lộ trình,” “Hoàn tất.”
+- Labels use rehearsal verbs, not movement commands: “Tập trước lộ trình,” “Chọn lại lộ trình,” “Bắt đầu hành trình khác,” “Thoát ứng dụng.”
 - Buttons wrap; no `maxLines = 1` on essential labels.
 
 ### 4.2 Selection rules
@@ -619,8 +627,8 @@ These transitions are mandatory. They preserve the current product flow; no new 
 | `ROUTE_CONFIRMATION` | Start | `STEP_GUIDANCE` | Only when `routeReadiness == READY` and `canEnterGuidance()` is true. |
 | `ROUTE_CONFIRMATION` | Choose again | `DESTINATION_VOICE` | Clears destination and route; origin preserved. |
 | `STEP_GUIDANCE` | Complete final step | `JOURNEY_COMPLETE` | Only from the final step; existing completion action. |
-| `JOURNEY_COMPLETE` | Finish | `ORIGIN_VOICE` | Reset route; A3 pending; both completion actions retain current reset-to-origin behavior. |
-| `JOURNEY_COMPLETE` | Start another journey | `ORIGIN_VOICE` | Reset route; A3 pending; no new action. |
+| `JOURNEY_COMPLETE` | Start another journey (“Bắt đầu hành trình khác”) | `ORIGIN_VOICE` | Reset route (`POD-A3` approved 2026-12-02). |
+| `JOURNEY_COMPLETE` | Exit app (“Thoát ứng dụng”) | Exits application (`finishAffinity()`) | Independent exit callback; does not invoke reset (`POD-A3` approved 2026-12-02). |
 | `JOURNEY_COMPLETE` | System Back | Completion reset dialog (N5) | No transition until Confirm; Cancel stays on completion. |
 
 Rules:
@@ -628,7 +636,7 @@ Rules:
 - No implicit or inferred transitions. The table above is authoritative.
 - No transition may bypass route readiness: `ROUTE_CONFIRMATION` → `STEP_GUIDANCE` requires `READY` and `canEnterGuidance()`.
 - No transition may fabricate journey data.
-- A3 remains pending: do not differentiate the two completion actions or change their reset-to-origin behavior.
+- `POD-A3` (approved 2026-12-02): “Bắt đầu hành trình khác” resets the journey to `ORIGIN_VOICE`; “Thoát ứng dụng” exits the app independently; step summary remains visible when `totalSteps > 0`.
 - The `LOCATION_LIST` modes are substates of the existing screen; they are not new `VoiceNavScreen` values.
 
 ### 5.2 Back behavior
@@ -875,7 +883,7 @@ Deterministic focus contract:
 |---|---|
 | Dialog opens via system Back | Dialog title, then message. Announce the title once; do not move focus to origin. |
 | Cancel | Remain on `JOURNEY_COMPLETE`; return focus to the completion heading “Bạn đã hoàn thành lộ trình.” |
-| Confirm | Reset the journey, enter `ORIGIN_VOICE`, then move focus to the origin heading “Bạn đang ở đâu?”. |
+| Confirm | Reset the journey, enter `ORIGIN_VOICE`, then move focus to the origin heading “Bạn muốn xuất phát từ đâu?”. |
 | System Back while dialog is open | Treat as Cancel; dismiss the dialog and stay on completion. |
 | Focus restoration failure | Fall back to the completion heading; if the completion screen is no longer valid, fall back to the origin heading. |
 | Configuration change while dialog is open | Keep the dialog open when the completion state remains valid; restore focus to the dialog title. The dialog-open flag is UI-local `rememberSaveable`. |
@@ -895,9 +903,10 @@ Rules:
 
 ### 7.1 Screen 1 — Origin voice input (`ORIGIN_VOICE`)
 
-**Existing functionality [E]**
+**Existing functionality [E][P]**
 
-- Prompt “Bạn đang ở đâu?”
+- Prompt “Bạn muốn xuất phát từ đâu?” (`POD-A8b` approved 2026-12-02).
+- Optional static campus diagram preview (“Xem sơ đồ”, `POD-REHEARSAL-EXT` approved 2026-12-02); reference image only, no GPS or live tracking.
 - Large mic, speech recognition, Vietnamese fuzzy matching.
 - Idle, listening, processing, recognized, error states.
 - Recognized-place card and “Dùng điểm này” confirmation.
@@ -910,8 +919,8 @@ Rules:
 **Layout**
 
 - Safe-area top; 24dp start/end; 16dp bottom.
-- Top row: “VoiceNavigator” wordmark 14sp semibold at start; provenance banner/chip at end.
-- Hero: 28/36sp bold, centered: “Bạn đang ở đâu?”
+- Top row: “VoiceNavigator” wordmark 14sp semibold at start; provenance banner/chip and optional “Xem sơ đồ” trigger at end.
+- Hero: 28/36sp bold, centered: “Bạn muốn xuất phát từ đâu?”
 - Guide: 16/24sp, wrapping, centered; existing `tap_to_speak_origin` copy. No 2-line cap. Screen scrolls if needed.
 - Status: 56dp min, 16sp, one stable live region.
 - Mic: 112dp, 24dp above and below.
@@ -930,7 +939,7 @@ Rules:
 **Accessibility [P][U]**
 
 - Pane title: `select_origin_title` — “Chọn điểm đi.”
-- Heading: `where_are_you` — “Bạn đang ở đâu?”
+- Heading: `where_are_you` — “Bạn muốn xuất phát từ đâu?”
 - Pane title and heading must not be identical.
 - Status is the single live-region owner for recognition, campus-data, and route-readiness status on this screen. It is not a required traversal stop. If TalkBack exposes it, it must not repeat the heading or guide. Error cards on this screen are visual + recovery and must not announce the same event again.
 - Recognition card is decorative; status carries the recognized place; confirm button is a separate action.
@@ -950,7 +959,7 @@ Rules:
 
 1. Pane title “Chọn điểm đi.”
 2. Provenance banner.
-3. Heading “Bạn đang ở đâu?”
+3. Heading “Bạn muốn xuất phát từ đâu?”
 4. Guide text.
 5. Mic button.
 6. “Dùng điểm này” when recognized.
@@ -1171,7 +1180,7 @@ Initial focus after row activation is the confirm action. The Back button remain
 - Summary line: **A6 pending.** Baseline omits the step count.
 - Safety/provenance banner: `surveyed_banner` or `synthetic_banner`; `not_safe_note` below it. Unknown provenance uses the neutral unknown banner. Provenance is static, not a live region.
 - Status row: 18dp spinner + message; live region; render actual `IDLE`/`LOADING`/`READY`/`FAILED`/`EMPTY`/`INVALID`.
-- Bottom actions: primary “Bắt đầu hướng dẫn” 56dp; secondary “Chọn lại lộ trình” 56dp; 12dp gap; 16dp + navigation inset, no fixed 132dp spacer.
+- Bottom actions: primary “Tập trước lộ trình” (`POD-CTA-REHEARSAL` approved 2026-12-02) 56dp; secondary “Chọn lại lộ trình” 56dp; 12dp gap; 16dp + navigation inset, no fixed 132dp spacer.
 - Route ribbon preview: abstract, decorative, not a map; see §2.3.
 
 **Visual changes [V]**
@@ -1187,8 +1196,8 @@ Initial focus after row activation is the confirm action. The Back button remain
 - Show “Đang tìm tuyến đường…” while loading; keep Start disabled.
 - On route failure, show the engine’s explanatory message and keep “Chọn lại lộ trình.”
 - Route-calculation exceptions with usable campus data and valid endpoints are route failures: remain on confirmation, show failed/error state, keep Start disabled, do not call `loadCampus()`.
-- Do not show a “retry” that implies a new route is available; route calculation is automatic.
-- Start label remains “Bắt đầu hướng dẫn”; loading state uses status text, not a label swap that loses the action name.
+- Do not show a “retry” that implies a new route is available; route calculation is automatic (`POD-N3` reaffirmed 2026-12-02).
+- Start label remains “Tập trước lộ trình”; loading state uses status text, not a label swap that loses the action name.
 - No distance; no “0 m”; no route time/ETA/safety certification.
 - Do not send a route failure to origin; stay on confirmation/recovery.
 - Endpoint names wrap; no `maxLines = 1`.
@@ -1201,7 +1210,7 @@ Initial focus after row activation is the confirm action. The Back button remain
 4. Endpoint summary (origin, destination, instructions).
 5. Step count only if A6 approved.
 6. Safety/provenance note.
-7. “Bắt đầu hướng dẫn.”
+7. “Tập trước lộ trình.”
 8. “Chọn lại lộ trình.”
 
 Status is announced on change; not a required focus stop.
@@ -1228,11 +1237,13 @@ Status is announced on change; not a required focus stop.
 
 ### 7.5 Screen 5 — Step guidance (`STEP_GUIDANCE`)
 
-**Existing functionality [E]**
+**Existing functionality [E][P]**
 
-- Destination header, step progress, direction symbol, 36sp instruction, distance only under N4, final-step message, landmark card, reset.
-- TalkBack ON: Previous/Next/Complete visible; Next first accessible control.
-- TalkBack OFF, no other relevant service: navigation buttons hidden; swipe left/right changes steps; hint explains gesture. **TC-09.**
+- Destination header, step progress, direction symbol, 36sp instruction, distance only under N4, final-step message, landmark card, header reset button (`48.dp`, always accessible in normal and all reroute paused states), repeat button, and simulated blockage reporting/rerouting (`POD-REHEARSAL-EXT` approved 2026-12-02).
+- **All modes (`POD-A1` approved 2026-12-02):** Previous/Next/Complete remain visible during normal guidance; Next is the first accessible control.
+- **Touch-only mode (TalkBack OFF, no other accessibility service / touch exploration / external keyboard):** swipe left/right changes steps alongside visible Next/Previous controls, with `swipe_navigation_hint`.
+- **TalkBack / Switch Access / external keyboard / other accessibility service (`POD-N1`):** app horizontal swipe is disabled to prevent gesture conflicts; mode-appropriate hint applies.
+- **Simulated blockage & reroute (`POD-REHEARSAL-EXT`):** user can simulate a blocked segment (“Báo đoạn bị chặn”), compute an alternative route from the nearest confirmed landmark, confirm the anchor landmark (“Tôi đang ở mốc này”) before resuming, or undo (“Hoàn tác báo chặn”). This is strictly a pre-trip rehearsal simulation, not real-world obstacle detection or live GPS tracking. While rerouting pauses guidance (`SEARCHING`, `CONFIRM_LOCATION`, `NO_ROUTE`, `ERROR`), step controls yield to confirmation/undo actions while the header reset button stays available.
 - Reset confirmation dialog; one 180ms haptic when entering final step.
 - Invalid/empty steps show `GuidanceUnavailableScreen`.
 - **Step summary announcement contract:** the current implementation relies on a dynamic pane title. That mechanism is unverified on physical TalkBack. v1.3.1 baseline is one stable polite live region on a fixed semantic node for the step summary; the pane title remains static destination context. If device testing proves dynamic pane-title changes are reliably announced, the live region may be removed and the pane title may carry the summary instead — never both.
@@ -1275,7 +1286,8 @@ Status is announced on change; not a required focus stop.
 - Use the stable step live region as the baseline announcement owner. Do not rely on dynamic pane-title changes unless physical-device verification proves they are reliably announced and the live region is removed to avoid duplication.
 - Mark the automatic step-change announcement as **pending physical-device verification** until tested.
 - [X] Do not add app-level spoken guidance.
-- [R/A1 pending] Always-visible controls are not baseline.
+- [P] `POD-A1` (approved 2026-12-02): keep Next/Previous controls visible in all modes during normal guidance while keeping swipe enabled in touch-only mode and disabled when accessibility/keyboard is active.
+- [P] `POD-REHEARSAL-EXT` (approved 2026-12-02): keep header reset (`IconButton`, `48.dp`, `traversalIndex = 1f` inside `isTraversalGroup = true`) reachable across normal guidance and all reroute paused phases (`SEARCHING`, `CONFIRM_LOCATION`, `NO_ROUTE`, `ERROR`) for TalkBack, Switch Access, and external keyboard users.
 
 **TalkBack order — TalkBack enabled**
 
@@ -1302,17 +1314,17 @@ The step live region is announced on step change; it is not a required traversal
 9. Repeat with Previous and with the initial entry; record whether the announcement is reliable.
 10. If the live-region mechanism is unreliable, do not claim success; document the device failure and keep the acceptance open.
 
-**TalkBack OFF — no other relevant accessibility service (TC-09)**
+**TalkBack OFF — no other relevant accessibility service (`TC-09` amended by `POD-A1`, 2026-12-02)**
 
-- No bottom buttons.
-- Swipe left/right changes step; visible hint remains.
+- Next/Previous controls remain visible during normal guidance (`POD-A1`).
+- Swipe left/right changes step; visible `swipe_navigation_hint` remains.
 - System back returns to confirmation.
-- Header reset remains visible and tappable.
-- This is approved behavior; do not remove without a product-owner decision.
+- Header reset remains visible and tappable in normal guidance and all reroute paused phases.
+- Swipe navigation remains approved (`X4` rejected); do not remove without a product-owner decision.
 
 **Switch Access, external keyboard, other services**
 
-- Controls visible and focusable; app swipe disabled; hint per N1 policy. See §9.2.
+- Controls visible and focusable (including header reset `IconButton`); app swipe disabled; hint per N1 policy. See §9.2.
 - Do not treat these as TalkBack for TC-09 acceptance.
 
 **Acceptance criteria**
@@ -1322,9 +1334,10 @@ The step live region is announced on step change; it is not a required traversal
 - [ ] Distance absent unless N4 controlled test conditions pass; never “0 mét.”
 - [ ] Landmark card uses existing verified landmark text only; “Dấu hiệu đích đến” is a destination landmark cue, not a physical-arrival claim.
 - [ ] TalkBack ON shows Next/Previous; Next first accessible control; no app swipe conflict.
-- [ ] TalkBack OFF with no other service hides bottom controls and preserves swipe + hint. **[E]**
-- [ ] Switch Access/keyboard follow N1 separate policy; controls usable and focusable; no competing swipe.
-- [ ] Reset accessible from header and custom action; dialog reachable.
+- [ ] TalkBack OFF with no other service keeps Next/Previous visible (`POD-A1`) alongside swipe + hint. **[P]**
+- [ ] Switch Access/keyboard follow N1 separate policy; controls and header reset usable and focusable; no competing swipe.
+- [ ] Header reset (`48.dp`, `traversalIndex = 1f`) stays accessible in normal guidance and across all reroute paused phases (`SEARCHING`, `CONFIRM_LOCATION`, `NO_ROUTE`, `ERROR`); confirmation dialog reachable.
+- [ ] Simulated blockage reporting, rerouting, landmark confirmation, and undo behave strictly as pre-trip rehearsal simulations without GPS or obstacle-sensing claims (`POD-REHEARSAL-EXT`).
 - [ ] Exactly one 180ms haptic on entering final step; none on rotation.
 - [ ] Content scrolls at large font; actions reachable.
 - [ ] No TTS; the single polite step live region is the announcement owner, with static pane title and no duplicate.
@@ -1370,10 +1383,10 @@ The approved A8 strings above are fixed. The following related strings still mix
 | `reset_route_confirm` | Current “Đặt lại” (no term) | Keep; no change needed |
 | `reset_route_cancel` | Approved “Tiếp tục xem” | Approved via A8 |
 | `guidance_complete_action` | Current “Hoàn tất hành trình” → proposed “Hoàn tất lộ trình” or “Hoàn tất buổi xem lại” | **Pending approval** |
-| `start_another_journey_action` | Current “Bắt đầu hành trình khác” → proposed “Bắt đầu lộ trình khác”; A3 behavior remains unchanged | **Pending approval** |
-| `finish_journey_action` | Current “Hoàn tất” (no term) | Keep; no change needed |
+| `start_another_journey_action` | Current “Bắt đầu hành trình khác” → proposed “Bắt đầu lộ trình khác”; `POD-A3` independent reset behavior approved | **Pending approval** (copy only) |
+| `exit_app_action` | Approved “Thoát ứng dụng” (`POD-A3`, 2026-12-02) | **Approved via POD-A3** |
 
-If the pending proposals are not approved, keep the current strings and record the mixed terminology as an accepted limitation; do not silently change A8. A3 remains pending and does not authorize changing completion-action behavior. Until the related copy is approved, the approved A8 strings above are authoritative, and the remaining strings are explicitly pending rather than silently changed.
+If the pending proposals are not approved, keep the current strings and record the mixed terminology as an accepted limitation; do not silently change A8. Under `POD-A3` (approved 2026-12-02), Screen 6 exposes two independent actions: “Bắt đầu hành trình khác” (resets to `ORIGIN_VOICE`) and “Thoát ứng dụng” (exits the app via `finishAffinity()`). Until the remaining related-copy proposals are approved, the approved A8 and A3 strings above are authoritative, and the remaining strings are explicitly pending rather than silently changed.
 
 **Optional naturalness note (not approved):** “Bạn đã xem hết các bước của lộ trình đến %1$s” may be more natural Vietnamese than “Bạn đã xem hết lộ trình đến %1$s.” This is an optional copy-review note only; do not apply it without product-owner approval.
 
@@ -1385,8 +1398,8 @@ If the pending proposals are not approved, keep the current strings and record t
 - Seal: 128dp circle, 64dp check, success container.
 - Heading: “Bạn đã hoàn thành lộ trình” 32sp bold.
 - Destination: 24sp semibold, primary.
-- Summary: “Bạn đã xem hết N bước hướng dẫn của hành trình.” 16sp, secondary; from `strings.xml`. **Proposed “của lộ trình” pending approval.**
-- Actions bottom: primary “Hoàn tất” 56dp; secondary “Bắt đầu hành trình khác” 56dp; 12dp gap; 16dp + navigation inset. **Proposed “Bắt đầu lộ trình khác” pending approval; A3 behavior unchanged.**
+- Summary: “Bạn đã xem hết N bước hướng dẫn của hành trình.” 16sp, secondary; from `strings.xml` when `totalSteps > 0`. **Proposed “của lộ trình” pending approval.**
+- Actions bottom (`POD-A3` approved 2026-12-02): primary “Bắt đầu hành trình khác” (`leadingIcon = ic_refresh`) 56dp; secondary “Thoát ứng dụng” 56dp; 12dp gap; 16dp + navigation inset.
 
 **Visual changes [V]**
 
@@ -1399,7 +1412,7 @@ If the pending proposals are not approved, keep the current strings and record t
 
 - Reorder semantics: context first (heading, destination, summary), then actions. Current actions are composed first.
 - Move hardcoded completion copy into resources.
-- Keep both actions for now. **A3 pending:** their current outcomes are identical; do not differentiate without approval.
+- **A3 approved (`POD-A3`, 2026-12-02):** “Bắt đầu hành trình khác” invokes `onStartNewJourney()` (resets route and returns to `ORIGIN_VOICE`); “Thoát ứng dụng” invokes `onExitApp()` (`finishAffinity()`) independently without calling reset.
 - **A8 approved:** update completion title, pane title, heading, reset-dialog message, cancel string, and TC-11.
 - **N5 approved:** system Back opens confirmation dialog; confirm resets to origin and focuses the origin heading, cancel stays and focuses the completion heading; exact behavior in §6.8.
 - No placeholder destination; if `destinationPoi` is null or `totalSteps == 0`, do not render completion; fall back per §6.5.
@@ -1411,8 +1424,8 @@ If the pending proposals are not approved, keep the current strings and record t
 2. Heading “Bạn đã hoàn thành lộ trình.”
 3. Destination name.
 4. Summary.
-5. “Hoàn tất.”
-6. “Bắt đầu hành trình khác.”
+5. “Bắt đầu hành trình khác.”
+6. “Thoát ứng dụng.”
 
 “Announced once” means each semantic node is announced once when it becomes the focus/context; it does not mean the pane title and heading collapse into one utterance. The expected sequence is:
 
@@ -1426,8 +1439,8 @@ System Back opens the reset confirmation dialog per §6.8. Cancel returns focus 
 
 **Forward actions:**
 
-- “Hoàn tất” → `ORIGIN_VOICE`, reset route. A3 pending; keep current behavior.
-- “Bắt đầu hành trình khác” → `ORIGIN_VOICE`, reset route. A3 pending; keep current behavior.
+- “Bắt đầu hành trình khác” → `ORIGIN_VOICE`, reset route (`POD-A3`).
+- “Thoát ứng dụng” → exits application via `finishAffinity()` independently without calling reset (`POD-A3`).
 - System Back → completion reset dialog; no transition until Confirm.
 
 **Acceptance criteria**
@@ -1438,8 +1451,8 @@ System Back opens the reset confirmation dialog per §6.8. Cancel returns focus 
 - [ ] No additional completion live region, `announceForAccessibility`, or duplicate pane-title change repeats the completion message.
 - [ ] Seal decorative; heading and pane title carry meaning.
 - [ ] Context is read before actions.
-- [ ] Both actions reachable; labels match outcomes; A3 remains pending and unchanged.
-- [ ] “Hoàn tất” and “Bắt đầu hành trình khác” reset and return to `ORIGIN_VOICE` per §5.1.1.
+- [ ] Both actions reachable with independent callbacks (`POD-A3`): “Bắt đầu hành trình khác” resets and returns to `ORIGIN_VOICE`; “Thoát ứng dụng” invokes only the exit callback (`finishAffinity()`).
+- [ ] Step summary (`totalSteps > 0`) remains visible and readable above the actions.
 - [ ] At 200% font, title/destination/summary wrap; actions reachable.
 - [ ] No confetti or looping celebration.
 - [ ] System Back opens confirmation dialog; Confirm resets to origin and focuses the origin heading; Cancel stays and focuses the completion heading; no reset before confirmation.
@@ -1549,7 +1562,7 @@ Policy:
 |---|---|---|---|
 | **TalkBack ON**, touch exploration ON | Visible | Disabled | `talkback_navigation_hint` |
 | **TalkBack ON**, touch exploration OFF | Visible | Disabled | Existing generic accessibility hint; do not claim horizontal swipe is available |
-| **TalkBack OFF, no other relevant service** | Hidden | Enabled | `swipe_navigation_hint` — **TC-09** |
+| **TalkBack OFF, no other relevant service** | Visible (`POD-A1`) | Enabled | `swipe_navigation_hint` — **TC-09 / POD-A1** |
 | **Switch Access ON, TalkBack OFF** | Visible and focusable | Disabled | Existing generic accessibility hint; do not imply TalkBack |
 | **External keyboard, TalkBack OFF** | Visible and keyboard-focusable | Disabled | Existing generic accessibility hint |
 | **Other accessibility service, TalkBack OFF** | Visible and focusable | Disabled | Existing generic accessibility hint |
@@ -1582,28 +1595,28 @@ Detection requirements:
 
 Rules:
 
-- TC-09 applies to the row “TalkBack OFF, no other relevant service.” TC-09 test execution must disable other accessibility services.
+- TC-09 applies to the row “TalkBack OFF, no other relevant service” (amended by `POD-A1` on 2026-12-02: Next/Previous remain visible alongside swipe + hint). TC-09 test execution must disable other accessibility services.
 - N1 rows for Switch Access/keyboard/other services are separately approved policy, not a silent redefinition of TC-09.
-- When controls are visible, app swipe must be disabled to avoid competing navigation.
+- Whenever TalkBack, Switch Access, external keyboard, or another accessibility service is active, app swipe must be disabled to avoid competing navigation.
 - Controls must be reachable by the active service; custom accessibility actions remain available where applicable.
 - No gesture-only dead end for a service that cannot perform the swipe.
 - A generic accessibility hint must not claim TalkBack when TalkBack is off. If a keyboard-specific hint is needed, propose it as a copy addition; do not silently change existing copy.
 
-**Implementation note [O]:** current `StepGuidanceScreen` uses `isAccessibilityActive = isTouchExplorationEnabled || isAccessibilityServiceEnabled`, which is broader than N1. This is evidence of current behavior, not product authority. The implementation must distinguish TalkBack from other services; do not infer TalkBack from touch exploration alone.
+**Implementation note [O]:** current `StepGuidanceScreen` uses `isAccessibilityActive = isTouchExplorationEnabled || isAccessibilityServiceEnabled`, which is broader than N1. This is evidence of current behavior, not product authority. Service-specific detection remains unverified on physical devices (`docs/review-remediation-decisions.md`).
 
 ### 9.3 Focus order table
 
 | Screen / mode | Required order | Notes |
 |---|---|---|
-| **Origin voice** | Pane “Chọn điểm đi” → provenance → heading “Bạn đang ở đâu?” → guide → mic → confirm (if visible) → list (only when usable POIs; otherwise “Thử lại”) | Status is live; not a required stop. |
+| **Origin voice** | Pane “Chọn điểm đi” → provenance → heading “Bạn muốn xuất phát từ đâu?” → guide → mic → confirm (if visible) → list (only when usable POIs; otherwise “Thử lại”) | Status is live; not a required stop. Static “Xem sơ đồ” trigger available per `POD-REHEARSAL-EXT`. |
 | **Destination voice** | Pane “Chọn điểm đến” → back → heading “Bạn muốn đến đâu?” → guide → mic → confirm → list (only when usable POIs) | Back-only top bar; origin not announced. |
 | **Picker mode** | Pane “Chọn địa điểm” → back → heading “Chọn điểm đi/đến” → search → zone section headings → POI rows | Selecting a row moves focus to confirmation. |
 | **Confirmation mode** | Pane “Xác nhận địa điểm” → back → “Dùng điểm này” (name includes selected place) → “Chọn lại địa điểm” | No heading; hidden picker rows not in traversal; initial focus after row selection is confirm. |
-| **Route confirmation** | Pane route summary → back → heading “Xác nhận hành trình” → endpoint summary → safety/provenance → Start → Choose again | Context before action; status live. Step count only A6. |
-| **Guidance — TalkBack ON** | Pane static “Hướng dẫn đến [destination]” → heading “Đến [destination]” → Next/Complete → Previous → back → reset → hint | Next is first control. Step live region announces on change; no app swipe; pane does not carry step summary. |
-| **Guidance — Switch Access/keyboard/other** | Pane static → heading → Next/Complete → Previous → back → reset → hint | N1 controls; no app swipe; no TalkBack claim; step live region. |
-| **Guidance — TalkBack OFF/no service** | Visual only; system back and reset remain | No bottom controls; swipe + hint. |
-| **Completion** | Pane “Bạn đã xem hết lộ trình đến X” → heading “Bạn đã hoàn thành lộ trình” → destination → summary → Finish → Start another | Pane once, heading once, then user traversal; no extra live region. |
+| **Route confirmation** | Pane route summary → back → heading “Xác nhận hành trình” → endpoint summary → safety/provenance → “Tập trước lộ trình” → “Chọn lại lộ trình” | Context before action; status live. Step count only A6. |
+| **Guidance — TalkBack ON** | Pane static “Hướng dẫn đến [destination]” → Next/Complete → Previous → Repeat → Report blocked → step live region/hint → header reset (`traversalIndex = 1f`) | Next is first control. Step live region announces on change; no app swipe; pane does not carry step summary; reset stays available in all reroute paused phases. |
+| **Guidance — Switch Access/keyboard/other** | Pane static → Next/Complete → Previous → Repeat → Report blocked → header reset (`IconButton` focusable) → hint | N1 controls; no app swipe; no TalkBack claim; step live region; reset reachable via Switch Access and keyboard Tab. |
+| **Guidance — TalkBack OFF/no service** | Visual touch mode with visible Next/Previous/Repeat/Report blocked controls + swipe left/right + header reset + swipe hint | `POD-A1` (approved 2026-12-02): controls and swipe coexist in touch-only mode. |
+| **Completion** | Pane “Bạn đã xem hết lộ trình đến X” → heading “Bạn đã hoàn thành lộ trình” → destination → summary → “Bắt đầu hành trình khác” → “Thoát ứng dụng” | Pane once, heading once, then user traversal; no extra live region; independent callbacks (`POD-A3`). |
 | **Completion reset dialog** | Dialog title → message → Confirm → Cancel | Focus enters title; Cancel returns to completion heading; Confirm resets and focuses origin heading. |
 
 ### 9.4 Announcement copy
@@ -1625,7 +1638,7 @@ Rules:
 
 | Test | Condition | Expected |
 |---|---|---|
-| **TC-09 baseline** | TalkBack OFF; no other relevant accessibility service | Bottom controls hidden; swipe left/right works; visible swipe hint |
+| **TC-09 baseline (`POD-A1`)** | TalkBack OFF; no other relevant accessibility service | Next/Previous controls visible; swipe left/right works; visible swipe hint |
 | **TC-09 guarded** | TalkBack ON; touch exploration ON | Controls visible; app swipe disabled; Next first control |
 | **TC-09 guarded** | TalkBack ON; touch exploration OFF | Controls visible; app swipe disabled; generic hint does not claim horizontal swipe |
 | **N1 Switch Access** | TalkBack OFF; Switch Access ON | Controls visible/focusable; app swipe disabled; generic accessibility hint |
@@ -1662,11 +1675,11 @@ Updated TC-11 procedure:
 3. Verify the app enters `JOURNEY_COMPLETE` without an intervening screen.
 4. Verify TalkBack announces the pane title “Bạn đã xem hết lộ trình đến [destination]” once.
 5. Verify focus lands on the heading “Bạn đã hoàn thành lộ trình” and it is announced once.
-6. Traverse destination, summary, “Hoàn tất,” and “Bắt đầu hành trình khác” in that order.
+6. Traverse destination, summary, “Bắt đầu hành trình khác,” and “Thoát ứng dụng” in that order (`POD-A3`).
 7. Verify no additional live region, `announceForAccessibility`, or repeated pane-title change announces completion again.
 8. Verify no “Bạn đã đến đích” or other physical-arrival completion claim is spoken.
 9. Verify no app-level TTS.
-10. Verify the visible action “Hoàn tất” and completion summary remain; A3 behavior remains pending.
+10. Verify completion summary (`totalSteps > 0`) remains visible and both actions keep independent callbacks (“Bắt đầu hành trình khác” resets to origin; “Thoát ứng dụng” exits app via `finishAffinity()`; system Back opens N5 confirmation dialog).
 
 The test procedure must be updated together with A8. If the approved A8 strings are not implemented, TC-11 fails.
 
@@ -1745,8 +1758,8 @@ The test procedure must be updated together with A8. If the approved A8 strings 
 - [ ] No Debug build alone enables distance; no production user interaction enables test mode.
 - [ ] Provenance and safety note visible before guidance; provenance is not an error state.
 - [ ] **TalkBack ON:** user can complete flow using visible Previous/Next controls; no step navigation requires swipe; app swipe is disabled.
-- [ ] **TalkBack OFF, no other relevant service:** bottom guidance controls hidden; swipe left/right and visible hint present. **TC-09.**
-- [ ] **Switch Access/keyboard/other services:** N1 controls visible/focusable; app swipe disabled; generic accessibility hint; no silent TC-09 redefinition.
+- [ ] **TalkBack OFF, no other relevant service (`POD-A1`):** Next/Previous controls remain visible alongside swipe left/right and visible `swipe_navigation_hint`. **TC-09 / POD-A1.**
+- [ ] **Switch Access/keyboard/other services:** N1 controls and header reset (`IconButton`) visible/focusable; app swipe disabled; generic accessibility hint.
 - [ ] **Multiple mechanisms:** TalkBack/keyboard/Switch Access follow the deterministic hint and focus contract; no app focus stealing; no double navigation.
 - [ ] **One announcement owner per event:** status/error/guidance/completion/step events do not double-announce.
 - [ ] No app TTS; TalkBack is the only audio channel.
@@ -1766,11 +1779,11 @@ The test procedure must be updated together with A8. If the approved A8 strings 
 - [ ] Forward transitions follow §5.1.1 exactly, including picker confirmation and completion actions.
 - [ ] Completion copy uses A8 rehearsal wording; TC-11 updated; related copy decisions remain pending if not approved.
 - [ ] Step change announces once through the single polite live region; pane title is static. Pending physical-device verification.
-- [ ] No new screens, map, GPS, live location, route preferences, or data switching.
+- [ ] No new screens, GPS, live location, real-world obstacle detection, route preferences, or data switching. Static campus diagram preview (“Xem sơ đồ”) and rehearsal-only simulated blockage rerouting follow `POD-REHEARSAL-EXT`.
 - [ ] No architecture changes; no database or persistence layer.
 - [ ] No changes to the Python engine or campus data.
 - [ ] TC-04 preserved.
-- [ ] A1, A3–A7, and A8b remain pending; not implemented as approved.
+- [ ] `A1`, `A3`, `A8b`, `POD-CTA-REHEARSAL`, and `POD-REHEARSAL-EXT` are approved (2026-12-02); `A4–A7`, `POD-A8-related`, and `POD-CAMPUS-EMPTY-EXIT` remain pending.
 
 ### 11.2 Per-screen acceptance
 
@@ -1786,15 +1799,15 @@ The per-screen acceptance criteria in §7 are the implementation checklist. A sc
 
 - [ ] TalkBack ON: Previous/Next controls available; Next first control; Previous second; app swipe disabled.
 - [ ] TalkBack ON, touch exploration OFF: controls visible; app swipe disabled; hint does not claim horizontal swipe is available.
-- [ ] TalkBack OFF, no other relevant service: bottom controls hidden; swipe left/right works; visible hint.
-- [ ] Switch Access: controls visible/focusable; app swipe disabled; generic hint.
-- [ ] External keyboard: controls visible/focusable; app swipe disabled; generic hint.
-- [ ] Other accessibility service: controls visible/focusable; app swipe disabled; generic hint.
+- [ ] TalkBack OFF, no other relevant service (`POD-A1`): Next/Previous remain visible; swipe left/right works; visible swipe hint.
+- [ ] Switch Access: controls and header reset visible/focusable; app swipe disabled; generic hint.
+- [ ] External keyboard: controls and header reset visible/focusable; app swipe disabled; generic hint.
+- [ ] Other accessibility service: controls and header reset visible/focusable; app swipe disabled; generic hint.
 - [ ] Multiple services: controls visible; app swipe disabled; deterministic hint precedence.
 - [ ] TalkBack + keyboard: TalkBack and keyboard focus remain separate; no app focus stealing; hint TalkBack.
 - [ ] Keyboard + Switch Access: both can focus controls; hint keyboard; app swipe disabled.
 - [ ] Detection: touch exploration alone is not treated as TalkBack; Switch Access/keyboard/other service each match their policy.
-- [ ] No double navigation when controls are visible.
+- [ ] No double navigation when accessibility/keyboard disables app swipe.
 - [ ] TC-09 test environment disables other accessibility services.
 
 ### 11.5 TC-11 and A8
@@ -1854,7 +1867,7 @@ The per-screen acceptance criteria in §7 are the implementation checklist. A sc
 
 - [ ] System Back opens confirmation dialog.
 - [ ] Dialog title is the initial focus/announcement target; message follows.
-- [ ] Confirm resets journey, returns to `ORIGIN_VOICE`, and focuses origin heading “Bạn đang ở đâu?”.
+- [ ] Confirm resets journey, returns to `ORIGIN_VOICE`, and focuses origin heading “Bạn muốn xuất phát từ đâu?”.
 - [ ] Cancel remains on completion and returns focus to completion heading “Bạn đã hoàn thành lộ trình.”
 - [ ] System Back while dialog is open acts as Cancel; no reset.
 - [ ] No reset before confirmation.
@@ -1946,7 +1959,7 @@ These are evidence, not product authority.
 |---|---|---|
 | **E1** | Six screens only | Approved |
 | **E2** | TC-04: origin not repeated visually or semantically on destination screen | Approved; unchanged |
-| **E3** | TC-09: TalkBack ON controls; TalkBack OFF/no other service hidden + swipe + hint | Approved; unchanged |
+| **E3** | TC-09 (amended by `POD-A1`, 2026-12-02): Next/Previous controls visible in all modes during normal guidance; swipe + hint retained in touch-only mode; app swipe disabled when TalkBack/Switch Access/keyboard/other service active | Approved (amended by `POD-A1`) |
 | **E4** | No application-level TTS | Approved |
 | **E5** | No fabricated distance, route time, or safety/geographic claims | Approved |
 | **E6** | TalkBack-native semantics, pane titles, live regions, custom actions | Approved |
@@ -1960,10 +1973,15 @@ These are evidence, not product authority.
 
 | ID | Decision | Status |
 |---|---|---|
+| **POD-A1** | Always-visible Next/Previous controls across all modes while retaining swipe in touch-only mode | Approved (2026-12-02) |
+| **POD-A3** | Independent completion actions: “Bắt đầu hành trình khác” (reset) and “Thoát ứng dụng” (exit), retaining step summary and N5 Back dialog | Approved (2026-12-02) |
 | **POD-A8** | A8 Option B: rehearsal-completion copy; TC-11 updated | Approved |
-| **POD-N1** | N1 Option C: service-specific accessibility policy; TC-09 preserved | Approved |
+| **POD-A8b** | Origin prompt “Bạn muốn xuất phát từ đâu?” (`where_are_you`) | Approved (2026-12-02) |
+| **POD-CTA-REHEARSAL** | Route confirmation primary CTA “Tập trước lộ trình” (`start_navigation_action`) | Approved (2026-12-02) |
+| **POD-REHEARSAL-EXT** | Rehearsal-only simulated blockage reporting/rerouting (with user-confirmed landmark anchor and always-accessible reset across paused phases) and static campus diagram preview (“Xem sơ đồ”); no GPS and no real-world obstacle detection | Approved (2026-12-02) |
+| **POD-N1** | N1 Option C: service-specific accessibility policy (combined with `POD-A1`) | Approved |
 | **POD-N2** | N2 Option A: UI-local restoration with safe fallback | Approved |
-| **POD-N3** | N3 context-dependent retry | Approved |
+| **POD-N3** | N3 context-dependent retry: campus-data retry via `loadCampus()`, route-failure recovery via “Chọn lại lộ trình” | Approved (reaffirmed 2026-12-02) |
 | **POD-N4** | N4 Option B: controlled test-only synthetic distance | Approved |
 | **POD-N5** | N5 Option B: completion Back confirmation dialog | Approved |
 
@@ -2002,13 +2020,10 @@ Historical v1.3 correction IDs **v1.3-R11–R22** map to REV-01–REV-12; see §
 
 | ID | Recommendation | Status | Baseline until approved |
 |---|---|---|---|
-| **A1** | Always-visible guidance controls | Pending | TC-09 + N1 service policies; no always-visible baseline |
-| **A3** | Differentiate “Hoàn tất” vs “Bắt đầu hành trình khác” | Pending | Both actions reset to origin; N5 only changes system Back |
 | **A4** | “Mở Cài đặt” on permission denial | Pending | Existing message + list fallback |
 | **A5** | Bundle Be Vietnam Pro | Pending | System sans |
 | **A6** | Step count on route confirmation | Pending | Omit step count |
 | **A7** | Light-default theme | Pending | Do not change current default behavior |
-| **A8b** | Change origin prompt “Bạn đang ở đâu?” | Pending | Keep prompt; pane title is “Chọn điểm đi” |
 | **POD-A8-related** | Standardize “hành trình” → “lộ trình” in overline, summary, reset title, guidance-complete action, and “Bắt đầu hành trình khác” | Pending | Keep current strings; A8 approved strings only |
 | **POD-CAMPUS-EMPTY-EXIT** | Visible back/exit action for campus-data-empty state beyond system Back | Pending | System Back only; retry button |
 
@@ -2017,18 +2032,18 @@ Historical v1.3 correction IDs **v1.3-R11–R22** map to REV-01–REV-12; see §
 | ID | Proposal | Reason |
 |---|---|---|
 | **A2** | Origin recap on destination screen | Conflicts with TC-04; rejected. |
-| **X1** | App-level TTS / spoken guidance | Violates no-TTS constraint. |
-| **X2** | GPS, live location, map, ETA, route time | Out of scope and contradicts stationary rehearsal definition. |
+| **X1** | App-level TTS / spoken guidance | Violates no-TTS constraint (reaffirmed 2026-12-02). |
+| **X2** | GPS, live location, real-world obstacle detection, live turn-by-turn tracking, ETA, route time | Out of scope and contradicts stationary rehearsal definition (reaffirmed 2026-12-02; static campus diagram preview and rehearsal-only blockage simulation are separately approved under `POD-REHEARSAL-EXT`). |
 | **X3** | Database/DataStore for UI state | Not permitted; use Android saved state only. |
-| **X4** | Remove swipe navigation | Violates TC-09 baseline. |
+| **X4** | Remove swipe navigation | Violates TC-09 / `POD-A1` swipe retention (reaffirmed 2026-12-02). |
 | **X5** | Show “0 m” or synthetic distance in production | Fabricates measurement. |
 
 ---
 
 ## 14. Final statement
 
-v1.3.1 is the current consolidated UI/UX specification for VoiceNavigator. It preserves the six-screen stationary rehearsal product, the existing Kotlin/Compose architecture, TalkBack-native accessibility, no app TTS, no live GPS/tracking, no Python/data changes, no new persistence, and no fabricated distance or geography.
+v1.3.1 (synchronized with the 2026-12-02 PO product-decision record in `docs/review-remediation-decisions.md`) is the current consolidated UI/UX specification for VoiceNavigator. It preserves the six-screen stationary rehearsal product, the existing Kotlin/Compose architecture, TalkBack-native accessibility, no app TTS, no live GPS/tracking, no real-world obstacle detection, no new persistence, and no fabricated distance or geography.
 
-The document resolves the five P1 review findings at specification level, incorporates the approved A8 and N1–N5 decisions, defines the N4 test-mode contract, specifies N5 focus and dialog lifecycle, replaces the unverified dynamic pane title baseline with a single polite step live region pending device verification, addresses the P2 state/accessibility issues, and fixes the P3 editorial defects. The A8 related-copy proposals and the campus-empty visible-exit decision remain explicitly pending.
+The document incorporates the approved A8 and N1–N5 decisions together with the 2026-12-02 PO approvals (`POD-A1`, `POD-A3`, `POD-A8b`, `POD-CTA-REHEARSAL`, and `POD-REHEARSAL-EXT`), defines the N4 test-mode contract, specifies N5 focus and dialog lifecycle, replaces the unverified dynamic pane title baseline with a single polite step live region pending physical-device verification, addresses the P2 state/accessibility issues, and fixes the P3 editorial defects. `A4–A7`, the A8 related-copy proposals, and the campus-empty visible-exit decision remain explicitly pending.
 
-No implementation has been performed. No source code, tests, build files, strings, Python engine, campus data, or application behavior were modified. v1.3 and the archive were not modified.
+v1.3 and the archive remain unchanged as historical versions. Physical-device acceptance (TalkBack, Switch Access, external keyboard, Chaquopy startup retry, and speech recognition) remains required before claiming device-level verification.

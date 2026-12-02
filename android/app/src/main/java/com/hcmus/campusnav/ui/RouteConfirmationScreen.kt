@@ -75,9 +75,6 @@ fun RouteConfirmationScreen(
     modifier: Modifier = Modifier,
     routeOriginId: String? = null,
     routeDestinationId: String? = null,
-    canRetryRoute: Boolean = false,
-    onRetryRoute: (() -> Unit)? = null,
-    showReadyStatus: Boolean = false,
     isActive: Boolean = true,
 ) {
     val palette = MaterialTheme.voicePalette
@@ -133,12 +130,6 @@ fun RouteConfirmationScreen(
         RouteReadiness.EMPTY -> stringResource(R.string.route_status_empty)
         RouteReadiness.INVALID -> stringResource(R.string.route_status_invalid)
     }
-    val showStatusRow = effectiveReadiness != RouteReadiness.READY || showReadyStatus
-    val showRetryAction = canRetryRoute &&
-        onRetryRoute != null &&
-        effectiveReadiness != RouteReadiness.READY &&
-        effectiveReadiness != RouteReadiness.LOADING
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -226,55 +217,51 @@ fun RouteConfirmationScreen(
 
                 }
 
-                // Dataset provenance and safety limitation must be visible and
-                // accessible before the user starts guidance.
-                if (provenance == "surveyed") {
-                    if (!isError && effectiveReadiness != RouteReadiness.READY) SafetyNote()
-                } else {
-                    ProvenanceInfo(dataLabel = dataLabel, provenance = provenance)
-                }
+                // Provenance is static context, independent of route status.
+                // Surveyed data is not safety-verified and keeps its separate
+                // caution note visible even after the route becomes READY.
+                ProvenanceInfo(dataLabel = dataLabel, provenance = provenance)
+                if (provenance.equals("surveyed", ignoreCase = true)) SafetyNote()
 
                 // Status row with a stable leading spinner slot.
-                if (showStatusRow) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .padding(horizontal = 8.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(modifier = Modifier.size(18.dp)) {
-                            if (effectiveReadiness == RouteReadiness.LOADING) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = palette.Accent,
-                                )
-                            }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(modifier = Modifier.size(18.dp)) {
+                        if (effectiveReadiness == RouteReadiness.LOADING) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = palette.Accent,
+                            )
                         }
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = statusText,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 14.sp,
-                                fontWeight = if (isError || effectiveReadiness == RouteReadiness.READY) {
-                                    FontWeight.SemiBold
-                                } else {
-                                    FontWeight.Normal
-                                },
-                            ),
-                            color = if (isError) palette.Text else palette.Accent,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.semantics {
-                                liveRegion = if (isError) {
-                                    LiveRegionMode.Assertive
-                                } else {
-                                    LiveRegionMode.Polite
-                                }
-                            },
-                        )
                     }
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 14.sp,
+                            fontWeight = if (isError || effectiveReadiness == RouteReadiness.READY) {
+                                FontWeight.SemiBold
+                            } else {
+                                FontWeight.Normal
+                            },
+                        ),
+                        color = if (isError) palette.Text else palette.Accent,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics {
+                            liveRegion = if (isError) {
+                                LiveRegionMode.Assertive
+                            } else {
+                                LiveRegionMode.Polite
+                            }
+                        },
+                    )
                 }
             }
 
@@ -297,16 +284,6 @@ fun RouteConfirmationScreen(
                     contentDescription = startDescription,
                     leadingIcon = R.drawable.ic_direction_straight,
                 )
-
-                if (showRetryAction) {
-                    VoiceNavButton(
-                        text = stringResource(R.string.retry),
-                        onClick = {
-                            if (isActive) onRetryRoute?.invoke()
-                        },
-                        isPrimary = false,
-                    )
-                }
 
                 VoiceNavButton(
                     text = stringResource(R.string.choose_again_action),

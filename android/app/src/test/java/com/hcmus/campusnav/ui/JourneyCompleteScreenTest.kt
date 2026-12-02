@@ -45,6 +45,7 @@ class JourneyCompleteScreenTest {
         composeRule.setContent {
             JourneyCompleteScreen(
                 destinationPoi = destination,
+                totalSteps = 3,
                 onStartNewJourney = onStartNewJourney,
                 onBack = onBack,
                 onExitApp = onExitApp,
@@ -61,8 +62,7 @@ class JourneyCompleteScreenTest {
         // On compact screens, the context scrolls above the fixed actions.
         composeRule.onNodeWithText("Thư viện").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Bạn đã xem hết 3 bước hướng dẫn của hành trình.")
-            .assertDoesNotExist()
-        composeRule.onNodeWithText("Hoàn tất").assertDoesNotExist()
+            .performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Bắt đầu hành trình khác").assertIsDisplayed()
         composeRule.onNodeWithText("Thoát ứng dụng").assertIsDisplayed()
     }
@@ -81,9 +81,10 @@ class JourneyCompleteScreenTest {
     }
 
     @Test
-    fun `exit app action invokes the exit callback`() {
+    fun `exit invokes only the exit callback`() {
         var exitCalled = false
         showScreen(
+            onStartNewJourney = { error("Exit must not reset the journey") },
             onExitApp = { exitCalled = true },
         )
 

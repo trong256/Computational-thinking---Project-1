@@ -4,9 +4,9 @@
 
 Ứng dụng Android giúp người dùng chọn hai địa điểm tại cơ sở 227 Nguyễn Văn Cừ và nghe trước đường đi bằng tiếng Việt. Mỗi tuyến bắt đầu bằng hướng đứng, tiếp theo là hành động và mốc dọc đường, cuối cùng là dấu hiệu nhận biết đích. Người dùng chủ động chọn điểm xuất phát. Ứng dụng không đo vị trí để phát hiện đi lệch hoặc tự xác nhận đã đến nơi.
 
-### Phiên bản được mô tả
+### Dữ liệu khảo sát hiện tại
 
-Nhánh `feature/survey-map-scaling-integration`, mã nguồn `6328f4e`, rà soát ngày 29/11/2026. Bản đồ khảo sát mặc định có 19 nút, 46 cạnh có hướng và 7 điểm chọn được. Có 39 cạnh đủ điều kiện tính tuyến và 42 cặp điểm khác nhau có tuyến. Khoảng cách vật lý của 46 cạnh chưa được đo. Ví dụ ngắn để kiểm tra ứng dụng là **Tòa I → Tòa C**, gồm một đoạn di chuyển và ba bước nghe.
+Bản đồ khảo sát mặc định có 19 nút, 46 cạnh có hướng và 7 điểm chọn được. Có 39 cạnh đủ điều kiện tính tuyến và 42 cặp điểm khác nhau có tuyến. Khoảng cách vật lý của 46 cạnh chưa được đo. Ví dụ ngắn để kiểm tra ứng dụng là **Tòa I → Tòa C**, gồm một đoạn di chuyển và ba bước nghe.
 
 ### Các phần chính
 

@@ -436,7 +436,9 @@ def validate_campus_data(
         if "length_m" not in edge:
             _add(result, "MISSING_FIELD", f"{path}.length_m", "Thiếu trường bắt buộc 'length_m'.")
         elif edge["length_m"] is None:
-            if not options.allow_null_length and provenance is not Provenance.SURVEYED:
+            if provenance is not Provenance.SURVEYED and (
+                not options.allow_null_length or edge.get("routing_status") == "READY"
+            ):
                 _add(result, "FIELD_TYPE", f"{path}.length_m", "'length_m' phải là số.")
         else:
             length_m = _parse_number(edge, "length_m", path, result)
@@ -450,6 +452,53 @@ def validate_campus_data(
                         f"{path}.length_m",
                         "length_m phải là bội số của 5 m.",
                     )
+
+        routing_status: str | None = None
+        if "routing_status" not in edge:
+            if provenance is Provenance.SURVEYED:
+                _add(
+                    result,
+                    "MISSING_FIELD",
+                    f"{path}.routing_status",
+                    "Cạnh khảo sát cần khai báo routing_status rõ ràng.",
+                )
+        else:
+            routing_status = _required_enum(
+                edge,
+                "routing_status",
+                ("READY", "NEEDS_SURVEY", "REJECTED"),
+                path,
+                result,
+            )
+
+        # The shipped surveyed graph uses topological costs. Metric routing
+        # uses length_m, even when a synthetic edge explicitly declares READY.
+        requires_unit_cost = provenance is Provenance.SURVEYED and routing_status == "READY"
+        if "unit_cost" not in edge:
+            if requires_unit_cost:
+                _add(
+                    result,
+                    "MISSING_FIELD",
+                    f"{path}.unit_cost",
+                    "Cạnh READY cần unit_cost hữu hạn và lớn hơn 0.",
+                )
+        elif edge["unit_cost"] is None:
+            if requires_unit_cost:
+                _add(
+                    result,
+                    "INVALID_UNIT_COST",
+                    f"{path}.unit_cost",
+                    "Cạnh READY không được để unit_cost là null.",
+                )
+        else:
+            unit_cost = _parse_number(edge, "unit_cost", path, result)
+            if unit_cost is not None and unit_cost <= 0:
+                _add(
+                    result,
+                    "INVALID_UNIT_COST",
+                    f"{path}.unit_cost",
+                    "unit_cost phải lớn hơn 0.",
+                )
 
         _required_enum(edge, "action", tuple(member.value for member in EdgeAction), path, result)
         _required_enum(edge, "way_type", tuple(member.value for member in WayType), path, result)

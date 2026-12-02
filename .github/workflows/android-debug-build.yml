@@ -33,6 +33,9 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Run Python Core regression tests
+        run: python -B -m unittest discover -s tests -v
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -102,36 +105,64 @@ jobs:
           cat app/build/outputs/apk/debug/app-debug.apk.sha256
           python3 - <<'PY'
           import hashlib, json, pathlib, zipfile
+
           apk = pathlib.Path("app/build/outputs/apk/debug/app-debug.apk")
           src_surveyed = pathlib.Path("../data/surveyed/campus.surveyed.json")
           src_config = pathlib.Path("../data/surveyed/routing_config.surveyed.json")
+          src_synthetic = pathlib.Path("../data/synthetic/campus.navigation.synthetic.json")
+          src_synthetic_config = pathlib.Path("../data/synthetic/routing_config.synthetic.json")
           src_bridge = pathlib.Path("app/src/main/python/campus_nav_android_bridge.py")
-          src_instr = pathlib.Path("../src/campus_nav/instructions.py")
+          src_python_root = pathlib.Path("../src/campus_nav")
           expected_surveyed_sha = hashlib.sha256(src_surveyed.read_bytes()).hexdigest()
           expected_config_sha = hashlib.sha256(src_config.read_bytes()).hexdigest()
+          expected_synthetic_sha = hashlib.sha256(src_synthetic.read_bytes()).hexdigest()
+          expected_synthetic_config_sha = hashlib.sha256(src_synthetic_config.read_bytes()).hexdigest()
+
           with zipfile.ZipFile(apk, "r") as zf:
               names = set(zf.namelist())
-              assert "assets/campus.surveyed.json" in names, "Missing campus.surveyed.json in APK"
-              assert "assets/routing_config.surveyed.json" in names, "Missing routing_config.surveyed.json in APK"
+              expected_assets = {
+                  "assets/campus.surveyed.json": expected_surveyed_sha,
+                  "assets/routing_config.surveyed.json": expected_config_sha,
+                  "assets/campus.navigation.synthetic.json": expected_synthetic_sha,
+                  "assets/routing_config.synthetic.json": expected_synthetic_config_sha,
+              }
+              for asset_name, expected_sha in expected_assets.items():
+                  assert asset_name in names, f"Missing {asset_name} in APK"
+                  packaged = zf.read(asset_name)
+                  assert hashlib.sha256(packaged).hexdigest() == expected_sha, f"SHA-256 mismatch: {asset_name}"
+
               assert "assets/chaquopy/app.imy" in names, "Missing Chaquopy app.imy in APK"
-              apk_surveyed_bytes = zf.read("assets/campus.surveyed.json")
-              apk_config_bytes = zf.read("assets/routing_config.surveyed.json")
-              assert hashlib.sha256(apk_surveyed_bytes).hexdigest() == expected_surveyed_sha, "Surveyed JSON SHA-256 mismatch"
-              assert hashlib.sha256(apk_config_bytes).hexdigest() == expected_config_sha, "Surveyed config SHA-256 mismatch"
-              doc = json.loads(apk_surveyed_bytes.decode("utf-8"))
-              pois = [n["id"] for n in doc["nodes"] if n.get("is_poi")]
+              surveyed_doc = json.loads(zf.read("assets/campus.surveyed.json").decode("utf-8"))
+              pois = [node["id"] for node in surveyed_doc["nodes"] if node.get("is_poi")]
               expected_pois = ["N01", "N02", "N10", "N11", "N12", "N13", "N18"]
-              assert len(doc["nodes"]) == 19 and len(doc["edges"]) == 46 and len(pois) == 7, f"Unexpected counts: {len(doc['nodes'])}/{len(doc['edges'])}/{len(pois)}"
+              assert (
+                  len(surveyed_doc["nodes"]) == 19
+                  and len(surveyed_doc["edges"]) == 46
+                  and len(pois) == 7
+              ), f"Unexpected counts: {len(surveyed_doc['nodes'])}/{len(surveyed_doc['edges'])}/{len(pois)}"
               assert pois == expected_pois, f"Unexpected POIs: {pois}"
+
               with zipfile.ZipFile(zf.open("assets/chaquopy/app.imy"), "r") as imy:
                   imy_names = set(imy.namelist())
-                  assert "campus_nav_android_bridge.py" in imy_names, "Missing bridge in app.imy"
-                  assert "campus_nav/instructions.py" in imy_names, "Missing instructions.py in app.imy"
-                  norm = lambda b: b.decode("utf-8").replace("\r\n", "\n")
-                  assert norm(imy.read("campus_nav_android_bridge.py")) == norm(src_bridge.read_bytes()), "Bridge source mismatch in app.imy"
-                  assert norm(imy.read("campus_nav/instructions.py")) == norm(src_instr.read_bytes()), "instructions.py mismatch in app.imy"
+                  assert not any(name.endswith(".pyc") for name in imy_names), "Unexpected Python bytecode in app.imy"
+                  normalize = lambda content: content.decode("utf-8").replace("\r\n", "\n")
+                  expected_python_sources = {
+                      "campus_nav_android_bridge.py": src_bridge.read_bytes(),
+                      **{
+                          f"campus_nav/{source.relative_to(src_python_root).as_posix()}": source.read_bytes()
+                          for source in src_python_root.rglob("*.py")
+                      },
+                  }
+                  for module_name, source_bytes in expected_python_sources.items():
+                      assert module_name in imy_names, f"Missing {module_name} in app.imy"
+                      assert normalize(imy.read(module_name)) == normalize(source_bytes), (
+                          f"Python source mismatch: {module_name}"
+                      )
+
           print(f"APK_PACKAGED_SURVEYED_SHA256={expected_surveyed_sha}")
           print(f"APK_PACKAGED_CONFIG_SHA256={expected_config_sha}")
+          print(f"APK_PACKAGED_SYNTHETIC_SHA256={expected_synthetic_sha}")
+          print(f"APK_PACKAGED_SYNTHETIC_CONFIG_SHA256={expected_synthetic_config_sha}")
           print(f"APK_PACKAGED_POIS={pois}")
           PY
           SURVEYED_SHA=$(sha256sum ../data/surveyed/campus.surveyed.json | awk '{print $1}')

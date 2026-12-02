@@ -2,9 +2,9 @@
 
 **Document Version:** 1.0.0  
 **Date:** November 17, 2026  
-**Target Repository:** `D:\Trong\2. My project\android-ui-ux`  
-**Dataset Reference:** [`data/campus.surveyed.json`](file:///D:/Trong/2. My project/android-ui-ux/data/campus.surveyed.json)  
-**Validator Script:** [`data/validate_map_data.py`](file:///D:/Trong/2. My project/android-ui-ux/data/validate_map_data.py)  
+**Target Repository:** this repository
+**Dataset Reference:** [`data/campus.surveyed.json`](../data/campus.surveyed.json)
+**Validator Script:** [`data/validate_map_data.py`](../data/validate_map_data.py)
 
 ---
 
@@ -14,10 +14,10 @@ VoiceNavigator maintains a strict separation between real surveyed map data and 
 
 | Dataset Key | File Location | Provenance | Status | Routing Weight Model |
 | :--- | :--- | :---: | :---: | :--- |
-| **Real Surveyed Map** | [`data/surveyed/campus.surveyed.json`](file:///D:/Trong/2. My project/android-ui-ux/data/surveyed/campus.surveyed.json) | `surveyed` | `ACTIVE_SURVEYED_FOUNDATION` | `topological_unit_step_count` (Unit cost: 1.0) |
-| **Real Surveyed Config** | [`data/surveyed/routing_config.surveyed.json`](file:///D:/Trong/2. My project/android-ui-ux/data/surveyed/routing_config.surveyed.json) | `surveyed` | Active | Instruction limits for topological guidance |
-| **Synthetic Demo Map** | [`data/synthetic/campus.navigation.synthetic.json`](file:///D:/Trong/2. My project/android-ui-ux/data/synthetic/campus.navigation.synthetic.json) | `synthetic` | `DRAFT` (Demo) | `distance_only_zero_coefficient_invariant` |
-| **Synthetic Demo Config**| [`data/synthetic/routing_config.synthetic.json`](file:///D:/Trong/2. My project/android-ui-ux/data/synthetic/routing_config.synthetic.json) | `synthetic` | Active | Metric instruction limits |
+| **Surveyed Map** | [`data/surveyed/campus.surveyed.json`](../data/surveyed/campus.surveyed.json) | `surveyed` | `ACTIVE_SURVEYED_FOUNDATION` | `topological_unit_step_count` (Unit cost: 1.0) |
+| **Surveyed Config** | [`data/surveyed/routing_config.surveyed.json`](../data/surveyed/routing_config.surveyed.json) | `surveyed` | Active | Instruction limits for topological guidance |
+| **Synthetic Demo Map** | [`data/synthetic/campus.navigation.synthetic.json`](../data/synthetic/campus.navigation.synthetic.json) | `synthetic` | `DRAFT` (Demo) | `distance_only_zero_coefficient_invariant` |
+| **Synthetic Demo Config**| [`data/synthetic/routing_config.synthetic.json`](../data/synthetic/routing_config.synthetic.json) | `synthetic` | Active | Metric instruction limits |
 
 ---
 
@@ -145,12 +145,14 @@ Each element in `edges` represents a verified physical passage connecting two no
 
 ## 5. Automated Validation & Verification Rules
 
-The dataset validator [`data/validate_map_data.py`](file:///D:/Trong/2. My project/android-ui-ux/data/validate_map_data.py) enforces:
+The dataset validator [`data/validate_map_data.py`](../data/validate_map_data.py) enforces:
 
 1. **Topological Consistency:** All `from_id` and `to_id` exist in `nodes`.
 2. **Uniqueness:** All node and edge IDs are strictly unique.
 3. **Conservative Flags:** In `ACTIVE_SURVEYED_FOUNDATION`, `navigation_enabled` is `true`, `synthetic` is `false`, and `provenance` is `"surveyed"`.
 4. **Distance Integrity:** All unmeasured edges have `length_m: null`. Zero-meter edges raise fatal errors.
 5. **Critical User-Confirmed Correction:** Node `N13` must designate **Tòa A**, not Tòa B.
-6. **Photo Cryptographic Integrity:** Bit-for-bit duplicate photo analysis (MD5 `6d4ec5c6b583041a8a2969220a520e82` between `Đỉnh/8` and `Cạnh/19` confirmed).
-7. **Status Consistency:** Edge `routing_status` is restricted to `READY`, `NEEDS_SURVEY`, or `REJECTED`. `READY` edges must specify a positive `unit_cost`.
+6. **Photo Cryptographic Integrity:** When a survey-photo directory is explicitly supplied, bit-for-bit duplicate photo analysis can compare referenced files (the previously observed duplicate had MD5 `6d4ec5c6b583041a8a2969220a520e82` between `Đỉnh/8` and `Cạnh/19`).
+7. **Status Consistency:** Edge `routing_status` is restricted to `READY`, `NEEDS_SURVEY`, or `REJECTED`. Surveyed `READY` edges require a finite positive `unit_cost` for topological routing. Synthetic metric edges use finite positive `length_m` and may omit `unit_cost`. Non-routable edges do not require `unit_cost`. Any supplied non-null `unit_cost` must be finite, numeric, and positive.
+
+The CLI accepts an optional second argument containing the survey-photo root. It does not search paths outside the repository or infer a developer-specific photo directory; without that argument, physical photo checks are skipped.

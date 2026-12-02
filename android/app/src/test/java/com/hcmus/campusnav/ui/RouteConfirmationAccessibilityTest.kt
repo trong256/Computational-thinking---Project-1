@@ -133,7 +133,14 @@ class RouteConfirmationAccessibilityTest {
         var startClicks = 0
         showScreen(RouteReadiness.READY, onStart = { startClicks += 1 })
 
-        composeRule.onNodeWithText("Tuyến đường đã sẵn sàng.").assertDoesNotExist()
+        composeRule.onNodeWithText("Tuyến đường đã sẵn sàng.")
+            .assertExists()
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.LiveRegion,
+                    LiveRegionMode.Polite,
+                ),
+            )
         val app = RuntimeEnvironment.getApplication()
         val originDescription = app.getString(
             R.string.route_origin_description,
@@ -226,17 +233,20 @@ class RouteConfirmationAccessibilityTest {
     }
 
     @Test
-    fun `ready surveyed route omits repeated notices`() {
+    fun `ready surveyed route exposes provenance and safety context before guidance`() {
         showScreen(
             readiness = RouteReadiness.READY,
             dataLabel = "Bản đồ khảo sát thực địa",
             provenance = "surveyed",
         )
 
-        composeRule.onNodeWithText("Bản đồ khảo sát thực địa").assertDoesNotExist()
+        composeRule.onNodeWithText("Bản đồ khảo sát thực địa").assertExists()
+        composeRule.onNodeWithText(
+            RuntimeEnvironment.getApplication().getString(R.string.surveyed_banner),
+        ).assertExists()
         composeRule.onNodeWithText(
             RuntimeEnvironment.getApplication().getString(R.string.not_safe_note),
-        ).assertDoesNotExist()
+        ).assertExists()
     }
 
     @Test

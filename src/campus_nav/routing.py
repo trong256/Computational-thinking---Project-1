@@ -159,7 +159,17 @@ class TopologicalCostModel:
             raise NonPositiveEdgeCostError(
                 f"edge {edge.id!r} is not eligible for navigation (status={edge.routing_status})"
             )
-        return edge.unit_cost if (edge.unit_cost is not None and edge.unit_cost > 0) else 1.0
+        if (
+            isinstance(edge.unit_cost, bool)
+            or not isinstance(edge.unit_cost, (int, float))
+            or not math.isfinite(float(edge.unit_cost))
+            or edge.unit_cost <= 0
+        ):
+            raise NonPositiveEdgeCostError(
+                f"edge {edge.id!r} has non-positive or non-finite unit cost "
+                f"{edge.unit_cost!r}"
+            )
+        return float(edge.unit_cost)
 
 
 PRD_C_WAY: dict[WayType, float] = {

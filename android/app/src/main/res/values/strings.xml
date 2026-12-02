@@ -62,6 +62,7 @@
     <string name="journey_arrival_heading">Hoàn thành lộ trình</string>
     <string name="journey_arrival_message">Bạn đã xem hết lộ trình đến %1$s</string>
     <string name="journey_completed_title">Bạn đã hoàn thành lộ trình</string>
+    <string name="journey_completed_summary">Bạn đã xem hết %1$d bước hướng dẫn của hành trình.</string>
     <string name="arrival_cue_badge">Dấu hiệu đích đến</string>
     <string name="landmarks_label">Mốc nhận biết: %1$s</string>
 

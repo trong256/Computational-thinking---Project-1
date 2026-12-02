@@ -3,19 +3,25 @@
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 from datetime import date
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "data"))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "android" / "app" / "src" / "main" / "python"))
 
 import campus_nav_android_bridge as bridge  # noqa: E402
+from validate_map_data import validate_draft_dataset  # noqa: E402
 from campus_nav import (  # noqa: E402
     CampusData,
     Edge,
@@ -32,13 +38,16 @@ from campus_nav import (  # noqa: E402
     RouteInstructionGenerator,
     RouteStatus,
     TopologicalCostModel,
+    WayType,
     ValidationOptions,
     count_sentences,
     count_words,
     load_routing_config,
     validate_campus_file,
 )
+from campus_nav.errors import NonPositiveEdgeCostError  # noqa: E402
 from campus_nav.loader import _build_edge, _build_node  # noqa: E402
+from campus_nav.validator import validate_campus_data  # noqa: E402
 
 SURVEYED_DATA = REPO_ROOT / "data" / "surveyed" / "campus.surveyed.json"
 SURVEYED_DATA_MIRROR = REPO_ROOT / "data" / "campus.surveyed.json"
@@ -320,6 +329,196 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertNotIn("để vào hành lang", r_n10_n13.steps[0].instruction_vi)
 
 
+class InvalidEdgeDataValidationTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.raw = json.loads(SURVEYED_DATA.read_text(encoding="utf-8"))
+        self.surveyed_options = ValidationOptions(
+            enforce_node_count=False,
+            enforce_edge_count=False,
+            orphan_policy=OrphanPolicy.DEGREE_ZERO,
+            allow_null_length=True,
+        )
+
+    def _core_validation(self, raw: dict) -> object:
+        return validate_campus_data(
+            raw,
+            provenance=Provenance.SURVEYED,
+            options=self.surveyed_options,
+        )
+
+    def _standalone_validation(self, raw: dict) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            data_path = Path(tmp) / "campus.json"
+            data_path.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+            return validate_draft_dataset(
+                data_path,
+            )
+
+    def test_core_validator_rejects_invalid_topological_unit_costs(self) -> None:
+        ready_edge = next(edge for edge in self.raw["edges"] if edge["routing_status"] == "READY")
+        for value in (math.nan, math.inf, -math.inf, True, 0.0, -1.0):
+            with self.subTest(unit_cost=value):
+                raw = copy.deepcopy(self.raw)
+                edge = next(item for item in raw["edges"] if item["id"] == ready_edge["id"])
+                edge["unit_cost"] = value
+                result = self._core_validation(raw)
+                self.assertTrue(
+                    any(issue.path.endswith(".unit_cost") for issue in result.errors),
+                    f"accepted invalid unit_cost {value!r}",
+                )
+
+    def test_core_validator_rejects_invalid_measured_distances(self) -> None:
+        ready_edge = next(edge for edge in self.raw["edges"] if edge["routing_status"] == "READY")
+        for value in (math.nan, math.inf, -math.inf, True, -5.0):
+            with self.subTest(length_m=value):
+                raw = copy.deepcopy(self.raw)
+                edge = next(item for item in raw["edges"] if item["id"] == ready_edge["id"])
+                edge["length_m"] = value
+                result = self._core_validation(raw)
+                self.assertTrue(
+                    any(issue.path.endswith(".length_m") for issue in result.errors),
+                    f"accepted non-finite length_m {value!r}",
+                )
+
+    def test_surveyed_core_requires_explicit_edge_eligibility_and_ready_cost(self) -> None:
+        ready_edge = next(edge for edge in self.raw["edges"] if edge["routing_status"] == "READY")
+        for field in ("routing_status", "unit_cost"):
+            with self.subTest(missing_field=field):
+                raw = copy.deepcopy(self.raw)
+                edge = next(item for item in raw["edges"] if item["id"] == ready_edge["id"])
+                edge.pop(field)
+                result = self._core_validation(raw)
+                self.assertTrue(
+                    any(issue.path.endswith(f".{field}") for issue in result.errors),
+                    f"accepted missing surveyed {field}",
+                )
+
+    def test_topological_cost_model_does_not_replace_invalid_explicit_costs(self) -> None:
+        ready_raw = copy.deepcopy(
+            next(edge for edge in self.raw["edges"] if edge["routing_status"] == "READY")
+        )
+        edge = _build_edge(ready_raw)
+        model = TopologicalCostModel()
+        for value in (None, math.nan, math.inf, -math.inf, True, 0.0, -1.0):
+            with self.subTest(unit_cost=value):
+                with self.assertRaises(NonPositiveEdgeCostError):
+                    model.cost(replace(edge, unit_cost=value), None)
+
+    def test_standalone_map_validator_rejects_nonfinite_and_nonpositive_lengths(self) -> None:
+        ready_edge = next(edge for edge in self.raw["edges"] if edge["routing_status"] == "READY")
+        for value in (math.nan, math.inf, -math.inf, -1.0):
+            with self.subTest(length_m=value):
+                raw = copy.deepcopy(self.raw)
+                edge = next(item for item in raw["edges"] if item["id"] == ready_edge["id"])
+                edge["length_m"] = value
+                result = self._standalone_validation(raw)
+                self.assertTrue(
+                    any("length_m" in message for message in result["errors"]),
+                    f"accepted invalid length_m {value!r}",
+                )
+
+    def test_standalone_map_validator_rejects_nonfinite_or_missing_ready_costs(self) -> None:
+        ready_edge = next(edge for edge in self.raw["edges"] if edge["routing_status"] == "READY")
+        for value in (math.nan, math.inf, -math.inf):
+            with self.subTest(unit_cost=value):
+                raw = copy.deepcopy(self.raw)
+                edge = next(item for item in raw["edges"] if item["id"] == ready_edge["id"])
+                edge["unit_cost"] = value
+                result = self._standalone_validation(raw)
+                self.assertTrue(
+                    any("unit_cost" in message for message in result["errors"]),
+                    f"accepted invalid unit_cost {value!r}",
+                )
+
+        raw = copy.deepcopy(self.raw)
+        edge = next(item for item in raw["edges"] if item["id"] == ready_edge["id"])
+        edge.pop("unit_cost")
+        result = self._standalone_validation(raw)
+        self.assertTrue(
+            any("unit_cost" in message for message in result["errors"]),
+            "accepted a READY surveyed edge with no unit_cost",
+        )
+
+    def test_metric_ready_edge_uses_length_without_unit_cost(self) -> None:
+        raw = json.loads(SYNTHETIC_DATA.read_text(encoding="utf-8"))
+        edge = raw["edges"][0]
+        edge["routing_status"] = "READY"
+        edge.pop("unit_cost", None)
+        self.assertFalse(validate_campus_data(raw, provenance=Provenance.SYNTHETIC).errors)
+
+        edge["unit_cost"] = True
+        result = validate_campus_data(raw, provenance=Provenance.SYNTHETIC)
+        self.assertTrue(any(issue.path == "edges[0].unit_cost" for issue in result.errors))
+
+        edge.pop("unit_cost")
+        edge["length_m"] = None
+        result = validate_campus_data(
+            raw, provenance=Provenance.SYNTHETIC, options=ValidationOptions(allow_null_length=True)
+        )
+        self.assertTrue(any(issue.path == "edges[0].length_m" for issue in result.errors))
+
+    def test_surveyed_non_routable_edge_does_not_require_unit_cost(self) -> None:
+        for status in ("NEEDS_SURVEY", "REJECTED"):
+            with self.subTest(status=status):
+                raw = copy.deepcopy(self.raw)
+                edge = raw["edges"][0]
+                edge["routing_status"] = status
+                edge.pop("unit_cost", None)
+                self.assertFalse(self._core_validation(raw).errors)
+
+    def test_standalone_cli_photo_root_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            data_path = base / "campus.json"
+            raw = copy.deepcopy(self.raw)
+            for node in raw["nodes"]:
+                node.get("metadata", {}).pop("photo_file_disk", None)
+            raw["nodes"][0].setdefault("metadata", {})["photo_file_disk"] = "fixture.heic"
+            data_path.write_text(json.dumps(raw), encoding="utf-8")
+            photos = base / "photos"
+            photos.mkdir()
+            photo = photos / "fixture.heic"
+            photo.touch()
+            command = [sys.executable, str(REPO_ROOT / "data" / "validate_map_data.py"), str(data_path)]
+            cases = (
+                ([], 0, "audit skipped"),
+                ([str(photos)], 0, "audit performed"),
+                ([str(base / "missing")], 1, "does not exist"),
+                ([str(photo)], 1, "is not a directory"),
+            )
+            for args, expected_exit, expected_output in cases:
+                with self.subTest(args=args):
+                    run = subprocess.run(command + args, capture_output=True, encoding="utf-8")
+                    self.assertEqual(expected_exit, run.returncode, run.stdout + run.stderr)
+                    self.assertIn(expected_output, run.stdout)
+                    self.assertEqual(expected_exit == 0, "CHECKS PASSED" in run.stdout)
+
+            photo.unlink()
+            run = subprocess.run(command + [str(photos)], capture_output=True, encoding="utf-8")
+            self.assertEqual(1, run.returncode, run.stdout + run.stderr)
+            self.assertIn("Referenced photo file not found", run.stdout)
+            self.assertNotIn("CHECKS PASSED", run.stdout)
+
+    def test_standalone_validator_never_probes_an_implicit_external_photo_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            data_path = Path(tmp) / "campus.json"
+            data_path.write_text(json.dumps(self.raw, ensure_ascii=False), encoding="utf-8")
+            probed_paths: list[Path] = []
+
+            def only_allow_dataset_path(path: Path) -> bool:
+                probed_paths.append(path)
+                if path == data_path:
+                    return True
+                raise AssertionError(f"validator probed an unrequested path: {path}")
+
+            with patch.object(Path, "exists", new=only_allow_dataset_path):
+                result = validate_draft_dataset(data_path)
+
+            self.assertEqual(probed_paths, [data_path])
+            self.assertEqual(result["photo_audit"]["verified_on_disk"], [])
+            self.assertEqual(result["photo_audit"]["duplicate_pairs_verified"], [])
+
+
 class InstructionRobustnessTest(unittest.TestCase):
     def setUp(self) -> None:
         self.limits = InstructionLimits(max_words=30, max_sentences=2)
@@ -518,6 +717,55 @@ class InstructionRobustnessTest(unittest.TestCase):
         self.assertEqual(res.status, RouteStatus.OK)
         self.assertEqual(res.edge_ids, ("E11",))
         self.assertIn("stable_edge_id_tie_break_provisional", res.provisional)
+
+    def test_dijkstra_keeps_separate_states_for_incoming_edges(self) -> None:
+        nodes = (
+            self._make_poi("S", anchor="Bạn đứng tại điểm S."),
+            Node("A", "A", (), "Khu thử nghiệm", False, None, None, None),
+            Node("B", "B", (), "Khu thử nghiệm", False, None, None, None),
+            Node("X", "X", (), "Khu thử nghiệm", False, None, None, None),
+            self._make_poi("T", arrival="Bạn đã đến điểm T."),
+        )
+
+        def edge(edge_id: str, from_id: str, to_id: str) -> Edge:
+            return Edge(
+                id=edge_id,
+                from_id=from_id,
+                to_id=to_id,
+                length_m=None,
+                action=EdgeAction.GO_STRAIGHT,
+                way_type=WayType.OPEN_YARD,
+                landmarks=(),
+                accessibility_note=None,
+                surveyed_at=None,
+            )
+
+        class IncomingSensitiveCost:
+            name = "incoming_sensitive_test"
+            provisional_notes: tuple[str, ...] = ()
+
+            def cost(self, current: Edge, previous: Edge | None) -> float:
+                if current.id == "E_XT" and previous is not None and previous.id == "E_AX":
+                    return 100.0
+                return 1.0
+
+        edges = (
+            edge("E_SA", "S", "A"),
+            edge("E_AX", "A", "X"),
+            edge("E_SB", "S", "B"),
+            edge("E_BX", "B", "X"),
+            edge("E_XT", "X", "T"),
+        )
+        engine = NavigationEngine(
+            CampusData(nodes=nodes, edges=edges, provenance=Provenance.SYNTHETIC),
+            cost_model=IncomingSensitiveCost(),
+        )
+
+        result = engine.find_route("S", "T")
+
+        self.assertEqual(result.status, RouteStatus.OK)
+        self.assertEqual(result.edge_ids, ("E_SB", "E_BX", "E_XT"))
+        self.assertEqual(result.total_cost, 3.0)
 
 
 class RerouteBlockageTest(unittest.TestCase):

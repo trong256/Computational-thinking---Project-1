@@ -157,7 +157,7 @@ class StepGuidanceAccessibilityTest {
             }
 
     @Test
-    fun `guidance exposes no app-owned back or reset control as a traversal stop`() {
+    fun `guidance exposes a single reset control alongside blockage reporting`() {
         setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
         composeRule.setContent {
             StepGuidanceScreen(
@@ -175,19 +175,57 @@ class StepGuidanceAccessibilityTest {
         assertTrue(
             composeRule.onAllNodesWithContentDescription("Quay lại").fetchSemanticsNodes().isEmpty(),
         )
-        assertTrue(
-            composeRule.onAllNodesWithContentDescription("Đặt lại hành trình")
-                .fetchSemanticsNodes().isEmpty(),
-        )
+        composeRule.onNodeWithContentDescription("Đặt lại hành trình").assert(hasClickAction())
         val nextActions = actionsFor("Bước tiếp theo").map { it.label }
-        assertTrue(
-            "Reset is no longer a TalkBack custom action on the guidance screen",
-            nextActions.none { it == "Đặt lại hành trình" },
-        )
+        assertFalse(nextActions.any { it == "Đặt lại hành trình" })
         assertTrue(
             "Báo đoạn bị chặn must be reachable from the first control",
             nextActions.any { it == "Báo đoạn bị chặn" },
         )
+    }
+
+    @Test
+    fun `reset stays available through all reroute pauses without touch exploration`() {
+        setAccessibilityState(touchExplorationEnabled = false, serviceEnabled = true)
+        val phase = androidx.compose.runtime.mutableStateOf(BlockagePhase.SEARCHING)
+        var resets = 0
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = threeSteps,
+                currentStepIndex = 1,
+                onPreviousStep = {},
+                onNextStep = {},
+                onCompleteJourney = {},
+                onResetRoute = { resets++ },
+                onBack = {},
+                blockage = BlockageReport(
+                    phase = phase.value,
+                    landmarkName = "Đầu bồn cây trái",
+                    reportedEdgeId = "E05",
+                    previousRoute = previousRouteFixture,
+                    previousProgress = 1,
+                    requestId = 1,
+                ),
+            )
+        }
+
+        for (paused in listOf(BlockagePhase.SEARCHING, BlockagePhase.CONFIRM_LOCATION,
+            BlockagePhase.NO_ROUTE, BlockagePhase.ERROR)) {
+            composeRule.runOnIdle { phase.value = paused }
+            composeRule.onNodeWithContentDescription("Đặt lại hành trình")
+                .assert(hasClickAction()).performClick()
+            composeRule.onNodeWithText("Đặt lại hành trình?").assertExists()
+            composeRule.onNodeWithText(
+                RuntimeEnvironment.getApplication().getString(R.string.reset_route_cancel),
+            ).performClick()
+            composeRule.onNodeWithText("Đặt lại hành trình?").assertDoesNotExist()
+        }
+        composeRule.onNodeWithContentDescription("Đặt lại hành trình").performClick()
+        composeRule.onNodeWithText(
+            RuntimeEnvironment.getApplication().getString(R.string.reset_route_confirm),
+        ).performClick()
+        composeRule.runOnIdle { assertEquals(1, resets) }
     }
 
     @Test
@@ -215,6 +253,27 @@ class StepGuidanceAccessibilityTest {
             composeRule.onAllNodesWithText("Đi thẳng đến thư viện")
                 .fetchSemanticsNodes().isEmpty(),
         )
+    }
+
+    @Test
+    fun `accessible reset control opens the existing confirmation dialog`() {
+        setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
+        composeRule.setContent {
+            StepGuidanceScreen(
+                destinationPoi = destination,
+                steps = steps,
+                currentStepIndex = 0,
+                onPreviousStep = {},
+                onNextStep = {},
+                onCompleteJourney = {},
+                onResetRoute = {},
+                onBack = {},
+            )
+        }
+
+        composeRule.onNodeWithContentDescription("Đặt lại hành trình").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Đặt lại hành trình?").assertExists()
     }
 
     @Test
@@ -282,15 +341,11 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        // The reset affordance is the unmistakable close icon in the header. It is
-        // deliberately kept out of the semantics tree, so it is activated by
-        // position: 24dp column padding + half of the 48dp icon from the right,
-        // 16dp column padding + 8dp header padding + half of the icon from the top.
-        val rootSize = composeRule.onRoot().fetchSemanticsNode().size
-        composeRule.onRoot().performTouchInput {
-            down(Offset(rootSize.width - 48f, 48f))
-            up()
-        }
+        composeRule.onNodeWithContentDescription("Đặt lại hành trình")
+            .performTouchInput {
+                down(center)
+                up()
+            }
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Đặt lại hành trình?").assertExists()
     }
@@ -316,7 +371,7 @@ class StepGuidanceAccessibilityTest {
         val announcement = liveRegionText()
         assertTrue(announcement.contains("Bước thứ nhất trên hai bước."))
         assertTrue(announcement.contains("Đi thẳng đến thư viện"))
-        assertTrue(announcement.contains("Khoảng 12 mét"))
+        assertFalse(announcement.contains("Khoảng 12 mét"))
         assertEquals(
             1,
             composeRule.onAllNodes(
@@ -412,7 +467,7 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `final step instruction summary includes step number distance and final notice`() {
+    fun `final step instruction summary omits distance until controlled test mode exists`() {
         composeRule.setContent {
             StepGuidanceScreen(
                 destinationPoi = destination,
@@ -428,7 +483,7 @@ class StepGuidanceAccessibilityTest {
 
         val announcement = liveRegionText()
         assertTrue(announcement.contains("Bước thứ ba trên ba bước."))
-        assertTrue(announcement.contains("Khoảng 12 mét"))
+        assertFalse(announcement.contains("Khoảng 12 mét"))
         assertTrue(announcement.contains("Đây là bước cuối cùng."))
         assertFalse(announcement.contains("Bạn đã đến đích"))
     }
@@ -438,6 +493,7 @@ class StepGuidanceAccessibilityTest {
         composeRule.setContent {
             JourneyCompleteScreen(
                 destinationPoi = destination,
+                totalSteps = 3,
                 onStartNewJourney = {},
                 onBack = {},
             )
@@ -450,13 +506,13 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `completion exposes new journey and exit app actions in order`() {
+    fun `completion exposes new journey and exit in order`() {
         composeRule.setContent {
             JourneyCompleteScreen(
                 destinationPoi = destination,
+                totalSteps = 3,
                 onStartNewJourney = {},
                 onBack = {},
-                onExitApp = {},
             )
         }
 
@@ -473,7 +529,7 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `next is first, previous second, then repeat and block in accessibility order`() {
+    fun `step buttons keep their semantic order and reset traverses later`() {
         setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
 
         composeRule.setContent {
@@ -489,7 +545,9 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        val actions = clickableLabels()
+        val actions = clickableLabels().filterNot { it == "Đặt lại hành trình" }
+        composeRule.onNodeWithContentDescription("Đặt lại hành trình")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 1f))
         assertEquals(4, actions.size)
         assertTrue(actions[0].contains("Bước tiếp theo"))
         assertTrue(actions[1].contains("Bước trước"))
@@ -1169,17 +1227,51 @@ class StepGuidanceAccessibilityTest {
 
         composeRule.onNodeWithText(accessibilityHint).assertExists()
         composeRule.onNodeWithText("Bước tiếp theo").assertIsEnabled()
+        composeRule.onNodeWithContentDescription("Đặt lại hành trình")
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus))
         composeRule.onRoot().performTouchInput { swipeLeft() }
         composeRule.waitForIdle()
         assertEquals(0, stepIndex)
     }
 
     @Test
-    fun `surveyed provenance suppresses distance in guidance announcement and visual state`() {
+    fun `distance requires explicit controlled synthetic test mode and finite positive totals`() {
         assertFalse(shouldShowStepDistance(distanceM = 12.0, provenance = "surveyed"))
         assertFalse(shouldShowStepDistance(distanceM = 0.0, provenance = "synthetic"))
         assertFalse(shouldShowStepDistance(distanceM = Double.NaN, provenance = "synthetic"))
-        assertTrue(shouldShowStepDistance(distanceM = 12.0, provenance = "synthetic"))
+        assertFalse(shouldShowStepDistance(distanceM = 12.0, provenance = "synthetic"))
+        assertTrue(
+            shouldShowStepDistance(
+                distanceM = 12.0,
+                provenance = "synthetic",
+                totalDistanceM = 30.0,
+                controlledTestMode = true,
+            ),
+        )
+        assertFalse(
+            shouldShowStepDistance(
+                distanceM = 12.0,
+                provenance = "surveyed",
+                totalDistanceM = 30.0,
+                controlledTestMode = true,
+            ),
+        )
+        assertFalse(
+            shouldShowStepDistance(
+                distanceM = 12.0,
+                provenance = "synthetic",
+                totalDistanceM = 0.0,
+                controlledTestMode = true,
+            ),
+        )
+        assertFalse(
+            shouldShowStepDistance(
+                distanceM = Double.POSITIVE_INFINITY,
+                provenance = "synthetic",
+                totalDistanceM = 30.0,
+                controlledTestMode = true,
+            ),
+        )
 
         composeRule.setContent {
             StepGuidanceScreen(

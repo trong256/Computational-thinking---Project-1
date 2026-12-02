@@ -54,7 +54,7 @@ import com.hcmus.campusnav.state.JourneyViewModel
  * branding screen; this composable starts directly at the origin input.
  */
 enum class VoiceNavScreen {
-    ORIGIN_VOICE,       // "Bạn đang ở đâu?" (Voice-first input)
+    ORIGIN_VOICE,       // "Bạn muốn xuất phát từ đâu?" (Voice-first input)
     DESTINATION_VOICE,  // "Bạn muốn đến đâu?" (Voice-first input)
     ROUTE_CONFIRMATION, // Route overview & confirmation
     STEP_GUIDANCE,      // Turn-by-turn guidance
@@ -91,7 +91,6 @@ private fun isDestinationToRouteMorph(
 @Composable
 fun CampusNavApp(
     viewModel: JourneyViewModel,
-    showReadyStatusOnConfirmation: Boolean = false,
     speechRecognizerFactory: ((Context) -> VoiceSpeechSession)? = null,
     onExitApp: () -> Unit = {},
 ) {
@@ -358,11 +357,6 @@ fun CampusNavApp(
                                                 },
                                                 routeOriginId = state.route?.originId,
                                                 routeDestinationId = state.route?.destinationId,
-                                                canRetryRoute = state.canRetryRoute,
-                                                onRetryRoute = {
-                                                    if (isActive) viewModel.findRoute()
-                                                },
-                                                showReadyStatus = showReadyStatusOnConfirmation,
                                                 isActive = isActive,
                                             )
                                         }
@@ -398,7 +392,6 @@ fun CampusNavApp(
                                                         currentScreen = VoiceNavScreen.ROUTE_CONFIRMATION
                                                     }
                                                 },
-                                                dataLabel = state.dataLabel,
                                                 provenance = state.provenance,
                                             )
                                         }
@@ -406,6 +399,8 @@ fun CampusNavApp(
                                         VoiceNavScreen.JOURNEY_COMPLETE -> {
                                             JourneyCompleteScreen(
                                                 destinationPoi = state.destinationPoi,
+                                                totalSteps = state.totalSteps,
+                                                onExitApp = { if (isActive) onExitApp() },
                                                 onStartNewJourney = {
                                                     if (isActive) {
                                                         viewModel.resetRoute()
@@ -419,11 +414,6 @@ fun CampusNavApp(
                                                     }
                                                 },
                                                 isActive = isActive,
-                                                onExitApp = {
-                                                    if (isActive) {
-                                                        onExitApp()
-                                                    }
-                                                },
                                             )
                                         }
                                     }
