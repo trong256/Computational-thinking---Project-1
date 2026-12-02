@@ -38,7 +38,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -86,16 +85,9 @@ fun RouteConfirmationScreen(
     val originName = originPoi?.nameVi ?: stringResource(R.string.route_origin_label)
     val destName = destinationPoi?.nameVi ?: stringResource(R.string.route_destination_label)
 
-    val originDescription = stringResource(R.string.route_origin_description, originName)
-    val destinationDescription = stringResource(R.string.route_destination_description, destName)
-    val routeSummaryDescription = "$originDescription. $destinationDescription"
     val startDescription = stringResource(R.string.start_navigation_description, originName, destName)
     val chooseAgainDescription = stringResource(R.string.choose_again_description)
-    val paneTitleText = stringResource(
-        R.string.route_confirmation_pane_title,
-        originName,
-        destName,
-    )
+    val paneTitleText = stringResource(R.string.route_confirmation_title)
 
     val hasValidEndpoints = originPoi != null &&
         destinationPoi != null &&
@@ -149,8 +141,9 @@ fun RouteConfirmationScreen(
                 titleSemantics = false,
             )
 
-            // Scrollable context area is composed before the bottom actions so
-            // TalkBack traverses endpoints and any loading or error status first.
+            // Visual route summary stays decorative for TalkBack because the primary
+            // Start action already announces both endpoints ("Bắt đầu từ X đến Y"),
+            // allowing initial TalkBack focus to land directly on Start without repetition.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -160,15 +153,12 @@ fun RouteConfirmationScreen(
                     .verticalScroll(scrollState)
                     .padding(top = 20.dp),
             ) {
-                // One coherent route-summary node.
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clearAndSetSemantics {
-                            contentDescription = routeSummaryDescription
-                        },
+                        .clearAndSetSemantics { },
                 ) {
                     Surface(
                         shape = MaterialTheme.shapes.large,
@@ -184,7 +174,6 @@ fun RouteConfirmationScreen(
                                 iconRes = R.drawable.ic_origin_marker,
                                 label = stringResource(R.string.route_origin_label),
                                 name = originName,
-                                description = originDescription,
                             )
 
                             // Route connector vertical line
@@ -200,7 +189,6 @@ fun RouteConfirmationScreen(
                                 iconRes = R.drawable.ic_dest_marker,
                                 label = stringResource(R.string.route_destination_label),
                                 name = destName,
-                                description = destinationDescription,
                                 nameModifier = if (destinationPoi != null) {
                                     Modifier.sharedPoiNameBounds(
                                         sharedScope = navSharedScope,
@@ -299,15 +287,12 @@ private fun RouteEndpointRow(
     iconRes: Int,
     label: String,
     name: String,
-    description: String,
     nameModifier: Modifier = Modifier,
 ) {
     val palette = MaterialTheme.voicePalette
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = description },
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

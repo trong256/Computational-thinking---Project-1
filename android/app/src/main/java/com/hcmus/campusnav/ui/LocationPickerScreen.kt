@@ -66,13 +66,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -90,7 +89,7 @@ import com.hcmus.campusnav.state.EngineStatus
  * Activating a POI replaces the long list with a dedicated confirmation state.
  * The confirmation action is the first accessible node in that state, so a
  * TalkBack user reaches it without traversing the remaining POIs. The selected
- * name and zone are carried by the confirmation action itself, which avoids a
+ * place name is carried by the confirmation action itself, which avoids a
  * separate live announcement followed by the same information on focus.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -224,7 +223,6 @@ fun LocationPickerScreen(
                     .fillMaxSize()
                     .padding(horizontal = 24.dp, vertical = 16.dp),
             ) {
-                if (confirmationPoi == null) VoiceNavBackButton(enabled = isActive)
                 VoiceNavHeader(
                     title = if (confirmationPoi == null) titleText else stringResource(R.string.selected_poi_heading),
                     titleSemantics = confirmationPoi == null,
@@ -411,7 +409,10 @@ fun LocationPickerScreen(
                                             state = listState,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .fillMaxWidth(),
+                                                .fillMaxWidth()
+                                                .semantics {
+                                                    collectionInfo = CollectionInfo(rowCount = 0, columnCount = 0)
+                                                },
                                             contentPadding = PaddingValues(bottom = 16.dp),
                                             verticalArrangement = Arrangement.Top,
                                         ) {
@@ -469,8 +470,6 @@ fun LocationPickerScreen(
                                                         .fillMaxWidth()
                                                         .heightIn(min = 60.dp)
                                                         .semantics {
-                                                            role = Role.RadioButton
-                                                            selected = isSelected
                                                             contentDescription = accessibleName
                                                         },
                                                 ) {
@@ -552,6 +551,8 @@ fun LocationPickerScreen(
                                         }
                                     }
                                 }
+                                Spacer(Modifier.height(12.dp))
+                                VoiceNavBackButton(enabled = isPanelActive)
                             }
                         }
                     }
@@ -665,15 +666,7 @@ private fun SelectedPoiConfirmation(
             onClick = onConfirm,
             enabled = canConfirm && !isUnavailable,
             isPrimary = true,
-            contentDescription = if (poi.zone.isNotBlank()) {
-                stringResource(
-                    R.string.confirm_point_zone_description,
-                    poi.nameVi,
-                    poi.zone,
-                )
-            } else {
-                stringResource(R.string.confirm_point_description, poi.nameVi)
-            },
+            contentDescription = stringResource(R.string.confirm_point_description, poi.nameVi),
         )
 
         Spacer(Modifier.height(12.dp))

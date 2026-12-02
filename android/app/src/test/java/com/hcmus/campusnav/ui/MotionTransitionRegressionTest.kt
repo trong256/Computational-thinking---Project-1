@@ -14,10 +14,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -297,7 +297,8 @@ class MotionTransitionRegressionTest {
         assertEquals(savedOffset, listState.firstVisibleItemScrollOffset)
         composeRule.onNodeWithContentDescription("Bồn cây trước Tòa B. Đã chọn")
             .assertExists()
-            .assertIsSelected()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Role))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
 
         // Tap again and use system Back -> still preserves scroll position and searchQuery.
         composeRule.onNodeWithContentDescription("Bồn cây trước Tòa B. Đã chọn").performClick()
@@ -347,10 +348,9 @@ class MotionTransitionRegressionTest {
         composeRule.onNodeWithText(app.getString(R.string.confirm_point_action)).performClick()
         composeRule.waitForIdle()
 
-        val originDesc = app.getString(R.string.route_origin_description, "Cổng phụ trái")
-        val destDesc = app.getString(R.string.route_destination_description, "Bồn cây trước Tòa B")
-        composeRule.onNodeWithContentDescription("$originDesc. $destDesc").assertExists()
-        composeRule.onNodeWithText(app.getString(R.string.start_navigation_action)).assertIsEnabled()
+        composeRule.onNodeWithContentDescription(
+            app.getString(R.string.start_navigation_description, "Cổng phụ trái", "Bồn cây trước Tòa B"),
+        ).assertExists().assertIsEnabled()
     }
 
     @Test
@@ -417,9 +417,9 @@ class MotionTransitionRegressionTest {
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
 
-        val originDesc = app.getString(R.string.route_origin_description, "Cổng phụ trái")
-        val destDesc = app.getString(R.string.route_destination_description, "Bồn cây trước Tòa B")
-        composeRule.onNodeWithContentDescription("$originDesc. $destDesc").assertExists()
+        composeRule.onNodeWithContentDescription(
+            app.getString(R.string.start_navigation_description, "Cổng phụ trái", "Bồn cây trước Tòa B"),
+        ).assertExists()
         assertEquals(RouteReadiness.READY, viewModel.state.value.routeReadiness)
 
         // Exiting ROUTE_CONFIRMATION via "Chọn lại lộ trình" keeps destination snapshot during exit fade.
@@ -434,7 +434,11 @@ class MotionTransitionRegressionTest {
 
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.where_do_you_want_to_go)).assertExists()
+        val destVoicePane = "${app.getString(R.string.where_do_you_want_to_go)} ${app.getString(R.string.tap_to_speak_dest)}"
+        composeRule.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, destVoicePane),
+            useUnmergedTree = true,
+        ).assertExists()
     }
 
     @Test
@@ -492,7 +496,11 @@ class MotionTransitionRegressionTest {
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(app.getString(R.string.where_do_you_want_to_go)).assertExists()
+        val destVoicePane = "${app.getString(R.string.where_do_you_want_to_go)} ${app.getString(R.string.tap_to_speak_dest)}"
+        composeRule.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, destVoicePane),
+            useUnmergedTree = true,
+        ).assertExists()
 
         // List picker immediate settle with reduced motion + fontScale 2.0f.
         composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).performClick()
@@ -578,7 +586,7 @@ class MotionTransitionRegressionTest {
             useUnmergedTree = true,
         ).fetchSemanticsNode()
         val liveText = liveNode.config[SemanticsProperties.Text].joinToString(" ") { it.text }
-        assertTrue(liveText.contains("Bước thứ hai trên hai bước."))
+        assertTrue(liveText.startsWith("Tiếp theo."))
         assertTrue(liveText.contains("Rẽ phải bước hai"))
 
         composeRule.mainClock.autoAdvance = true

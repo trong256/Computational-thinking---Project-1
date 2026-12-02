@@ -1,15 +1,17 @@
 package com.hcmus.campusnav.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import com.hcmus.campusnav.R
 import com.hcmus.campusnav.navigation.PoiSummary
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -54,15 +56,23 @@ class JourneyCompleteScreenTest {
     }
 
     @Test
-    fun `completion screen exposes rehearsal completion context and actions`() {
+    fun `completion screen announces completion once via pane title and focuses actions directly`() {
         showScreen()
 
-        composeRule.onNodeWithText("Bạn đã hoàn thành lộ trình").assertIsDisplayed()
+        val paneTitle = composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
+        assertEquals("Bạn đã hoàn thành lộ trình đến Thư viện", paneTitle)
 
-        // On compact screens, the context scrolls above the fixed actions.
-        composeRule.onNodeWithText("Thư viện").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Bạn đã xem hết 3 bước hướng dẫn của hành trình.")
-            .performScrollTo().assertIsDisplayed()
+        // Visual summary texts are excluded from TalkBack traversal so completion is
+        // not repeated after paneTitle.
+        assertTrue(composeRule.onAllNodesWithText("Bạn đã hoàn thành lộ trình").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText("Thư viện").fetchSemanticsNodes().isEmpty())
+        assertTrue(
+            composeRule.onAllNodesWithText("Bạn đã xem hết 3 bước hướng dẫn của hành trình.")
+                .fetchSemanticsNodes().isEmpty(),
+        )
         composeRule.onNodeWithText("Bắt đầu hành trình khác").assertIsDisplayed()
         composeRule.onNodeWithText("Thoát ứng dụng").assertIsDisplayed()
     }
@@ -127,8 +137,8 @@ class JourneyCompleteScreenTest {
         composeRule.waitForIdle()
 
         assertFalse("Cancel must not invoke back callback", backCalled)
-        // Completion content remains visible after cancel.
-        composeRule.onNodeWithText("Bạn đã hoàn thành lộ trình").assertIsDisplayed()
+        // Completion actions remain visible after cancel.
+        composeRule.onNodeWithText("Bắt đầu hành trình khác").assertIsDisplayed()
         composeRule.onNodeWithText(
             RuntimeEnvironment.getApplication().getString(R.string.reset_route_dialog_title),
         ).assertDoesNotExist()

@@ -271,11 +271,6 @@ fun VoiceLocationInputScreen(
         stringResource(R.string.tap_to_speak_dest)
     }
 
-    val paneTitleText = if (target == VoiceInputTarget.ORIGIN) {
-        stringResource(R.string.select_origin_title)
-    } else {
-        stringResource(R.string.select_destination_title)
-    }
     val scrollState = rememberScrollState()
 
     // Startup data loading or failure is surfaced here rather than being
@@ -295,6 +290,13 @@ fun VoiceLocationInputScreen(
     val isCampusDataEmpty = engineStatus == EngineStatus.READY && pois.isEmpty()
     val hasUsablePois = pois.isNotEmpty()
     val showMainInput = engineStatus == EngineStatus.READY && hasUsablePois
+    val paneTitleText = if (showMainInput && !devMode) {
+        "$screenTitle $guideHint"
+    } else if (target == VoiceInputTarget.ORIGIN) {
+        stringResource(R.string.select_origin_title)
+    } else {
+        stringResource(R.string.select_destination_title)
+    }
 
     val recognizedAvailability = if (target == VoiceInputTarget.DESTINATION) {
         recognizedPoi?.let { destinationStatuses[it.id] }
@@ -581,9 +583,6 @@ fun VoiceLocationInputScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            if (target == VoiceInputTarget.DESTINATION) {
-                VoiceNavBackButton(modifier = Modifier.align(Alignment.Start), enabled = isActive)
-            }
             // Center Area: Hero Question, Microphone Button & Guidance States.
             // Vertically scrollable so 200% font scaling and landscape viewports
             // never clip the microphone or recognition confirmation action.
@@ -598,7 +597,9 @@ fun VoiceLocationInputScreen(
                 if (devMode) {
                     VoiceRecognitionDiagnostics(devCandidates, pois)
                 }
-                // Single Hero Question Heading (no duplicate top-bar question).
+                // Single Hero Question Heading (announced with guide hint via paneTitle
+                // when the main voice input is ready so initial TalkBack focus lands
+                // directly on the microphone button).
                 Text(
                     text = if (devMode) "Devmode" else screenTitle,
                     style = MaterialTheme.typography.headlineLarge.copy(
@@ -611,20 +612,33 @@ fun VoiceLocationInputScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .semantics { heading() },
+                        .then(
+                            if (showMainInput && !devMode) {
+                                Modifier.clearAndSetSemantics { }
+                            } else {
+                                Modifier.semantics { heading() }
+                            },
+                        ),
                 )
 
                 if (showMainInput && micState != MicState.RECOGNIZED) {
                     Spacer(Modifier.height(8.dp))
-                    // Static explanatory content: accessible through normal
-                    // traversal, never a live region.
+                    // Visual guidance text; announced with the hero prompt via paneTitle
+                    // so TalkBack enters directly on the microphone button.
                     Text(
                         text = guideHint,
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, lineHeight = 24.sp),
                         color = palette.Muted,
-                        textAlign = TextAlign.Start,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .then(
+                                if (!devMode) {
+                                    Modifier.clearAndSetSemantics { }
+                                } else {
+                                    Modifier
+                                },
+                            ),
                     )
 
                 }
@@ -760,38 +774,44 @@ fun VoiceLocationInputScreen(
                 }
             }
 
-            // Bottom Actions: always-visible list fallback, plus Ghi âm lại on error.
-            if (showMainInput && !devMode) {
+            // Bottom Actions: always-visible list fallback, Ghi âm lại on error,
+            // and Back anchored at the bottom of the destination screen.
+            if ((showMainInput && !devMode) || target == VoiceInputTarget.DESTINATION) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (micState == MicState.ERROR) {
+                    if (showMainInput && !devMode) {
+                        if (micState == MicState.ERROR) {
+                            VoiceNavButton(
+                                text = stringResource(R.string.record_again_action),
+                                onClick = { startRecordAgain() },
+                                isPrimary = true,
+                            )
+                        }
                         VoiceNavButton(
-                            text = stringResource(R.string.record_again_action),
-                            onClick = { startRecordAgain() },
-                            isPrimary = true,
+                            text = stringResource(R.string.choose_from_list),
+                            onClick = {
+                                if (!currentIsActive) return@VoiceNavButton
+                                attemptTracker.invalidate()
+                                sessionHolder.value?.cancel()
+                                ambiguousCandidates = emptyList()
+                                if (micState == MicState.LISTENING ||
+                                    micState == MicState.PROCESSING ||
+                                    micState == MicState.AMBIGUOUS
+                                ) {
+                                    micState = MicState.IDLE
+                                }
+                                currentOnOpenListPicker()
+                            },
+                            isPrimary = false,
+                            contentDescription = stringResource(R.string.choose_from_list_description),
+                            leadingIcon = R.drawable.ic_list,
                         )
                     }
-                    VoiceNavButton(
-                        text = stringResource(R.string.choose_from_list),
-                        onClick = {
-                            if (!currentIsActive) return@VoiceNavButton
-                            attemptTracker.invalidate()
-                            sessionHolder.value?.cancel()
-                            ambiguousCandidates = emptyList()
-                            if (micState == MicState.LISTENING ||
-                                micState == MicState.PROCESSING ||
-                                micState == MicState.AMBIGUOUS
-                            ) {
-                                micState = MicState.IDLE
-                            }
-                            currentOnOpenListPicker()
-                        },
-                        isPrimary = false,
-                        contentDescription = stringResource(R.string.choose_from_list_description),
-                        leadingIcon = R.drawable.ic_list,
-                    )
+                    if (target == VoiceInputTarget.DESTINATION) {
+                        VoiceNavBackButton(enabled = isActive)
+                    }
                     Spacer(Modifier.height(8.dp))
                 }
             }
@@ -997,13 +1017,6 @@ internal fun RecognizedPlaceConfirmation(
                             Modifier
                         },
                     )
-                    if (poi.zone.isNotBlank()) {
-                        Text(
-                            text = poi.zone,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = palette.Muted,
-                        )
-                    }
                 }
             }
         }
@@ -1020,13 +1033,8 @@ internal fun RecognizedPlaceConfirmation(
     }
 }
 
-internal fun recognizedPlaceStatusMessage(context: Context, poi: PoiSummary): String {
-    return if (poi.zone.isNotBlank()) {
-        context.getString(R.string.voice_match_confirmed_zone_action, poi.nameVi, poi.zone)
-    } else {
-        context.getString(R.string.voice_match_confirmed_action, poi.nameVi)
-    }
-}
+internal fun recognizedPlaceStatusMessage(context: Context, poi: PoiSummary): String =
+    context.getString(R.string.voice_match_confirmed_action, poi.nameVi)
 
 private fun VoiceFailure.messageRes(): Int = when (this) {
     VoiceFailure.PERMISSION_DENIED -> R.string.voice_permission_denied

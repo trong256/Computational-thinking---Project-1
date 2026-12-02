@@ -88,25 +88,30 @@ class RouteConfirmationAccessibilityTest {
             }
 
     @Test
-    fun `context is read before actions in accessibility order`() {
+    fun `start button is the first accessible focus target without repeating route summary`() {
         showScreen(RouteReadiness.READY)
 
         val app = RuntimeEnvironment.getApplication()
-        val originDescription = app.getString(
-            R.string.route_origin_description,
-            origin.nameVi,
+        val paneTitle = composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
+        assertEquals(app.getString(R.string.route_confirmation_title), paneTitle)
+
+        // Visual summary card does not create an extra stop before Start.
+        val originDescription = app.getString(R.string.route_origin_description, origin.nameVi)
+        val destinationDescription = app.getString(R.string.route_destination_description, destination.nameVi)
+        assertTrue(
+            composeRule.onAllNodesWithContentDescription("$originDescription. $destinationDescription")
+                .fetchSemanticsNodes().isEmpty(),
         )
-        val destinationDescription = app.getString(
-            R.string.route_destination_description,
-            destination.nameVi,
-        )
-        composeRule.onNodeWithContentDescription(
-            "$originDescription. $destinationDescription",
-        ).assertExists()
 
         val actions = clickableLabels()
         assertEquals(2, actions.size)
-        assertTrue(actions[0].contains("Bắt đầu"))
+        assertEquals(
+            app.getString(R.string.start_navigation_description, origin.nameVi, destination.nameVi),
+            actions[0],
+        )
         assertTrue(actions[1].contains("Chọn lại lộ trình"))
     }
 
@@ -135,16 +140,8 @@ class RouteConfirmationAccessibilityTest {
 
         composeRule.onNodeWithText("Tuyến đường đã sẵn sàng.").assertDoesNotExist()
         val app = RuntimeEnvironment.getApplication()
-        val originDescription = app.getString(
-            R.string.route_origin_description,
-            origin.nameVi,
-        )
-        val destinationDescription = app.getString(
-            R.string.route_destination_description,
-            destination.nameVi,
-        )
         composeRule.onNodeWithContentDescription(
-            "$originDescription. $destinationDescription",
+            app.getString(R.string.start_navigation_description, origin.nameVi, destination.nameVi),
         ).assertExists()
         composeRule.onNodeWithText("Bắt đầu")
             .assertIsEnabled()
@@ -154,28 +151,22 @@ class RouteConfirmationAccessibilityTest {
     }
 
     @Test
-    fun `route summary is one accessible group while start remains independent`() {
+    fun `route endpoints are announced once on the start action without duplicate summary nodes`() {
         showScreen(RouteReadiness.READY)
         val app = RuntimeEnvironment.getApplication()
-        val originDescription = app.getString(
-            R.string.route_origin_description,
+        val startDesc = app.getString(
+            R.string.start_navigation_description,
             origin.nameVi,
-        )
-        val destinationDescription = app.getString(
-            R.string.route_destination_description,
             destination.nameVi,
         )
 
-        composeRule.onNodeWithContentDescription(
-            "$originDescription. $destinationDescription",
-        ).assertExists()
+        composeRule.onNodeWithContentDescription(startDesc).assertExists().assertIsEnabled()
         assertTrue(
             composeRule.onAllNodesWithText(origin.nameVi).fetchSemanticsNodes().isEmpty(),
         )
         assertTrue(
             composeRule.onAllNodesWithText(destination.nameVi).fetchSemanticsNodes().isEmpty(),
         )
-        composeRule.onNodeWithText("Bắt đầu").assertIsEnabled()
     }
 
     @Test

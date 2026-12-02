@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,6 +17,7 @@ import com.hcmus.campusnav.R
 import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.state.EngineStatus
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -70,28 +72,47 @@ class VoiceScreenAccessibilityTest {
         }
     }
 
+    private fun clickableLabels(): List<String> =
+        composeRule.onAllNodes(hasClickAction())
+            .fetchSemanticsNodes()
+            .map { node ->
+                val description = node.config
+                    .getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+                    .joinToString(" ")
+                description.ifBlank {
+                    node.config
+                        .getOrElse(SemanticsProperties.Text) { emptyList() }
+                        .joinToString(" ") { it.text }
+                }
+            }
+
     @Test
-    fun `origin screen presents accessible onboarding`() {
+    fun `origin screen announces prompt and guide hint via pane title and focuses mic first`() {
         val app = RuntimeEnvironment.getApplication()
         val instruction = app.getString(R.string.tap_to_speak_origin)
         val title = app.getString(R.string.where_are_you)
         showOrigin()
         composeRule.onNodeWithText(app.getString(R.string.rehearsal_purpose_subtitle)).assertDoesNotExist()
 
-        composeRule.onNodeWithText(instruction)
-            .assertExists()
-            .assert(
-                SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion),
-            )
-        assertEquals(
-            1,
-            composeRule.onAllNodesWithText(title).fetchSemanticsNodes().size,
-        )
+        val paneTitle = composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
+        assertEquals("$title $instruction", paneTitle)
+
+        // Hero title and guide hint are read automatically via paneTitle so TalkBack
+        // does not require extra swipes before reaching the microphone button.
+        assertTrue(composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText(instruction).fetchSemanticsNodes().isEmpty())
+
+        val actions = clickableLabels()
+        assertEquals(app.getString(R.string.mic_button_desc), actions.first())
     }
 
     @Test
     fun `static onboarding stays non-live and appears only when data is ready`() {
         val app = RuntimeEnvironment.getApplication()
+        val title = app.getString(R.string.where_are_you)
         val instruction = app.getString(R.string.tap_to_speak_origin)
         val loading = app.getString(R.string.voice_engine_loading)
         val engineStatus = mutableStateOf(EngineStatus.STARTING)
@@ -114,6 +135,13 @@ class VoiceScreenAccessibilityTest {
         assertTrue(
             composeRule.onAllNodesWithText(instruction).fetchSemanticsNodes().isEmpty(),
         )
+        assertEquals(
+            app.getString(R.string.select_origin_title),
+            composeRule.onNode(
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+                useUnmergedTree = true,
+            ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle],
+        )
         composeRule.onNodeWithText(loading)
             .assertExists()
             .assert(
@@ -126,16 +154,17 @@ class VoiceScreenAccessibilityTest {
         composeRule.runOnIdle { engineStatus.value = EngineStatus.READY }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(instruction)
-            .assertExists()
-            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
         assertEquals(
-            1,
-            composeRule.onAllNodesWithText(instruction).fetchSemanticsNodes().size,
+            "$title $instruction",
+            composeRule.onNode(
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+                useUnmergedTree = true,
+            ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle],
         )
         assertTrue(
             composeRule.onAllNodesWithText(loading).fetchSemanticsNodes().isEmpty(),
         )
+        assertEquals(app.getString(R.string.mic_button_desc), clickableLabels().first())
     }
 
     @Test
@@ -153,9 +182,10 @@ class VoiceScreenAccessibilityTest {
     }
 
     @Test
-    fun `destination screen keeps origin in state without repeating it visually`() {
-        val instruction = RuntimeEnvironment.getApplication()
-            .getString(R.string.tap_to_speak_dest)
+    fun `destination screen focuses mic first and places back at bottom without repeating origin`() {
+        val app = RuntimeEnvironment.getApplication()
+        val title = app.getString(R.string.where_do_you_want_to_go)
+        val instruction = app.getString(R.string.tap_to_speak_dest)
 
         composeRule.setContent {
             VoiceNavigatorTheme {
@@ -171,15 +201,26 @@ class VoiceScreenAccessibilityTest {
             }
         }
 
-        composeRule.onNodeWithText(instruction).assertExists()
+        val paneTitle = composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
+        assertEquals("$title $instruction", paneTitle)
         assertTrue(
             composeRule.onAllNodesWithText(origin.nameVi).fetchSemanticsNodes().isEmpty(),
         )
-        assertEquals(
-            1,
-            composeRule.onAllNodesWithText(
-                RuntimeEnvironment.getApplication().getString(R.string.where_do_you_want_to_go),
-            ).fetchSemanticsNodes().size,
+
+        val actions = clickableLabels()
+        assertEquals(app.getString(R.string.mic_button_desc), actions.first())
+        assertEquals(app.getString(R.string.navigate_back), actions.last())
+
+        val listBounds = composeRule.onNodeWithText(app.getString(R.string.choose_from_list))
+            .fetchSemanticsNode().boundsInRoot
+        val backBounds = composeRule.onNodeWithContentDescription(app.getString(R.string.navigate_back))
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Back button must be positioned below the list fallback button at the bottom of the screen",
+            backBounds.top >= listBounds.bottom,
         )
     }
 
@@ -283,19 +324,19 @@ class VoiceScreenAccessibilityTest {
     }
 
     @Test
-    fun `recognized place status includes place zone and confirmation cue`() {
+    fun `recognized place status announces place name without zone and includes confirmation cue`() {
         val message = recognizedPlaceStatusMessage(
             RuntimeEnvironment.getApplication(),
             destination,
         )
 
         assertTrue(message.contains(destination.nameVi))
-        assertTrue(message.contains(destination.zone))
+        assertFalse(message.contains(destination.zone))
         assertTrue(message.contains("Dùng điểm này"))
     }
 
     @Test
-    fun `origin and destination voice screens keep pane title distinct from hero heading`() {
+    fun `origin voice screen announces hero prompt and guide hint in pane title`() {
         val app = RuntimeEnvironment.getApplication()
         showOrigin()
 
@@ -303,7 +344,10 @@ class VoiceScreenAccessibilityTest {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
             useUnmergedTree = true,
         ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
-        assertEquals(app.getString(R.string.select_origin_title), originPane)
+        assertEquals(
+            "${app.getString(R.string.where_are_you)} ${app.getString(R.string.tap_to_speak_origin)}",
+            originPane,
+        )
     }
 
     @Test

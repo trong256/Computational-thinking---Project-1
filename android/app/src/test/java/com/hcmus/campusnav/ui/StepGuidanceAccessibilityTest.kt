@@ -249,10 +249,11 @@ class StepGuidanceAccessibilityTest {
             listOf("Đọc lại bước hiện tại", "Báo đoạn bị chặn"),
             actions.map { it.label },
         )
-        assertTrue(
-            composeRule.onAllNodesWithText("Đi thẳng đến thư viện")
-                .fetchSemanticsNodes().isEmpty(),
-        )
+        val instructionNodes = composeRule
+            .onAllNodesWithText("Đi thẳng đến thư viện", substring = true)
+            .fetchSemanticsNodes()
+        assertEquals(1, instructionNodes.size)
+        assertTrue(SemanticsProperties.LiveRegion in instructionNodes.single().config)
     }
 
     @Test
@@ -369,7 +370,8 @@ class StepGuidanceAccessibilityTest {
         assertEquals("Hướng dẫn đến Thư viện", title)
 
         val announcement = liveRegionText()
-        assertTrue(announcement.contains("Bước thứ nhất trên hai bước."))
+        assertFalse(announcement.contains("Bước thứ"))
+        assertFalse(announcement.startsWith("Tiếp theo."))
         assertTrue(announcement.contains("Đi thẳng đến thư viện"))
         assertFalse(announcement.contains("Khoảng 12 mét"))
         assertEquals(
@@ -451,7 +453,8 @@ class StepGuidanceAccessibilityTest {
         assertEquals("Hướng dẫn đến Thư viện", paneTitle())
 
         val announcement = liveRegionText()
-        assertTrue(announcement.contains("Bước thứ hai trên ba bước."))
+        assertTrue(announcement.startsWith("Tiếp theo."))
+        assertFalse(announcement.contains("Bước thứ"))
         assertTrue(announcement.contains("Rẽ phải tại sảnh"))
         assertFalse(announcement.contains("Đi thẳng đến thư viện"))
         assertFalse(announcement.contains("Đi thẳng đến cổng"))
@@ -482,7 +485,8 @@ class StepGuidanceAccessibilityTest {
         }
 
         val announcement = liveRegionText()
-        assertTrue(announcement.contains("Bước thứ ba trên ba bước."))
+        assertTrue(announcement.startsWith("Tiếp theo."))
+        assertFalse(announcement.contains("Bước thứ"))
         assertFalse(announcement.contains("Khoảng 12 mét"))
         assertTrue(announcement.contains("Đây là bước cuối cùng."))
         assertFalse(announcement.contains("Bạn đã đến đích"))
@@ -499,7 +503,14 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        composeRule.onNodeWithText("Bạn đã hoàn thành lộ trình").assertExists()
+        val title = composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
+        assertEquals("Bạn đã hoàn thành lộ trình đến Thư viện", title)
+        assertTrue(
+            composeRule.onAllNodesWithText("Bạn đã hoàn thành lộ trình").fetchSemanticsNodes().isEmpty(),
+        )
         assertTrue(
             composeRule.onAllNodesWithText("Đây là bước cuối cùng.").fetchSemanticsNodes().isEmpty(),
         )
@@ -520,7 +531,7 @@ class StepGuidanceAccessibilityTest {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
             useUnmergedTree = true,
         ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
-        assertEquals("Bạn đã xem hết lộ trình đến Thư viện", title)
+        assertEquals("Bạn đã hoàn thành lộ trình đến Thư viện", title)
 
         val actions = clickableLabels()
         assertEquals(2, actions.size)
@@ -529,14 +540,14 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `step buttons keep their semantic order and reset traverses later`() {
+    fun `step buttons prioritize next before previous via traversalIndex and reset traverses later`() {
         setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
 
         composeRule.setContent {
             StepGuidanceScreen(
                 destinationPoi = destination,
                 steps = threeSteps,
-                currentStepIndex = 1,
+                currentStepIndex = 0,
                 onPreviousStep = {},
                 onNextStep = {},
                 onCompleteJourney = {},
@@ -545,9 +556,16 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        val actions = clickableLabels().filterNot { it == "Đặt lại hành trình" }
+        composeRule.onNodeWithText("Bước tiếp theo")
+            .assertIsEnabled()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, -1f))
+        composeRule.onNodeWithText("Bước trước")
+            .assertIsNotEnabled()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 0f))
         composeRule.onNodeWithContentDescription("Đặt lại hành trình")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 1f))
+
+        val actions = clickableLabels().filterNot { it == "Đặt lại hành trình" }
         assertEquals(4, actions.size)
         assertTrue(actions[0].contains("Bước tiếp theo"))
         assertTrue(actions[1].contains("Bước trước"))
@@ -573,7 +591,8 @@ class StepGuidanceAccessibilityTest {
         }
 
         val initialAnnouncement = liveRegionText()
-        assertTrue(initialAnnouncement.contains("Bước thứ ba trên ba bước."))
+        assertTrue(initialAnnouncement.startsWith("Tiếp theo."))
+        assertFalse(initialAnnouncement.contains("Bước thứ"))
         assertTrue(initialAnnouncement.contains("Đây là bước cuối cùng."))
         assertFalse(initialAnnouncement.contains(".."))
 
@@ -581,6 +600,7 @@ class StepGuidanceAccessibilityTest {
         composeRule.waitForIdle()
         val repeated = liveRegionText()
         assertTrue(repeated.startsWith("Đọc lại."))
+        assertFalse(repeated.contains("Tiếp theo."))
         assertTrue(repeated.contains("Đây là bước cuối cùng."))
     }
 
@@ -689,16 +709,17 @@ class StepGuidanceAccessibilityTest {
         }
 
         assertEquals("Hướng dẫn đến Thư viện", paneTitle())
-        assertTrue(liveRegionText().contains("Bước thứ nhất trên ba bước."))
+        assertEquals("Đi thẳng đến thư viện", liveRegionText())
 
         composeRule.onNodeWithText("Bước tiếp theo").performClick()
         composeRule.waitForIdle()
 
         assertEquals("Hướng dẫn đến Thư viện", paneTitle())
         val announcement = liveRegionText()
-        assertTrue(announcement.contains("Bước thứ hai trên ba bước."))
+        assertTrue(announcement.startsWith("Tiếp theo."))
+        assertFalse(announcement.contains("Bước thứ"))
         assertTrue(announcement.contains("Rẽ phải tại sảnh"))
-        assertFalse(announcement.contains("Bước thứ nhất trên ba bước."))
+        assertFalse(announcement.contains("Đi thẳng đến thư viện"))
         assertEquals(
             1,
             composeRule.onAllNodes(
@@ -902,7 +923,7 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `step progress is carried by the live region and not a separate traversal stop`() {
+    fun `step progress is not a separate traversal stop and spoken announcement omits step ordinals`() {
         composeRule.setContent {
             StepGuidanceScreen(
                 destinationPoi = destination,
@@ -916,7 +937,9 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        assertTrue(liveRegionText().contains("Bước thứ hai trên ba bước."))
+        val announcement = liveRegionText()
+        assertTrue(announcement.startsWith("Tiếp theo."))
+        assertFalse(announcement.contains("Bước thứ"))
         assertTrue(
             composeRule.onAllNodesWithContentDescription("Bước 2 trên 3")
                 .fetchSemanticsNodes().isEmpty(),
@@ -927,13 +950,10 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `spoken step announcement spells Vietnamese ordinals and attaches vi-VN locale span`() {
-        assertEquals("Bước thứ nhất trên bảy bước.", formatVietnameseStepAnnouncement(1, 7))
-        assertEquals("Bước thứ hai trên bảy bước.", formatVietnameseStepAnnouncement(2, 7))
-        assertEquals("Bước thứ ba trên bảy bước.", formatVietnameseStepAnnouncement(3, 7))
-        assertEquals("Bước thứ tư trên bảy bước.", formatVietnameseStepAnnouncement(4, 7))
-        assertEquals("Bước thứ năm trên mười hai bước.", formatVietnameseStepAnnouncement(5, 12))
-        assertEquals("Bước thứ mười lăm trên hai mươi mốt bước.", formatVietnameseStepAnnouncement(15, 21))
+    fun `spoken step announcement uses tiep theo without step ordinals and attaches vi-VN locale span`() {
+        assertEquals("bảy", vietnameseCardinal(7))
+        assertEquals("mười lăm", vietnameseCardinal(15))
+        assertEquals("hai mươi mốt", vietnameseCardinal(21))
 
         composeRule.setContent {
             StepGuidanceScreen(
@@ -953,7 +973,8 @@ class StepGuidanceAccessibilityTest {
             useUnmergedTree = true,
         ).fetchSemanticsNode()
         val annotated = liveNode.config[SemanticsProperties.Text].single()
-        assertTrue(annotated.text.contains("Bước thứ ba trên ba bước."))
+        assertTrue(annotated.text.startsWith("Tiếp theo."))
+        assertFalse(annotated.text.contains("Bước thứ"))
         assertTrue(
             annotated.spanStyles.any { span ->
                 span.item.localeList?.localeList?.any { it.toLanguageTag() == "vi-VN" } == true

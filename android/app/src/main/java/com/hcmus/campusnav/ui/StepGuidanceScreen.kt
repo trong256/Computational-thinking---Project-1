@@ -190,9 +190,7 @@ fun StepGuidanceScreen(
     val currentLandmarkText = currentStep.landmarkTexts
         .filter { it.isNotBlank() }
         .joinToString(", ")
-    val currentStepSummary = buildString {
-        append(formatVietnameseStepAnnouncement(safeIndex + 1, totalSteps))
-        append(' ')
+    val currentStepBody = buildString {
         append(currentInstruction.trimEnd())
         if (showCurrentDistance && currentDistanceMeters > 0) {
             if (!endsWith('.')) append('.')
@@ -219,7 +217,8 @@ fun StepGuidanceScreen(
     val paneTitleText = stringResource(R.string.guidance_pane_title, destTitle)
 
     // Repeating the instruction toggles a short prefix so the live-region value
-    // changes and is announced again.
+    // changes and is announced again. Subsequent steps use a concise "Tiếp theo."
+    // transition instead of reciting step ordinals.
     var repeatAnnouncement by remember(safeIndex) { mutableStateOf(false) }
     var includeChangeNotice by rememberSaveable(blockage?.requestId) { mutableStateOf(true) }
     val stepAnnouncementText = pausedMessage ?: buildString {
@@ -230,8 +229,11 @@ fun StepGuidanceScreen(
         if (repeatAnnouncement) {
             append(stringResource(R.string.guidance_repeat_prefix))
             append(' ')
+        } else if (safeIndex > 0) {
+            append(stringResource(R.string.guidance_next_step_prefix))
+            append(' ')
         }
-        append(currentStepSummary)
+        append(currentStepBody)
     }
 
     // Completion is only possible from the final step when it carries an
@@ -450,9 +452,6 @@ fun StepGuidanceScreen(
                 val showDistance = shouldShowStepDistance(step.distanceM, provenance)
                 val distanceMeters = if (showDistance) step.distanceM.toInt() else 0
                 val distanceText = if (showDistance && distanceMeters > 0) "$distanceMeters mét" else ""
-                val landmarkText = step.landmarkTexts
-                    .filter { it.isNotBlank() }
-                    .joinToString(", ")
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -512,17 +511,6 @@ fun StepGuidanceScreen(
                             modifier = Modifier.clearAndSetSemantics { },
                         )
                     }
-
-                    Spacer(Modifier.height(24.dp))
-
-                    // Landmark Card ("Mốc nhận diện")
-                    if (landmarkText.isNotBlank()) {
-                        LandmarkCard(
-                            landmarkText = landmarkText,
-                            // Included in the step announcement instead.
-                            modifier = Modifier.clearAndSetSemantics { },
-                        )
-                    }
                 }
             }
 
@@ -561,10 +549,15 @@ fun StepGuidanceScreen(
                 }
                 VoiceNavButton(text = stringResource(R.string.guidance_block_undo), onClick = onUndoReport, isPrimary = false)
             } else {
-                // Next is composed first and aligned to the visual end, so it
-                // is the first accessibility control while Previous remains on
-                // the left visually.
-                Box(modifier = Modifier.fillMaxWidth()) {
+                // Next is placed in an explicit traversal group with a lower
+                // traversalIndex than Previous so Android TalkBack's geometry
+                // sorter always focuses Next first even though Previous sits on
+                // the visual left. Previous stays disabled on Step 1.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { isTraversalGroup = true },
+                ) {
                     VoiceNavButton(
                         text = if (canCompleteJourney) {
                             stringResource(R.string.guidance_complete_action)
@@ -580,6 +573,7 @@ fun StepGuidanceScreen(
                             .fillMaxWidth(0.5f)
                             .padding(start = 6.dp)
                             .semantics {
+                                traversalIndex = -1f
                                 customActions = nextActionCustomActions
                             },
                     )
@@ -592,7 +586,10 @@ fun StepGuidanceScreen(
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .fillMaxWidth(0.5f)
-                            .padding(end = 6.dp),
+                            .padding(end = 6.dp)
+                            .semantics {
+                                traversalIndex = 0f
+                            },
                     )
                 }
 
@@ -803,24 +800,6 @@ internal fun shouldShowStepDistance(
         distanceM >= 1.0 &&
         totalDistanceM.isFinite() &&
         totalDistanceM > 0.0
-}
-
-/**
- * Formats step progress into natural Vietnamese words (e.g. "Bước thứ ba trên bảy bước.")
- * so Google TTS / TalkBack never mispronounces bare digits like "Bước 3" as English "BA" ("bi ây").
- */
-internal fun formatVietnameseStepAnnouncement(stepNumber: Int, totalSteps: Int): String {
-    val safeStep = stepNumber.coerceAtLeast(1)
-    val safeTotal = totalSteps.coerceAtLeast(safeStep)
-    return "Bước ${vietnameseStepOrdinal(safeStep)} trên ${vietnameseCardinal(safeTotal)} bước."
-}
-
-internal fun vietnameseStepOrdinal(number: Int): String = when (number) {
-    1 -> "thứ nhất"
-    2 -> "thứ hai"
-    3 -> "thứ ba"
-    4 -> "thứ tư"
-    else -> "thứ ${vietnameseCardinal(number)}"
 }
 
 internal fun vietnameseCardinal(number: Int): String {

@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -94,19 +93,19 @@ fun VoiceNavButton(
     val palette = MaterialTheme.voicePalette
 
     val containerColor = when {
-        !enabled -> palette.Raised
+        !enabled -> palette.Surface.copy(alpha = 0.45f)
         isPrimary -> palette.Accent
         else -> palette.Surface
     }
 
     val contentColor = when {
-        !enabled -> palette.Muted
+        !enabled -> palette.Muted.copy(alpha = 0.5f)
         isPrimary -> palette.OnAccent
         else -> palette.Text
     }
 
     val border = when {
-        !enabled -> BorderStroke(1.dp, palette.BorderDivider)
+        !enabled -> BorderStroke(1.dp, palette.BorderDivider.copy(alpha = 0.5f))
         !isPrimary -> BorderStroke(1.dp, palette.ControlOutline)
         else -> null
     }
@@ -238,18 +237,17 @@ fun VoiceNavBackButton(
     enabled: Boolean = true,
 ) {
     val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    IconButton(
+    val backLabel = stringResource(R.string.navigate_back)
+    VoiceNavButton(
+        text = backLabel,
         onClick = { dispatcher?.onBackPressed() },
+        modifier = modifier,
+        isPrimary = false,
         enabled = enabled && dispatcher != null,
-        modifier = modifier.size(48.dp),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_arrow_back),
-            contentDescription = stringResource(R.string.navigate_back),
-            tint = MaterialTheme.voicePalette.Text,
-            modifier = Modifier.size(26.dp),
-        )
-    }
+        height = 56.dp,
+        contentDescription = backLabel,
+        leadingIcon = R.drawable.ic_arrow_back,
+    )
 }
 
 @Composable

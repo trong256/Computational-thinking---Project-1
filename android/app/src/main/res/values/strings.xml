@@ -61,6 +61,7 @@
     <string name="route_step_count">Số bước di chuyển: %1$d bước</string>
     <string name="journey_arrival_heading">Hoàn thành lộ trình</string>
     <string name="journey_arrival_message">Bạn đã xem hết lộ trình đến %1$s</string>
+    <string name="journey_completed_pane_title">Bạn đã hoàn thành lộ trình đến %1$s</string>
     <string name="journey_completed_title">Bạn đã hoàn thành lộ trình</string>
     <string name="journey_completed_summary">Bạn đã xem hết %1$d bước hướng dẫn của hành trình.</string>
     <string name="arrival_cue_badge">Dấu hiệu đích đến</string>
@@ -118,6 +119,7 @@
     <string name="start_navigation_action">Bắt đầu</string>
     <string name="guidance_title">Hướng dẫn</string>
     <string name="guidance_pane_title">Hướng dẫn đến %1$s</string>
+    <string name="guidance_next_step_prefix">Tiếp theo.</string>
     <string name="guidance_repeat_prefix">Đọc lại.</string>
     <string name="guidance_unavailable_pane_title">Hướng dẫn không khả dụng</string>
     <string name="guidance_unavailable_title">Không thể bắt đầu hướng dẫn</string>

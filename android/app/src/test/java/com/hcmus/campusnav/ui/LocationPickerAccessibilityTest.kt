@@ -3,11 +3,10 @@ package com.hcmus.campusnav.ui
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.view.accessibility.AccessibilityManager
+import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -138,9 +137,8 @@ class LocationPickerAccessibilityTest {
 
     private fun confirmDescription(poi: PoiSummary): String =
         RuntimeEnvironment.getApplication().getString(
-            R.string.confirm_point_zone_description,
+            R.string.confirm_point_description,
             poi.nameVi,
-            poi.zone,
         )
 
     @Test
@@ -270,7 +268,7 @@ class LocationPickerAccessibilityTest {
     }
 
     @Test
-    fun `selected POI zone is preserved in the confirmation action`() {
+    fun `selected POI confirmation announces place name without mentioning zone`() {
         showPicker()
         val description = confirmDescription(destination)
 
@@ -279,10 +277,11 @@ class LocationPickerAccessibilityTest {
 
         composeRule.onNodeWithContentDescription(description)
             .assertExists()
-            .assert(SemanticsMatcher("keeps the zone") { node ->
-                node.config
+            .assert(SemanticsMatcher("omits zone from confirmation readout") { node ->
+                val descriptions = node.config
                     .getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
-                    .any { it.contains(destination.zone) }
+                descriptions.any { it.contains(destination.nameVi) } &&
+                    descriptions.none { it.contains(destination.zone) }
             })
     }
 
@@ -343,7 +342,7 @@ class LocationPickerAccessibilityTest {
     }
 
     @Test
-    fun `search field exposes persistent label and POI rows expose selected semantics`() {
+    fun `list suppresses radio role and collection count and places back button at the bottom`() {
         composeRule.setContent {
             VoiceNavigatorTheme {
                 LocationPickerScreen(
@@ -358,9 +357,35 @@ class LocationPickerAccessibilityTest {
 
         val app = RuntimeEnvironment.getApplication()
         composeRule.onNodeWithText(app.getString(R.string.search_poi_label)).assertExists()
-        composeRule.onNodeWithContentDescription("Cổng chính").assertIsNotSelected()
-        composeRule.onNodeWithContentDescription("Thư viện. Đã chọn")
-            .assertIsSelected()
+
+        // POI rows must not expose RadioButton role or Selected checkable state.
+        for (desc in listOf("Cổng chính", "Thư viện. Đã chọn")) {
+            composeRule.onNodeWithContentDescription(desc)
+                .assertExists()
+                .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Role))
+                .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
+        }
+
+        // LazyColumn overrides CollectionInfo to (0, 0) so TalkBack does not announce
+        // an unnecessary item count (e.g. "trong danh sách, 7 mục").
+        val collectionNode = composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.CollectionInfo),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode()
+        val info = collectionNode.config[SemanticsProperties.CollectionInfo]
+        assertEquals(CollectionInfo(rowCount = 0, columnCount = 0).rowCount, info.rowCount)
+        assertEquals(CollectionInfo(rowCount = 0, columnCount = 0).columnCount, info.columnCount)
+
+        // Back button sits at the bottom of the screen and last in clickable order.
+        val lastPoiBounds = composeRule.onNodeWithContentDescription("Thư viện. Đã chọn")
+            .fetchSemanticsNode().boundsInRoot
+        val backBounds = composeRule.onNodeWithContentDescription(app.getString(R.string.navigate_back))
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Back button must be visually positioned below the POI list",
+            backBounds.top >= lastPoiBounds.bottom,
+        )
+        assertEquals(app.getString(R.string.navigate_back), clickableLabels().last())
     }
 
     @Test

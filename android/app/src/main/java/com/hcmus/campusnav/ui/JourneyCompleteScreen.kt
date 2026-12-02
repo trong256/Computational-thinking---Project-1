@@ -32,7 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -60,7 +60,7 @@ fun JourneyCompleteScreen(
 ) {
     val palette = MaterialTheme.voicePalette
     val destName = destinationPoi?.nameVi ?: stringResource(R.string.route_destination_label)
-    val completionPaneTitle = stringResource(R.string.journey_arrival_message, destName)
+    val completionPaneTitle = stringResource(R.string.journey_completed_pane_title, destName)
     val scrollState = rememberScrollState()
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -85,16 +85,16 @@ fun JourneyCompleteScreen(
                 .padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Context-first composition: heading, destination, and summary are
-            // composed before the actions so TalkBack traverses context first,
-            // while the actions sit cleanly below without overlapping at 200% font.
+            // Visual completion summary is announced once via paneTitle so TalkBack
+            // does not repeat the completion heading and lands directly on the actions.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(scrollState),
+                    .verticalScroll(scrollState)
+                    .clearAndSetSemantics { },
             ) {
                 // 128dp Circular Success Seal
                 Box(
@@ -124,7 +124,6 @@ fun JourneyCompleteScreen(
                     ),
                     color = palette.Text,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() },
                 )
 
                 Spacer(Modifier.height(8.dp))

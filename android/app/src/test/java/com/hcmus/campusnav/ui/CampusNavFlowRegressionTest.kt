@@ -230,6 +230,15 @@ class CampusNavFlowRegressionTest {
         composeRule.waitForIdle()
     }
 
+    private fun assertVoicePromptPane(titleRes: Int, hintRes: Int) {
+        val app = RuntimeEnvironment.getApplication()
+        val expected = "${app.getString(titleRes)} ${app.getString(hintRes)}"
+        composeRule.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, expected),
+            useUnmergedTree = true,
+        ).assertExists()
+    }
+
     @Test
     fun `rehearsal screen and ViewModel progress survive saved state restoration`() {
         val app = RuntimeEnvironment.getApplication()
@@ -344,7 +353,7 @@ class CampusNavFlowRegressionTest {
         composeRule.onNodeWithText(app.getString(R.string.start_another_journey_action))
             .assertIsDisplayed().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.where_are_you)).assertExists()
+        assertVoicePromptPane(R.string.where_are_you, R.string.tap_to_speak_origin)
     }
 
     @Test
@@ -393,7 +402,7 @@ class CampusNavFlowRegressionTest {
         composeRule.onNodeWithText(app.getString(R.string.campus_map_title)).assertIsDisplayed()
         composeRule.onNodeWithText(app.getString(R.string.close_campus_map)).performClick()
         back()
-        composeRule.onNodeWithText(app.getString(R.string.where_are_you)).assertIsDisplayed()
+        assertVoicePromptPane(R.string.where_are_you, R.string.tap_to_speak_origin)
         openList()
         select("Cổng phụ trái")
         capture("03-place-confirmation")
@@ -415,7 +424,7 @@ class CampusNavFlowRegressionTest {
         capture("06-route-confirmation")
         composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.where_do_you_want_to_go)).assertExists()
+        assertVoicePromptPane(R.string.where_do_you_want_to_go, R.string.tap_to_speak_dest)
         openList()
         select("Cổng phụ phải")
         confirm()
@@ -436,7 +445,7 @@ class CampusNavFlowRegressionTest {
         capture("08-complete")
         composeRule.onNodeWithText(app.getString(R.string.start_another_journey_action)).performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.where_are_you)).assertIsDisplayed()
+        assertVoicePromptPane(R.string.where_are_you, R.string.tap_to_speak_origin)
     }
 
     @Test
@@ -477,7 +486,7 @@ class CampusNavFlowRegressionTest {
         assertEquals("N01", viewModel.state.value.originId)
         assertNull(viewModel.state.value.destinationId)
         assertTrue(engine.routeCalls.isEmpty())
-        composeRule.onNodeWithText(app.getString(R.string.where_do_you_want_to_go)).assertExists()
+        assertVoicePromptPane(R.string.where_do_you_want_to_go, R.string.tap_to_speak_dest)
 
         // 3. Open destination list: unavailable destination N18 explains and blocks confirmation.
         composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).performClick()
@@ -557,7 +566,7 @@ class CampusNavFlowRegressionTest {
         composeRule.waitForIdle()
 
         assertEquals("N01", viewModel.state.value.originId)
-        composeRule.onNodeWithText(app.getString(R.string.where_do_you_want_to_go)).assertExists()
+        assertVoicePromptPane(R.string.where_do_you_want_to_go, R.string.tap_to_speak_dest)
 
         // 2. Start listening on destination, then open list picker -> late speech result must be ignored.
         composeRule.onNodeWithContentDescription(app.getString(R.string.mic_button_desc)).performClick()
@@ -587,7 +596,7 @@ class CampusNavFlowRegressionTest {
 
         assertEquals("N01", viewModel.state.value.originId)
         assertNull(viewModel.state.value.destinationId)
-        composeRule.onNodeWithText(app.getString(R.string.where_are_you)).assertExists()
+        assertVoicePromptPane(R.string.where_are_you, R.string.tap_to_speak_origin)
 
         // 4. Re-confirm origin N01 via voice -> on destination, speak unavailable N18 -> blocked; then speak N11 -> confirmed.
         composeRule.onNodeWithContentDescription(app.getString(R.string.mic_button_desc)).performClick()
@@ -704,7 +713,7 @@ class CampusNavFlowRegressionTest {
         assertEquals("N01", viewModel.state.value.originId)
         assertNull(viewModel.state.value.destinationId)
         assertNull(viewModel.state.value.route)
-        composeRule.onNodeWithText(app.getString(R.string.where_do_you_want_to_go)).assertExists()
+        assertVoicePromptPane(R.string.where_do_you_want_to_go, R.string.tap_to_speak_dest)
     }
 
     @Test
@@ -748,7 +757,7 @@ class CampusNavFlowRegressionTest {
         composeRule.waitForIdle()
         composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.where_are_you)).assertExists()
+        assertVoicePromptPane(R.string.where_are_you, R.string.tap_to_speak_origin)
 
         // Open origin list and pick previous destination N11 as the NEW origin!
         composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).performClick()
