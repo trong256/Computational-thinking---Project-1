@@ -170,10 +170,18 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         e13_steps = [s for s in res["steps"] if s["edge_id"] == "E13"]
         self.assertFalse(any(s["action"] == "confirm_direction" for s in e13_steps))
         text = " ".join(s["instruction_vi"] for s in e13_steps)
-        self.assertNotIn("rẽ", text.lower())
+        self.assertIn("rẽ trái", text.lower())
+        self.assertNotIn("rẽ phải", text.lower())
         self.assertIn("ghế đá ở bên trái", text)
         self.assertIn("dùng gậy dò mép vỉa hè", text.lower())
         self.assertNotIn("N08", text)
+
+        from_b = json.loads(
+            bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N10", "N11", "surveyed")
+        )
+        e13_from_b = " ".join(s["instruction_vi"] for s in from_b["steps"] if s["edge_id"] == "E13")
+        self.assertIn("rẽ phải", e13_from_b.lower())
+        self.assertNotIn("rẽ trái", e13_from_b.lower())
 
     def test_all_directed_steps_keep_notes_landmarks_and_entry_checks(self) -> None:
         edges = {edge["id"]: edge for edge in self.raw["edges"]}
@@ -207,7 +215,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                                              origin, "N12", "surveyed"))
             return " ".join(s["instruction_vi"] for s in result["steps"] if s["edge_id"] == "E14")
 
-        self.assertNotIn("quay lưng", crossing("N11"))
+        self.assertNotIn("quay lưng", crossing("N11").lower())
         self.assertIn("quay lưng về cửa", crossing("N01"))
 
     def test_reported_routes_name_the_approach_and_stopping_landmarks(self) -> None:
@@ -218,6 +226,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         lecture_steps = steps_for("N11", "N18")
         self.assertEqual(lecture_steps[4]["edge_id"], "E41")
         self.assertIn("men theo mép bồn cây", lecture_steps[4]["instruction_vi"])
+        self.assertIn("rẽ phải", lecture_steps[3]["instruction_vi"].lower())
 
         gate_steps = steps_for("N11", "N01")
         crossing = " ".join(step["instruction_vi"] for step in gate_steps if step["edge_id"] == "E28")
@@ -229,9 +238,47 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
 
         building_steps = steps_for("N13", "N11")
         text = " ".join(step["instruction_vi"] for step in building_steps)
-        for landmark in ("Rẽ phải", "Từ bồn cây tròn", "Bước lên vỉa hè bên trái",
-                         "Quay lưng về bồn cây", "Men tường đến hết"):
+        for landmark in ("cao hơn lòng đường", "Rẽ phải", "Từ bồn cây tròn",
+                         "dựa vào mép bồn", "Bước lên vỉa hè bên trái",
+                         "Quay lưng về bồn cây", "Men tường đến hết", "và thấy trống"):
             self.assertIn(landmark, text)
+
+        # Continuity from E35 (ends at round planter / sidewalk curb), tactile E44, and sidewalk step-downs.
+        for dest in ("N02", "N18"):
+            from_a = " ".join(step["instruction_vi"] for step in steps_for("N13", dest))
+            self.assertNotIn("Từ phía hàng cột chắn", from_a)
+
+        from_c = " ".join(step["instruction_vi"] for step in steps_for("N12", "N01"))
+        self.assertNotIn("nhánh một chiều", from_c.lower())
+        self.assertIn("Rẽ trái", from_c)
+
+        gd1_to_right_gate = " ".join(step["instruction_vi"] for step in steps_for("N18", "N02") if step["edge_id"] == "E30")
+        self.assertIn("bước xuống lòng đường", gd1_to_right_gate)
+
+        right_gate_to_i = " ".join(step["instruction_vi"] for step in steps_for("N02", "N11") if step["edge_id"] == "E46")
+        self.assertIn("rẽ trái xuống đường", right_gate_to_i)
+
+        from_b = " ".join(step["instruction_vi"] for step in steps_for("N10", "N01") if step["edge_id"] == "E26")
+        self.assertIn("góc cuối dãy bồn cây dài", from_b)
+
+        # No route step should ever contain only a standalone accessibility note without movement.
+        edges_by_id = {edge["id"]: edge for edge in self.raw["edges"]}
+        pois = [node["id"] for node in self.raw["nodes"] if node["is_poi"]]
+        for start in pois:
+            for end in pois:
+                if start == end:
+                    continue
+                for step in steps_for(start, end):
+                    edge_id = step.get("edge_id")
+                    if not edge_id:
+                        continue
+                    note = (edges_by_id[edge_id].get("accessibility_note") or "").strip()
+                    if note:
+                        self.assertNotEqual(
+                            step["instruction_vi"].strip(),
+                            note,
+                            f"{start}->{end} step {step['step_number']} ({edge_id}) is a bare note",
+                        )
 
     def test_planter_role_on_wall_routes_and_turns_match_heading(self) -> None:
         turns = set()
