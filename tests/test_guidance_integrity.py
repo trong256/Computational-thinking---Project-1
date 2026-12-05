@@ -8,6 +8,7 @@ from datetime import date
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 import sys
 import subprocess
@@ -59,6 +60,20 @@ SYNTHETIC_CONFIG = REPO_ROOT / "data" / "synthetic" / "routing_config.synthetic.
 
 
 class SurveyedDatasetGuidanceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.baseline_data = Path(directory.name) / "campus.surveyed.json"
+        baseline = json.loads(SURVEYED_DATA.read_text(encoding="utf-8"))
+        baseline.pop("surveyed_routes")
+        baseline["edges"] = [
+            edge for edge in baseline["edges"]
+            if not edge["metadata"].get("surveyed_route_only")
+        ]
+        cls.baseline_data.write_text(json.dumps(baseline, ensure_ascii=False), encoding="utf-8")
+
+
     def setUp(self) -> None:
         bridge.clear_cache()
         self.raw = json.loads(SURVEYED_DATA.read_text(encoding="utf-8"))
@@ -68,7 +83,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
     def tearDown(self) -> None:
         bridge.clear_cache()
 
-    def test_dataset_mirrors_and_counts_match_phase3a_baseline(self) -> None:
+    def test_dataset_mirrors_and_counts_match_surveyed_data(self) -> None:
         self.assertEqual(
             hashlib.sha256(SURVEYED_DATA.read_bytes()).hexdigest(),
             hashlib.sha256(SURVEYED_DATA_MIRROR.read_bytes()).hexdigest(),
@@ -88,9 +103,9 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
             self.assertIsNone(edge["length_m"])
 
         self.assertEqual(len(nodes), 19)
-        self.assertEqual(len(edges), 46)
+        self.assertEqual(len(edges), 51)
         self.assertEqual(pois, ["N01", "N02", "N10", "N11", "N12", "N13", "N18"])
-        self.assertEqual(statuses, {"READY": 39, "NEEDS_SURVEY": 4, "REJECTED": 3})
+        self.assertEqual(statuses, {"READY": 44, "NEEDS_SURVEY": 4, "REJECTED": 3})
 
     def test_validators_pass_surveyed_and_synthetic_datasets(self) -> None:
         surveyed_opts = ValidationOptions(
@@ -118,7 +133,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
 
     def test_bridge_routes_all_visible_endpoint_pairs(self) -> None:
         pois_payload = json.loads(
-            bridge.list_pois(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")
+            bridge.list_pois(str(self.baseline_data), str(SURVEYED_CONFIG), "surveyed")
         )
         poi_ids = [p["id"] for p in pois_payload["pois"]]
         self.assertEqual(len(poi_ids), 7)
@@ -130,7 +145,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                 if u == v:
                     continue
                 res = json.loads(
-                    bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), u, v, "surveyed")
+                    bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG), u, v, "surveyed")
                 )
                 if res["ok"]:
                     ok_routes[(u, v)] = res
@@ -165,7 +180,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
 
     def test_e13_turn_direction_and_outer_branch_cue_have_no_contradiction(self) -> None:
         res = json.loads(
-            bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N01", "N11", "surveyed")
+            bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG), "N01", "N11", "surveyed")
         )
         e13_steps = [s for s in res["steps"] if s["edge_id"] == "E13"]
         self.assertFalse(any(s["action"] == "confirm_direction" for s in e13_steps))
@@ -177,7 +192,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertNotIn("N08", text)
 
         from_b = json.loads(
-            bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N10", "N11", "surveyed")
+            bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG), "N10", "N11", "surveyed")
         )
         e13_from_b = " ".join(s["instruction_vi"] for s in from_b["steps"] if s["edge_id"] == "E13")
         self.assertIn("rẽ phải", e13_from_b.lower())
@@ -190,7 +205,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
             for end in pois:
                 if start == end:
                     continue
-                route = json.loads(bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG),
+                route = json.loads(bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG),
                                                 start, end, "surveyed"))
                 previous = "origin"
                 for index, edge_id in enumerate(route["edge_ids"]):
@@ -211,7 +226,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
 
     def test_same_crossing_depends_on_entry_heading(self) -> None:
         def crossing(origin):
-            result = json.loads(bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG),
+            result = json.loads(bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG),
                                              origin, "N12", "surveyed"))
             return " ".join(s["instruction_vi"] for s in result["steps"] if s["edge_id"] == "E14")
 
@@ -220,7 +235,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
 
     def test_reported_routes_name_the_approach_and_stopping_landmarks(self) -> None:
         def steps_for(start: str, end: str) -> list[dict]:
-            return json.loads(bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG),
+            return json.loads(bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG),
                                           start, end, "surveyed"))["steps"]
 
         lecture_steps = steps_for("N11", "N18")
@@ -286,7 +301,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
             for dest in self.raw["nodes"]:
                 if not origin["is_poi"] or not dest["is_poi"] or origin == dest:
                     continue
-                route = json.loads(bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG),
+                route = json.loads(bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG),
                                                 origin["id"], dest["id"], "surveyed"))
                 path = route["edge_ids"]
                 for index, edge in enumerate(path):
@@ -311,7 +326,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
 
     def test_e10_preserves_bollard_sequence_without_silent_landmark_drop(self) -> None:
         res = json.loads(
-            bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N02", "N13", "surveyed")
+            bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG), "N02", "N13", "surveyed")
         )
         e10_steps = [s for s in res["steps"] if s["edge_id"] == "E10"]
         self.assertGreaterEqual(len(e10_steps), 1)
@@ -328,13 +343,13 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
 
     def test_newbie_friendly_guidance_avoids_unrelated_buildings_and_internal_ids(self) -> None:
         pois_payload = json.loads(
-            bridge.list_pois(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")
+            bridge.list_pois(str(self.baseline_data), str(SURVEYED_CONFIG), "surveyed")
         )
         poi_ids = [p["id"] for p in pois_payload["pois"]]
 
         # Navigating from Cổng phụ trái to Tòa C must not rely on knowing Tòa I.
         n01_to_n12 = json.loads(
-            bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N01", "N12", "surveyed")
+            bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG), "N01", "N12", "surveyed")
         )
         full_n01_n12 = " ".join(s["instruction_vi"] for s in n01_to_n12["steps"])
         self.assertNotIn("Tòa I", full_n01_n12)
@@ -342,7 +357,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
 
         # Navigating from Cổng phụ phải to Tòa C must not rely on knowing unrelated buildings.
         n02_to_n12 = json.loads(
-            bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N02", "N12", "surveyed")
+            bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG), "N02", "N12", "surveyed")
         )
         full_n02_n12 = " ".join(s["instruction_vi"] for s in n02_to_n12["steps"])
         for unrelated in ("Tòa I", "Tòa A", "Tòa B", "Giảng đường 1"):
@@ -355,7 +370,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                 if u == v:
                     continue
                 route = json.loads(
-                    bridge.route(str(SURVEYED_DATA), str(SURVEYED_CONFIG), u, v, "surveyed")
+                    bridge.route(str(self.baseline_data), str(SURVEYED_CONFIG), u, v, "surveyed")
                 )
                 for step in route["steps"]:
                     for token in forbidden_tokens:
@@ -400,6 +415,78 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertIn("chậu cây", r_n10_n14.steps[0].instruction_vi.lower())
         self.assertNotIn("để vào hành lang", r_n10_n13.steps[0].instruction_vi)
 
+
+
+    def test_second_survey_replaces_guidance_by_directed_pair(self) -> None:
+        authored = {
+            (route["origin_id"], route["destination_id"]): route
+            for route in self.raw["surveyed_routes"]
+        }
+        self.assertEqual(len(authored), 34)
+        self.assertEqual(len(self.raw["surveyed_routes"]), len(authored))
+        pois = [n["id"] for n in self.raw["nodes"] if n["is_poi"]]
+        legacy_pairs = {
+            ("N01", "N02"), ("N02", "N01"), ("N10", "N02"), ("N11", "N02"),
+            ("N12", "N02"), ("N13", "N01"), ("N13", "N02"), ("N18", "N01"),
+        }
+
+        def words(text: str) -> list[str]:
+            return re.findall(r"\w+", text.casefold())
+
+        seen_legacy = set()
+        for origin in pois:
+            for destination in pois:
+                if origin == destination:
+                    continue
+                with self.subTest(origin=origin, destination=destination):
+                    result = json.loads(bridge.route(
+                        str(SURVEYED_DATA), str(SURVEYED_CONFIG), origin, destination, "surveyed"
+                    ))
+                    self.assertTrue(result["ok"])
+                    route = authored.get((origin, destination))
+                    if route is None:
+                        seen_legacy.add((origin, destination))
+                        baseline = json.loads(bridge.route(
+                            str(self.baseline_data), str(SURVEYED_CONFIG), origin, destination, "surveyed"
+                        ))
+                        self.assertEqual(result, baseline)
+                        continue
+
+                    steps = result["steps"]
+                    self.assertTrue(steps[0]["is_orientation_anchor"])
+                    self.assertEqual([s["is_arrival_cue"] for s in steps], [False] * (len(steps) - 1) + [True])
+                    source = [*route["orientation_vi"]]
+                    for leg in route["legs"]:
+                        source.extend(leg["instructions_vi"])
+                    self.assertEqual(
+                        words(" ".join(s["instruction_vi"] for s in steps[:-1])),
+                        words(" ".join(source)),
+                    )
+                    self.assertEqual(result["edge_ids"], [leg["edge_id"] for leg in route["legs"]])
+                    self.assertEqual(len(result["node_ids"]), len(result["edge_ids"]) + 1)
+                    for index, step in enumerate(steps, start=1):
+                        self.assertEqual(step["step_number"], index)
+                        self.assertLessEqual(count_words(step["instruction_vi"]), self.limits.max_words)
+                        self.assertLessEqual(count_sentences(step["instruction_vi"]), self.limits.max_sentences)
+        self.assertEqual(seen_legacy, legacy_pairs)
+
+    def test_second_survey_reroute_respects_grouped_segments_and_keeps_walked_guidance(self) -> None:
+        engine = bridge._engine(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")
+        original = engine.find_route("N01", "N13")
+        self.assertEqual(original.edge_ids, ("E47", "E03", "E04", "E18", "E07", "E10"))
+
+        detour = engine.reroute("N06", "N13", ["E47", "E03", "E04"], ["E18"])
+        self.assertEqual(detour.status, RouteStatus.OK)
+        self.assertEqual(detour.edge_ids, ("E47", "E03", "E04", "E08", "E40", "E10"))
+        prefix = {None, "E47", "E03", "E04"}
+        self.assertEqual(
+            [s for s in detour.steps if s.edge_id in prefix and not s.is_arrival_cue],
+            [s for s in original.steps if s.edge_id in prefix and not s.is_arrival_cue],
+        )
+
+        # E49 includes the common approach to the lecture hall door (E42).
+        blocked = engine.reroute("N17", "N18", ["E03", "E04", "E18"], ["E49"])
+        self.assertEqual(blocked.status, RouteStatus.NO_ROUTE)
 
 class InvalidEdgeDataValidationTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -902,6 +989,7 @@ class AndroidBridgeSyncAndReachabilityTest(unittest.TestCase):
 
             # Simulate an older 6-POI cached extraction at the exact same private path.
             legacy_doc = json.loads(SURVEYED_DATA.read_text(encoding="utf-8"))
+            legacy_doc.pop("surveyed_routes")
             legacy_ids = {"N01", "N02", "N11", "N12", "N13", "N16"}
             for node in legacy_doc["nodes"]:
                 node["is_poi"] = node["id"] in legacy_ids

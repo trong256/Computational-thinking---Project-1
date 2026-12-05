@@ -9,11 +9,11 @@ flipping landmark sides on the reverse route.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Iterable, Sequence
 
 from .errors import InstructionGenerationError
-from .models import CampusData, Edge, EdgeAction, Node, RoutingConfig
+from .models import CampusData, Edge, EdgeAction, Node, RoutingConfig, SurveyedRoute
 
 ACTION_PHRASES: dict[EdgeAction, str] = {
     EdgeAction.FOLLOW_PATH: "Tiếp tục",
@@ -139,6 +139,9 @@ class RouteInstructionGenerator:
         campus: CampusData,
         node_ids: Sequence[str],
         edges: Sequence[Edge],
+        *,
+        surveyed_route: SurveyedRoute | None = None,
+        surveyed_leg_count: int = 0,
     ) -> tuple[RouteStep, ...]:
         node_path = tuple(node_ids)
         edge_path = tuple(edges)
@@ -156,9 +159,10 @@ class RouteInstructionGenerator:
         except KeyError as exc:
             raise InstructionGenerationError(f"path references unknown node {exc.args[0]!r}") from exc
 
-        raw_steps: list[RouteStep] = [
-            *self._orientation_steps(origin),
-        ]
+        if surveyed_route is not None:
+            raw_steps = self._surveyed_steps(surveyed_route.orientation_vi, origin.id)
+        else:
+            raw_steps = self._orientation_steps(origin)
 
         for index, edge in enumerate(edge_path):
             expected_from = node_path[index]
@@ -167,26 +171,51 @@ class RouteInstructionGenerator:
                 raise InstructionGenerationError(
                     f"edge {edge.id!r} does not connect {expected_from!r} to {expected_to!r}"
                 )
-            previous_edge = edge_path[index - 1] if index > 0 else None
-            raw_steps.extend(self._edge_steps(edge, previous_edge=previous_edge))
+            if surveyed_route is not None and index < surveyed_leg_count:
+                leg = surveyed_route.legs[index]
+                raw_steps.extend(self._surveyed_steps(leg.instructions_vi, edge.from_id, edge))
+            else:
+                previous_edge = edge_path[index - 1] if index > 0 else None
+                raw_steps.extend(self._edge_steps(edge, previous_edge=previous_edge))
 
-        raw_steps.extend(self._arrival_steps(destination))
-        return tuple(
-            RouteStep(
-                step_number=step_idx,
-                instruction_vi=step.instruction_vi,
-                action=step.action,
-                distance_m=step.distance_m,
-                edge_id=step.edge_id,
-                from_id=step.from_id,
-                to_id=step.to_id,
-                landmark_texts=step.landmark_texts,
-                is_orientation_anchor=step.is_orientation_anchor,
-                is_arrival_cue=step.is_arrival_cue,
-                provisional_semantics=step.provisional_semantics,
+        if surveyed_route is not None and surveyed_leg_count == len(edge_path) == len(surveyed_route.legs):
+            raw_steps.append(RouteStep(
+                step_number=0,
+                instruction_vi=f"Hành trình đến {destination.name_vi} đã hoàn tất.",
+                action="arrival",
+                distance_m=0.0,
+                edge_id=None,
+                from_id=destination.id,
+                to_id=destination.id,
+                is_arrival_cue=True,
+            ))
+        else:
+            raw_steps.extend(self._arrival_steps(destination))
+        return tuple(replace(step, step_number=i) for i, step in enumerate(raw_steps, start=1))
+
+    def _surveyed_steps(
+        self, instructions: Sequence[str], from_id: str, edge: Edge | None = None
+    ) -> list[RouteStep]:
+        steps = []
+        for instruction in instructions:
+            text = _ensure_terminal_punctuation(_capitalize_first(instruction))
+            chunks = self._split_into_bounded_chunks(text)
+            if not chunks:
+                raise InstructionGenerationError(f"cannot fit surveyed instruction: {text}")
+            steps.extend(
+                RouteStep(
+                    step_number=0,
+                    instruction_vi=chunk,
+                    action="follow_path" if edge else "orientation",
+                    distance_m=0.0,
+                    edge_id=edge.id if edge else None,
+                    from_id=from_id,
+                    to_id=edge.to_id if edge else from_id,
+                    is_orientation_anchor=edge is None,
+                )
+                for chunk in chunks
             )
-            for step_idx, step in enumerate(raw_steps, start=1)
-        )
+        return steps
 
     # ------------------------------------------------------------------ steps
     def _orientation_steps(self, node: Node) -> list[RouteStep]:

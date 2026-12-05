@@ -23,6 +23,8 @@ from .models import (
     Node,
     Provenance,
     RoutingConfig,
+    SurveyedLeg,
+    SurveyedRoute,
     WayType,
 )
 from .validator import ValidationOptions, validate_campus_data, validate_routing_config
@@ -107,6 +109,8 @@ def _build_edge(raw: Mapping[str, Any]) -> Edge:
         approach_instructions_vi=tuple(metadata.get("approach_instructions_vi", {}).items()),
         confirmed_approaches=tuple(metadata.get("confirmed_approaches", ())),
         reverse_of=metadata.get("reverse_of"),
+        surveyed_route_only=metadata.get("surveyed_route_only", False),
+        covered_edge_ids=tuple(metadata.get("covered_edge_ids", ())),
     )
 
 
@@ -147,10 +151,23 @@ def load_campus_data(
             if edge.id in returns and not edge.reverse_of else edge
             for edge in edges
         )
+    surveyed_routes = tuple(
+        SurveyedRoute(
+            origin_id=route["origin_id"],
+            destination_id=route["destination_id"],
+            orientation_vi=tuple(route["orientation_vi"]),
+            legs=tuple(
+                SurveyedLeg(leg["edge_id"], tuple(leg["instructions_vi"]))
+                for leg in route["legs"]
+            ),
+        )
+        for route in raw.get("surveyed_routes", ())
+    ) if provenance is Provenance.SURVEYED else ()
     return CampusData(
         nodes=tuple(_build_node(node) for node in nodes_raw),
         edges=edges,
         provenance=provenance,
+        surveyed_routes=surveyed_routes,
     )
 
 
