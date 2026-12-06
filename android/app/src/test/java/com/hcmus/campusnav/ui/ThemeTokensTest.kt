@@ -31,7 +31,7 @@ class ThemeTokensTest {
     }
 
     @Test
-    fun `dark material controls use the shared navy and cyan palette`() {
+    fun `dark material controls use the shared navy and blue palette`() {
         val dark = VoiceNavigatorDarkColorScheme
         assertEquals(VoiceNavigatorPalette.Accent, dark.primary)
         assertEquals(VoiceNavigatorPalette.Background, dark.background)

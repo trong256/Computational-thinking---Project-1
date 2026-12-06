@@ -102,12 +102,12 @@ fun JourneyCompleteScreen(
                     modifier = Modifier
                         .size(128.dp)
                         .clip(CircleShape)
-                        .background(palette.Accent),
+                        .background(palette.PrimaryAction),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_check),
                         contentDescription = null,
-                        tint = palette.OnAccent,
+                        tint = palette.OnPrimaryAction,
                         modifier = Modifier.size(64.dp),
                     )
                 }

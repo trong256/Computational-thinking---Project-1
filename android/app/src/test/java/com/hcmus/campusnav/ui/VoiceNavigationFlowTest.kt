@@ -94,14 +94,18 @@ class VoiceNavigationFlowTest {
 
     @Test
     fun `design system palette matches required specifications`() {
-        assertEquals(Color(0xFF0B1421), VoiceNavigatorPalette.Background)
-        assertEquals(Color(0xFF1A2A3C), VoiceNavigatorPalette.Surface)
-        assertEquals(Color(0xFF243B50), VoiceNavigatorPalette.Raised)
-        assertEquals(Color(0xFF7CDCE8), VoiceNavigatorPalette.Accent)
-        assertEquals(Color(0xFFF5F8FC), VoiceNavigatorPalette.Text)
-        assertEquals(Color(0xFFBCCAD9), VoiceNavigatorPalette.Muted)
-        assertEquals(Color(0xFF354C65), VoiceNavigatorPalette.BorderDivider)
-        assertEquals(Color(0xFF062737), VoiceNavigatorPalette.OnAccent)
+        assertEquals(Color(0xFF0F1923), VoiceNavigatorPalette.Background)
+        assertEquals(Color(0xFF172737), VoiceNavigatorPalette.Surface)
+        assertEquals(Color(0xFF22384B), VoiceNavigatorPalette.Raised)
+        assertEquals(Color(0xFFABC9F2), VoiceNavigatorPalette.Accent)
+        assertEquals(Color(0xFFF2F5FA), VoiceNavigatorPalette.Text)
+        assertEquals(Color(0xFFBDCADA), VoiceNavigatorPalette.Muted)
+        assertEquals(Color(0xFF3D5064), VoiceNavigatorPalette.BorderDivider)
+        assertEquals(Color(0xFF132840), VoiceNavigatorPalette.OnAccent)
+        assertEquals(Color(0xFF415F80), VoiceNavigatorPalette.PrimaryAction)
+        assertEquals(Color.White, VoiceNavigatorPalette.OnPrimaryAction)
+        assertEquals(Color(0xFF1A2633), VoiceNavigatorPalette.OutlinedAction)
+        assertEquals(Color(0xFF73869E), VoiceNavigatorPalette.ControlOutline)
     }
 
     @Test

@@ -74,7 +74,7 @@ fun rememberResponsiveMaxWidth(): Dp {
 
 /**
  * Shared primary and secondary actions.
- * - 12dp corner radius
+ * - Fully rounded ends with a thin outline for secondary actions
  * - 60dp minimum height, growing vertically at large font scales
  * - High contrast accessibility (>=3:1 non-text outline on secondary buttons)
  */
@@ -85,7 +85,7 @@ fun VoiceNavButton(
     modifier: Modifier = Modifier,
     isPrimary: Boolean = true,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = CircleShape,
     height: Dp = 60.dp,
     contentDescription: String? = null,
     leadingIcon: Int? = null,
@@ -94,14 +94,14 @@ fun VoiceNavButton(
 
     val containerColor = when {
         !enabled -> palette.Surface.copy(alpha = 0.45f)
-        isPrimary -> palette.Accent
-        else -> palette.Surface
+        isPrimary -> palette.PrimaryAction
+        else -> palette.OutlinedAction
     }
 
     val contentColor = when {
         !enabled -> palette.Muted.copy(alpha = 0.5f)
-        isPrimary -> palette.OnAccent
-        else -> palette.Text
+        isPrimary -> palette.OnPrimaryAction
+        else -> palette.Accent
     }
 
     val border = when {
@@ -156,7 +156,7 @@ fun VoiceNavButton(
 /**
  * Prominent Voice Microphone Button:
  * - Large circular button in center of screen
- * - State 1 (Idle): Solid accent fill and dark microphone
+ * - State 1 (Idle): Solid action fill with a contrasting microphone
  * - State 2 (Listening): Pulsing waveform ripple effect & active fill
  * - State 3 (Processing): Disabled/busy ring with progress indicator
  */
@@ -197,7 +197,11 @@ fun VoiceMicButton(
             onClick = onClick,
             enabled = enabled,
             shape = CircleShape,
-            color = if (isBusy) palette.Raised else palette.Accent,
+            color = when {
+                isBusy -> palette.Raised
+                isListening -> palette.Accent
+                else -> palette.PrimaryAction
+            },
             border = if (isListening) BorderStroke(2.dp, palette.Text) else null,
             modifier = Modifier
                 .size(128.dp)
@@ -218,9 +222,9 @@ fun VoiceMicButton(
                     painter = painterResource(R.drawable.ic_mic),
                     contentDescription = null,
                     tint = when {
-                        isListening -> palette.OnAccent
                         isBusy -> palette.Muted
-                        else -> palette.OnAccent
+                        isListening -> palette.OnAccent
+                        else -> palette.OnPrimaryAction
                     },
                     // Large 60dp glyph inside a 128dp circular touch target.
                     modifier = Modifier.size(60.dp),

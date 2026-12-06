@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.CampusNav" parent="Theme.CampusNav.Base" />
 
-    <style name="Theme.CampusNav.Base" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.CampusNav.Base" parent="android:Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowBackground">@color/brand_splash_background</item>

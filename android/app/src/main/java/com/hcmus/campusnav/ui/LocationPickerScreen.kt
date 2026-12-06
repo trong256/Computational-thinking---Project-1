@@ -18,7 +18,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,14 +39,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -228,7 +230,17 @@ fun LocationPickerScreen(
                     titleSemantics = confirmationPoi == null,
                 )
                 if (!isTalkBackEnabled && confirmationPoi == null && target == VoiceInputTarget.ORIGIN) {
-                    TextButton(onClick = { if (isActive) showMap = true }) {
+                    OutlinedButton(
+                        onClick = { if (isActive) showMap = true },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        shape = CircleShape,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = palette.OutlinedAction,
+                            contentColor = palette.Accent,
+                        ),
+                        border = BorderStroke(1.dp, palette.ControlOutline),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
                         Icon(painterResource(R.drawable.ic_map), contentDescription = null, Modifier.size(24.dp))
                         Spacer(Modifier.size(10.dp))
                         Text(stringResource(R.string.view_campus_map), style = MaterialTheme.typography.titleMedium)

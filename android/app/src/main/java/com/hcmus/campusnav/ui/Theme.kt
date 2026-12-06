@@ -238,7 +238,7 @@ val VoiceNavigatorTypography = Typography(
 
 /**
  * Shape tokens refined for a cleaner, modern, systematic feel:
- * - Buttons and input fields use 12dp corners.
+ * - Input fields use 12dp corners. Voice actions use fully rounded ends.
  * - Grouped content uses 16dp outer corners.
  * - Micro containers & badges: 4-8dp
  */
@@ -251,18 +251,21 @@ val VoiceNavigatorShapes = Shapes(
 )
 
 /**
- * Shared navy and cyan palette for the approved grouped-list interface.
+ * Shared dark palette for the campus screens, with separate fills for voice actions.
  */
 object VoiceNavigatorPalette {
-    val Background = Color(0xFF0B1421)
-    val Surface = Color(0xFF1A2A3C)
-    val Raised = Color(0xFF243B50)
-    val Accent = Color(0xFF7CDCE8)
-    val Text = Color(0xFFF5F8FC)
-    val Muted = Color(0xFFBCCAD9)
-    val BorderDivider = Color(0xFF354C65)
-    val ControlOutline = Color(0xFF6E89A8)
-    val OnAccent = Color(0xFF062737)
+    val Background = Color(0xFF0F1923)
+    val Surface = Color(0xFF172737)
+    val Raised = Color(0xFF22384B)
+    val Accent = Color(0xFFABC9F2)
+    val Text = Color(0xFFF2F5FA)
+    val Muted = Color(0xFFBDCADA)
+    val BorderDivider = Color(0xFF3D5064)
+    val ControlOutline = Color(0xFF73869E)
+    val OnAccent = Color(0xFF132840)
+    val PrimaryAction = Color(0xFF415F80)
+    val OnPrimaryAction = Color.White
+    val OutlinedAction = Color(0xFF1A2633)
     val Success = Color(0xFF76DDF0)
     val CautionContainer = Color(0xFF3E2800)
     val OnCautionContainer = Color(0xFFFFDDB0)
