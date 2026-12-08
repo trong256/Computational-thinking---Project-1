@@ -137,7 +137,7 @@ jobs:
               expected_pois = ["N01", "N02", "N10", "N11", "N12", "N13", "N18"]
               assert (
                   len(surveyed_doc["nodes"]) == 19
-                  and len(surveyed_doc["edges"]) == 46
+                  and len(surveyed_doc["edges"]) == 51
                   and len(pois) == 7
               ), f"Unexpected counts: {len(surveyed_doc['nodes'])}/{len(surveyed_doc['edges'])}/{len(pois)}"
               assert pois == expected_pois, f"Unexpected POIs: {pois}"

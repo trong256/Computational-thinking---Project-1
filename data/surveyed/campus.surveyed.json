@@ -2137,6 +2137,18 @@
       ]
     },
     {
+      "origin_id": "N13",
+      "destination_id": "N02",
+      "orientation_vi": ["bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1","đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A"],
+      "legs": [
+        {"edge_id":"E35","instructions_vi":["đi thẳng, bên trái là thanh chắn. Men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái","đi về phía trước đến khi bên phải là góc bo tròn bồn cây. Men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên trái"]},
+        {"edge_id":"E33","instructions_vi":["đi thẳng cho đến khi bên trái không còn chạm bồn cây. Tiếp tục đi thẳng đến khi bên trái chạm bồn cây"]},
+        {"edge_id":"E38","instructions_vi":["đi về phía trước đến khi chạm góc bo tròn của bồn cây bên trái","men qua trái đến khi chạm vỉa hè thẳng bên trái thì quay phải, gót chân dựa vào vỉa hè"]},
+        {"edge_id":"E30","instructions_vi":["phía trước là đoạn đường trống, đi thẳng đến khi chạm bậc vỉa hè bên trái"]},
+        {"edge_id":"E29","instructions_vi":["men theo hướng của vỉa hè này, bạn sẽ đến được cổng 2"]}
+      ]
+    },
+    {
       "origin_id": "N02",
       "destination_id": "N10",
       "orientation_vi": ["bạn đang đứng ở cổng 2, mặt hướng vào khuôn viên trường.","quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống"],

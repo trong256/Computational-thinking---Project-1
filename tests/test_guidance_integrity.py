@@ -422,12 +422,16 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
             (route["origin_id"], route["destination_id"]): route
             for route in self.raw["surveyed_routes"]
         }
-        self.assertEqual(len(authored), 34)
+        self.assertEqual(len(authored), 35)
         self.assertEqual(len(self.raw["surveyed_routes"]), len(authored))
         pois = [n["id"] for n in self.raw["nodes"] if n["is_poi"]]
         legacy_pairs = {
             ("N01", "N02"), ("N02", "N01"), ("N10", "N02"), ("N11", "N02"),
-            ("N12", "N02"), ("N13", "N01"), ("N13", "N02"), ("N18", "N01"),
+            ("N12", "N02"), ("N13", "N01"), ("N18", "N01"),
+        }
+        gate_two_building_a_paths = {
+            ("N02", "N13"): ["N02", "N05", "N06", "N17", "N09", "N13"],
+            ("N13", "N02"): ["N13", "N09", "N17", "N06", "N05", "N02"],
         }
 
         def words(text: str) -> list[str]:
@@ -443,6 +447,9 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                         str(SURVEYED_DATA), str(SURVEYED_CONFIG), origin, destination, "surveyed"
                     ))
                     self.assertTrue(result["ok"])
+                    expected_path = gate_two_building_a_paths.get((origin, destination))
+                    if expected_path is not None:
+                        self.assertEqual(result["node_ids"], expected_path)
                     route = authored.get((origin, destination))
                     if route is None:
                         seen_legacy.add((origin, destination))
