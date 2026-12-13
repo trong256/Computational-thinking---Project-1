@@ -293,12 +293,6 @@ fun StepGuidanceScreen(
         if (safeIndex > 0) {
             add(CustomAccessibilityAction("Bước trước") { handleBackwardAction() })
         }
-        if (canReport) {
-            add(CustomAccessibilityAction(stringResource(R.string.guidance_block_button)) {
-                onReportBlocked()
-                true
-            })
-        }
     }
 
     // Density-aware horizontal swipe gesture (56dp minimum travel), active only
@@ -421,15 +415,16 @@ fun StepGuidanceScreen(
 
             Spacer(Modifier.height(12.dp))
 
-        // Main Guidance Area (scrollable on small screens or large font scale)
+        // Main Guidance Area (centered vertically and scrollable on small screens or large font scale)
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(scrollState),
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .padding(vertical = 12.dp),
         ) {
-            Spacer(Modifier.height(16.dp))
-
             if (pausedMessage != null) {
                 Text(
                     text = pausedMessage, style = MaterialTheme.typography.headlineSmall,
@@ -515,16 +510,15 @@ fun StepGuidanceScreen(
             }
 
             }
-            Spacer(Modifier.height(24.dp))
         }
 
-        // TalkBack-only explicit controls plus mode-specific navigation hint.
+        // Balanced 3-button guidance controls (2-over-1: Previous/Next above full-width Repeat).
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp),
+                .padding(top = 8.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Explain why completion is unavailable when the final step lacks
             // an arrival cue. This is a static node, not a live region, so it
@@ -593,66 +587,32 @@ fun StepGuidanceScreen(
                     )
                 }
 
-                Row(
+                VoiceNavButton(
+                    text = stringResource(R.string.guidance_repeat_button),
+                    onClick = { repeatCurrentStepAnnouncement() },
+                    isPrimary = false,
+                    height = 56.dp,
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    VoiceNavButton(
-                        text = stringResource(R.string.guidance_repeat_button),
-                        onClick = { repeatCurrentStepAnnouncement() },
-                        isPrimary = false,
-                        height = 52.dp,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (canReport) VoiceNavButton(
-                        text = stringResource(R.string.guidance_block_button),
-                        onClick = onReportBlocked,
-                        isPrimary = false,
-                        height = 52.dp,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                )
                 if (blockage != null) VoiceNavButton(
                     text = stringResource(R.string.guidance_block_undo), onClick = onUndoReport, isPrimary = false,
                 )
             }
+        }
 
-            // Single always-visible polite live-region node placed outside the
-            // scrollable container and strictly AFTER the action buttons in the
-            // semantics tree. Dispatching after the Next/Complete button update
-            // prevents TalkBack from cutting off the final-step announcement
-            // when the focused button label changes to "Hoàn tất hành trình".
-            Text(
-                text = stringResource(R.string.step_progress, safeIndex + 1, totalSteps),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = palette.Accent,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.clearAndSetSemantics {
+        // Single visually-hidden polite live-region node placed outside the
+        // scrollable container and strictly AFTER the action buttons in the
+        // semantics tree. Dispatching after the Next/Complete button update
+        // prevents TalkBack from cutting off the final-step announcement
+        // when the focused button label changes to "Hoàn tất hành trình".
+        Box(
+            modifier = Modifier
+                .size(1.dp)
+                .clearAndSetSemantics {
                     liveRegion = LiveRegionMode.Polite
                     text = vietnameseSpokenText(stepAnnouncementText)
                 },
-            )
-
-            if (pausedMessage == null) Text(
-                text = stringResource(
-                    when {
-                        !canReport -> R.string.guidance_review_hint
-                        isTouchExplorationEnabled -> R.string.talkback_navigation_hint
-                        showStepControls -> R.string.accessibility_navigation_hint
-                        else -> R.string.swipe_navigation_hint
-                    },
-                ),
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 13.sp,
-                ),
-                color = palette.Muted,
-                textAlign = TextAlign.Center,
-            )
-        }
+        )
         }
     }
 

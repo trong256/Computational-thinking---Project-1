@@ -157,7 +157,7 @@ class StepGuidanceAccessibilityTest {
             }
 
     @Test
-    fun `guidance exposes a single reset control alongside blockage reporting`() {
+    fun `guidance exposes a single reset control without blockage reporting`() {
         setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
         composeRule.setContent {
             StepGuidanceScreen(
@@ -178,8 +178,8 @@ class StepGuidanceAccessibilityTest {
         composeRule.onNodeWithContentDescription("Đặt lại hành trình").assert(hasClickAction())
         val nextActions = actionsFor("Bước tiếp theo").map { it.label }
         assertFalse(nextActions.any { it == "Đặt lại hành trình" })
-        assertTrue(
-            "Báo đoạn bị chặn must be reachable from the first control",
+        assertFalse(
+            "Báo đoạn bị chặn must not be exposed as a custom action",
             nextActions.any { it == "Báo đoạn bị chặn" },
         )
     }
@@ -246,7 +246,7 @@ class StepGuidanceAccessibilityTest {
 
         val actions = actionsFor("Bước tiếp theo")
         assertEquals(
-            listOf("Đọc lại bước hiện tại", "Báo đoạn bị chặn"),
+            listOf("Đọc lại bước hiện tại"),
             actions.map { it.label },
         )
         val instructionNodes = composeRule
@@ -566,11 +566,10 @@ class StepGuidanceAccessibilityTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 1f))
 
         val actions = clickableLabels().filterNot { it == "Đặt lại hành trình" }
-        assertEquals(4, actions.size)
+        assertEquals(3, actions.size)
         assertTrue(actions[0].contains("Bước tiếp theo"))
         assertTrue(actions[1].contains("Bước trước"))
         assertTrue(actions[2].contains("Nghe lại bước"))
-        assertTrue(actions[3].contains("Báo đoạn bị chặn"))
     }
 
     @Test
@@ -605,9 +604,9 @@ class StepGuidanceAccessibilityTest {
     }
 
     @Test
-    fun `visible block button reports the blocked segment`() {
+    fun `guidance omits block button, bottom step counter, and navigation hint text`() {
         setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
-        var reported = false
+        val app = RuntimeEnvironment.getApplication()
 
         composeRule.setContent {
             StepGuidanceScreen(
@@ -619,13 +618,14 @@ class StepGuidanceAccessibilityTest {
                 onCompleteJourney = {},
                 onResetRoute = {},
                 onBack = {},
-                onReportBlocked = { reported = true },
             )
         }
 
-        composeRule.onNodeWithText("Báo đoạn bị chặn").assertIsEnabled().performClick()
-        composeRule.waitForIdle()
-        assertTrue(reported)
+        composeRule.onNodeWithText("Báo đoạn bị chặn").assertDoesNotExist()
+        composeRule.onNodeWithText(app.getString(R.string.step_progress, 2, 3)).assertDoesNotExist()
+        composeRule.onNodeWithText(app.getString(R.string.talkback_navigation_hint)).assertDoesNotExist()
+        composeRule.onNodeWithText(app.getString(R.string.swipe_navigation_hint)).assertDoesNotExist()
+        composeRule.onNodeWithText(app.getString(R.string.accessibility_navigation_hint)).assertDoesNotExist()
     }
 
     @Test
@@ -796,10 +796,6 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        val swipeHint = RuntimeEnvironment.getApplication()
-            .getString(R.string.swipe_navigation_hint)
-        composeRule.onNodeWithText(swipeHint).assertExists()
-
         composeRule.onRoot().performTouchInput { swipeLeft() }
         composeRule.waitForIdle()
         assertEquals(1, stepIndex)
@@ -813,8 +809,6 @@ class StepGuidanceAccessibilityTest {
     fun `swipes do not navigate while touch exploration is on`() {
         setAccessibilityState(touchExplorationEnabled = true, serviceEnabled = true)
         var stepIndex by mutableIntStateOf(1)
-        val talkbackHint = RuntimeEnvironment.getApplication()
-            .getString(R.string.talkback_navigation_hint)
 
         composeRule.setContent {
             StepGuidanceScreen(
@@ -829,7 +823,6 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        composeRule.onNodeWithText(talkbackHint).assertExists()
         assertTrue(
             actionsFor("Bước tiếp theo").any { it.label == "Bước trước" },
         )
@@ -986,8 +979,6 @@ class StepGuidanceAccessibilityTest {
     fun `accessibility service without touch exploration shows controls and suppresses app swipes`() {
         setAccessibilityState(touchExplorationEnabled = false, serviceEnabled = true)
         var stepIndex by mutableIntStateOf(0)
-        val accessibilityHint = RuntimeEnvironment.getApplication()
-            .getString(R.string.accessibility_navigation_hint)
 
         composeRule.setContent {
             StepGuidanceScreen(
@@ -1002,7 +993,6 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        composeRule.onNodeWithText(accessibilityHint).assertExists()
         composeRule.onNodeWithText("Bước tiếp theo").assertExists()
         composeRule.onRoot().performTouchInput { swipeLeft() }
         composeRule.waitForIdle()
@@ -1230,8 +1220,6 @@ class StepGuidanceAccessibilityTest {
     fun `external hardware keyboard without accessibility service shows controls and suppresses app swipes`() {
         setAccessibilityState(touchExplorationEnabled = false, serviceEnabled = false)
         var stepIndex by mutableIntStateOf(0)
-        val accessibilityHint = RuntimeEnvironment.getApplication()
-            .getString(R.string.accessibility_navigation_hint)
 
         composeRule.setContent {
             StepGuidanceScreen(
@@ -1246,7 +1234,6 @@ class StepGuidanceAccessibilityTest {
             )
         }
 
-        composeRule.onNodeWithText(accessibilityHint).assertExists()
         composeRule.onNodeWithText("Bước tiếp theo").assertIsEnabled()
         composeRule.onNodeWithContentDescription("Đặt lại hành trình")
             .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus))
