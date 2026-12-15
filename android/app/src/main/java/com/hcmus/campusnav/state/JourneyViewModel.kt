@@ -2,6 +2,7 @@ package com.hcmus.campusnav.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -52,7 +53,7 @@ class JourneyViewModel(
             lastSavedCheckpoint = checkpoint
             _state.update { it.copy(persistenceNotice = null) }
         } catch (_: Exception) {
-            _state.update { it.copy(persistenceNotice = "Không lưu được hành trình. Khi mở lại ứng dụng, bước vừa thay đổi có thể chưa được lưu.") }
+            _state.update { it.copy(persistenceNotice = "Không thể lưu tiến trình để tiếp tục khi quay lại ứng dụng.") }
         }
     }
 
@@ -583,8 +584,10 @@ class JourneyViewModel(
     }
 
     companion object {
-        fun factory(engine: NavigationEngine, journeyStore: JourneyStore = JourneyStore.None): ViewModelProvider.Factory = viewModelFactory {
-            initializer { JourneyViewModel(engine, journeyStore = journeyStore) }
+        fun factory(engine: NavigationEngine): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                JourneyViewModel(engine, journeyStore = TaskJourneyStore(createSavedStateHandle()))
+            }
         }
     }
 }

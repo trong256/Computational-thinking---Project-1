@@ -1,12 +1,15 @@
 package com.hcmus.campusnav.ui
 
 import android.app.Application
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.hcmus.campusnav.navigation.*
 import com.hcmus.campusnav.state.*
 import kotlinx.coroutines.*
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,7 +25,7 @@ class JourneyRestoreUiTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     @After fun cleanup() { scope.cancel() }
 
-    @Test fun `cold launch opens saved guidance after asynchronous campus load without resetting to origin`() {
+    @Test fun `recreating the same task restores guidance after asynchronous campus load`() {
         val campus = CompletableDeferred<CampusSnapshot>()
         val route = RouteResultDto("OK", true, "A", "B", "", listOf("A", "B"), listOf("E01"),
             0.0, 1.0, "unit", listOf(
@@ -49,11 +52,20 @@ class JourneyRestoreUiTest {
                 PoiSummary("B", "Tòa B", emptyList(), "", true, null)), "survey-v1"))
         }
         compose.waitForIdle()
-        // The hero text is intentionally removed from accessibility traversal;
-        // the single step announcement contains the instruction and step number.
-        compose.onNodeWithText("Đi men theo bồn cây bên trái.", substring = true).assertExists()
+        // Restored initial step is announced once via paneTitle; advancing
+        // publishes the next step through the assertive live region.
+        val restoredPane = compose.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
+        assertTrue(
+            "Expected restored step in paneTitle, got: $restoredPane",
+            restoredPane.contains("Đi men theo bồn cây bên trái."),
+        )
         compose.onNodeWithText("Bạn muốn xuất phát từ đâu?").assertDoesNotExist()
         compose.runOnIdle { vm.nextStep() }
+        compose.mainClock.advanceTimeBy(200)
+        compose.waitForIdle()
         compose.onNodeWithText("Bạn đã đến Tòa B.", substring = true).assertExists()
     }
 }

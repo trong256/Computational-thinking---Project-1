@@ -37,8 +37,8 @@ android {
         applicationId = "com.hcmus.campusnav"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 7
+        versionName = "0.1.6"
 
         // Chaquopy requires explicit ABIs. Python 3.12+ is 64-bit only.
         ndk {

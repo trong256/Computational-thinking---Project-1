@@ -466,7 +466,7 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                     for leg in route["legs"]:
                         source.extend(leg["instructions_vi"])
                     self.assertEqual(
-                        words(" ".join(s["instruction_vi"] for s in steps[:-1])),
+                        words(" ".join(s["instruction_vi"] for s in steps)),
                         words(" ".join(source)),
                     )
                     self.assertEqual(result["edge_ids"], [leg["edge_id"] for leg in route["legs"]])
@@ -476,6 +476,34 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
                         self.assertLessEqual(count_words(step["instruction_vi"]), self.limits.max_words)
                         self.assertLessEqual(count_sentences(step["instruction_vi"]), self.limits.max_sentences)
         self.assertEqual(seen_legacy, legacy_pairs)
+
+    def test_b_to_i_uses_bench_and_finishes_on_sixth_instruction(self) -> None:
+        result = json.loads(bridge.route(
+            str(SURVEYED_DATA), str(SURVEYED_CONFIG), "N10", "N11", "surveyed"
+        ))
+        steps = result["steps"]
+        self.assertEqual(len(steps), 6)
+        self.assertIn("ghế đá phía sau", steps[2]["instruction_vi"])
+        self.assertFalse(any(step["is_arrival_cue"] for step in steps[:-1]))
+        self.assertTrue(steps[-1]["is_arrival_cue"])
+        self.assertEqual(steps[-1]["edge_id"], "E13")
+        self.assertIn("quẹo trái", steps[-1]["instruction_vi"])
+        self.assertIn("đã tới lối vào tòa I", steps[-1]["instruction_vi"])
+        self.assertTrue(all("đã hoàn tất" not in step["instruction_vi"] for step in steps))
+
+    def test_surveyed_gate_names_and_lecture_hall_cue(self) -> None:
+        engine = bridge._engine(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")
+        for origin in engine.campus.poi_ids():
+            for destination in engine.campus.poi_ids():
+                if origin == destination:
+                    continue
+                for step in engine.find_route(origin, destination).steps:
+                    self.assertNotRegex(step.instruction_vi.lower(), r"cổng (?:phụ )?(?:số )?[12]\b")
+        cues = engine.find_route("N18", "N02").steps
+        self.assertEqual(len(cues), 7)
+        self.assertIn("ghế đá nằm bên phải", cues[1].instruction_vi)
+        self.assertTrue(cues[-1].is_arrival_cue)
+        self.assertIn("cổng phụ phải", cues[-1].instruction_vi.lower())
 
     def test_second_survey_reroute_respects_grouped_segments_and_keeps_walked_guidance(self) -> None:
         engine = bridge._engine(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")

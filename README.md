@@ -42,19 +42,12 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Chọn **Tòa I** làm điểm đi và **Tòa C** làm đích, xác nhận rồi nghe đến dấu hiệu cửa hành lang Tòa C. Có thể chọn từ danh sách khi thiếu quyền micro hoặc dịch vụ nhận dạng tiếng Việt. Lõi tính tuyến chạy cục bộ. Khả năng nhận dạng giọng nói ngoại tuyến phụ thuộc dịch vụ trên điện thoại.
 
-### Tiếp tục hành trình sau khi đóng ứng dụng
+### Giữ tiến trình khi chuyển ứng dụng
 
-Ứng dụng tự lưu tuyến đang dùng, bước đang nghe, bước đã tiến tới, các đoạn bị chặn và trạng thái đổi đường vào bộ nhớ riêng trên điện thoại. Khi mở lại, app tải bản đồ rồi khôi phục màn hình xác nhận, hướng dẫn hoặc hoàn tất tương ứng. Không tính lại tuyến từ điểm xuất phát. Bấm **Bước trước** chỉ đổi bước đang nghe; tiến độ để báo đoạn bị chặn vẫn được giữ riêng.
-
-Bản lưu dùng JSON có phiên bản và thay file nguyên tử qua `AtomicFile`, nằm trong `noBackupFilesDir/active-journey-v1.json`. Mỗi thay đổi hành trình được ghi xong trước khi thao tác trả về; không đợi `onDestroy`. Chỉ lưu trạng thái định tuyến, không lưu âm thanh hay phiên micro. `rememberSaveable` vẫn giữ trạng thái giao diện khi Activity được tạo lại; dữ liệu trên đĩa phục vụ cả trường hợp đóng hẳn app.
-
-- Đang chờ xác nhận mốc: mở lại vẫn chờ xác nhận đúng mốc.
-- App bị đóng khi đang tìm đường tránh: mở lại giữ tuyến và đoạn chặn, tạm dừng hướng dẫn ở trạng thái lỗi có nút hoàn tác; không kẹt ở trạng thái đang tìm đường.
-- Đặt lại, đổi điểm hoặc chọn lại lộ trình: xóa bản lưu tuyến cũ.
-- Bản đồ đổi SHA-256, bản lưu hỏng hoặc bước không hợp lệ: không áp chỉ số bước cũ lên tuyến mới; hiển thị thông báo chọn lại hành trình.
-- Xóa dữ liệu ứng dụng hoặc gỡ cài đặt sẽ xóa hành trình đã lưu.
-
-Các kiểm thử khôi phục dùng file và ViewModel mới, cùng ca giao diện khởi động khi bản đồ tải bất đồng bộ. Đây chưa phải bằng chứng thử process death, TalkBack hoặc SpeechRecognizer trên điện thoại thật.
+- Khi về màn hình chính hoặc chuyển sang ứng dụng khác, quay lại Voice Navigator để tiếp tục ở bước đang nghe.
+- Khi vuốt bỏ Voice Navigator khỏi danh sách ứng dụng gần đây hoặc buộc dừng ứng dụng, lần mở tiếp theo sẽ bắt đầu ở màn hình chọn điểm xuất phát.
+- Khi Android thu hồi tiến trình chạy nền nhưng vẫn giữ tác vụ, ứng dụng dùng `SavedStateHandle` để khôi phục tuyến ngay sau khi tải bản đồ. Bước đang nghe và bước xa nhất đã tiến tới được lưu riêng. Nếu dữ liệu bản đồ đã đổi hoặc bản lưu không hợp lệ, người dùng chọn lại hành trình.
+- Từ phiên bản 0.1.3, ứng dụng dọn tệp `active-journey-v1.json` của phiên bản cũ và không ghi hành trình vào tệp riêng nữa. Ứng dụng không lưu âm thanh hay phiên micro.
 
 ### Trạng thái backend
 

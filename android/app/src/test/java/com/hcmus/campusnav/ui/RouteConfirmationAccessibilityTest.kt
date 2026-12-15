@@ -96,7 +96,7 @@ class RouteConfirmationAccessibilityTest {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
             useUnmergedTree = true,
         ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
-        assertEquals(app.getString(R.string.route_confirmation_title), paneTitle)
+        assertEquals(app.getString(R.string.route_confirmation_pane_title, origin.nameVi, destination.nameVi), paneTitle)
 
         // Visual summary card does not create an extra stop before Start.
         val originDescription = app.getString(R.string.route_origin_description, origin.nameVi)
@@ -109,7 +109,7 @@ class RouteConfirmationAccessibilityTest {
         val actions = clickableLabels()
         assertEquals(2, actions.size)
         assertEquals(
-            app.getString(R.string.start_navigation_description, origin.nameVi, destination.nameVi),
+            app.getString(R.string.start_navigation_action),
             actions[0],
         )
         assertTrue(actions[1].contains("Chọn lại lộ trình"))
@@ -130,7 +130,7 @@ class RouteConfirmationAccessibilityTest {
         showScreen(RouteReadiness.LOADING)
 
         composeRule.onNodeWithText("Đang tìm tuyến đường…").assertExists()
-        composeRule.onNodeWithText("Bắt đầu").assertIsNotEnabled()
+        composeRule.onNodeWithText("Bắt đầu dẫn đường").assertIsNotEnabled()
     }
 
     @Test
@@ -140,10 +140,10 @@ class RouteConfirmationAccessibilityTest {
 
         composeRule.onNodeWithText("Tuyến đường đã sẵn sàng.").assertDoesNotExist()
         val app = RuntimeEnvironment.getApplication()
-        composeRule.onNodeWithContentDescription(
-            app.getString(R.string.start_navigation_description, origin.nameVi, destination.nameVi),
+        composeRule.onNodeWithText(
+            app.getString(R.string.start_navigation_action),
         ).assertExists()
-        composeRule.onNodeWithText("Bắt đầu")
+        composeRule.onNodeWithText("Bắt đầu dẫn đường")
             .assertIsEnabled()
             .performClick()
 
@@ -151,16 +151,12 @@ class RouteConfirmationAccessibilityTest {
     }
 
     @Test
-    fun `route endpoints are announced once on the start action without duplicate summary nodes`() {
+    fun `route endpoints stay in the pane title and out of the start action`() {
         showScreen(RouteReadiness.READY)
         val app = RuntimeEnvironment.getApplication()
-        val startDesc = app.getString(
-            R.string.start_navigation_description,
-            origin.nameVi,
-            destination.nameVi,
-        )
+        val startDesc = app.getString(R.string.start_navigation_action)
 
-        composeRule.onNodeWithContentDescription(startDesc).assertExists().assertIsEnabled()
+        composeRule.onNodeWithText(startDesc).assertExists().assertIsEnabled()
         assertTrue(
             composeRule.onAllNodesWithText(origin.nameVi).fetchSemanticsNodes().isEmpty(),
         )
@@ -194,7 +190,7 @@ class RouteConfirmationAccessibilityTest {
                     LiveRegionMode.Assertive,
                 ),
             )
-        composeRule.onNodeWithText("Bắt đầu").assertIsNotEnabled()
+        composeRule.onNodeWithText("Bắt đầu dẫn đường").assertIsNotEnabled()
     }
 
     @Test
@@ -203,7 +199,7 @@ class RouteConfirmationAccessibilityTest {
 
         composeRule.onNodeWithText("Tuyến đường không có bước hướng dẫn. Vui lòng chọn lại lộ trình.")
             .assertExists()
-        composeRule.onNodeWithText("Bắt đầu").assertIsNotEnabled()
+        composeRule.onNodeWithText("Bắt đầu dẫn đường").assertIsNotEnabled()
     }
 
     @Test
@@ -213,7 +209,7 @@ class RouteConfirmationAccessibilityTest {
         composeRule.onNodeWithText(
             "Tuyến đường không hợp lệ hoặc không khớp điểm đi và điểm đến. Vui lòng chọn lại lộ trình.",
         ).assertExists()
-        composeRule.onNodeWithText("Bắt đầu").assertIsNotEnabled()
+        composeRule.onNodeWithText("Bắt đầu dẫn đường").assertIsNotEnabled()
     }
 
     @Test

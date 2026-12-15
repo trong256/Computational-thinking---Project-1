@@ -93,10 +93,10 @@ private fun isDestinationToRouteMorph(
 fun CampusNavApp(
     viewModel: JourneyViewModel,
     speechRecognizerFactory: ((Context) -> VoiceSpeechSession)? = null,
-    onExitApp: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val reduceMotion = rememberShouldReduceMotion()
+    val isTalkBackEnabled = rememberTalkBackEnabled()
 
     var lastOriginPoi by remember { mutableStateOf<PoiSummary?>(null) }
     var lastDestinationPoi by remember { mutableStateOf<PoiSummary?>(null) }
@@ -177,7 +177,7 @@ fun CampusNavApp(
 
     // Single screen-level BackHandler outside AnimatedContent so exiting and
     // entering screens never race during crossfades. Child BackHandlers
-    // (LocationPicker confirmation state, JourneyComplete reset dialog) run
+    // (voice dialogs, JourneyComplete reset dialog) run
     // first in Compose LIFO order when active.
     BackHandler(
         enabled = !showRestorationGate &&
@@ -266,7 +266,13 @@ fun CampusNavApp(
                         AnimatedContent(
                             targetState = activeTarget,
                             transitionSpec = {
-                                if (reduceMotion) {
+                                // A native result dialog disappears in the same frame as selection.
+                                // Show the next screen immediately instead of fading through the old mic.
+                                val leavingVoice = initialState.screen == VoiceNavScreen.ORIGIN_VOICE ||
+                                    initialState.screen == VoiceNavScreen.DESTINATION_VOICE
+                                val acceptingPlace = targetState.screen == VoiceNavScreen.DESTINATION_VOICE ||
+                                    targetState.screen == VoiceNavScreen.ROUTE_CONFIRMATION
+                                if (reduceMotion || isTalkBackEnabled || (leavingVoice && acceptingPlace)) {
                                     EnterTransition.None togetherWith ExitTransition.None
                                 } else if (isDestinationToRouteMorph(initialState, targetState)) {
                                     fadeIn(tween(240, delayMillis = 30, easing = MorphDecelerateEasing)) togetherWith
@@ -390,6 +396,7 @@ fun CampusNavApp(
                                             StepGuidanceScreen(
                                                 destinationPoi = state.destinationPoi,
                                                 steps = steps,
+                                                isActive = isActive,
                                                 currentStepIndex = state.currentStepIndex,
                                                 canReport = state.activeEdgeIndex != null,
                                                 blockage = state.blockage,
@@ -424,9 +431,7 @@ fun CampusNavApp(
 
                                         VoiceNavScreen.JOURNEY_COMPLETE -> {
                                             JourneyCompleteScreen(
-                                                destinationPoi = state.destinationPoi,
-                                                totalSteps = state.totalSteps,
-                                                onExitApp = { if (isActive) onExitApp() },
+                                                destinationPoi = state.destinationPoi ?: lastDestinationPoi,
                                                 onStartNewJourney = {
                                                     if (isActive) {
                                                         viewModel.resetRoute()

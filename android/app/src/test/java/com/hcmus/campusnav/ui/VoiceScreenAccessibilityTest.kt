@@ -172,7 +172,7 @@ class VoiceScreenAccessibilityTest {
         showOrigin()
 
         assertTrue(
-            composeRule.onAllNodesWithContentDescription("Quay lại").fetchSemanticsNodes().isEmpty(),
+            composeRule.onAllNodesWithText("Quay lại").fetchSemanticsNodes().isEmpty(),
         )
         assertTrue(
             composeRule.onAllNodesWithContentDescription(
@@ -205,18 +205,18 @@ class VoiceScreenAccessibilityTest {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
             useUnmergedTree = true,
         ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
-        assertEquals("$title $instruction", paneTitle)
+        assertEquals(app.getString(R.string.destination_prompt, origin.nameVi), paneTitle)
         assertTrue(
             composeRule.onAllNodesWithText(origin.nameVi).fetchSemanticsNodes().isEmpty(),
         )
 
         val actions = clickableLabels()
-        assertEquals(app.getString(R.string.mic_button_desc), actions.first())
+        assertEquals(app.getString(R.string.destination_mic_label), actions.first())
         assertEquals(app.getString(R.string.navigate_back), actions.last())
 
         val listBounds = composeRule.onNodeWithText(app.getString(R.string.choose_from_list))
             .fetchSemanticsNode().boundsInRoot
-        val backBounds = composeRule.onNodeWithContentDescription(app.getString(R.string.navigate_back))
+        val backBounds = composeRule.onNodeWithText(app.getString(R.string.navigate_back))
             .fetchSemanticsNode().boundsInRoot
         assertTrue(
             "Back button must be positioned below the list fallback button at the bottom of the screen",
@@ -314,7 +314,7 @@ class VoiceScreenAccessibilityTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Dùng địa điểm Thư viện")
+        composeRule.onNodeWithText("Dùng Thư viện")
             .assertExists()
             .performClick()
         assertTrue(confirmed)
@@ -324,7 +324,7 @@ class VoiceScreenAccessibilityTest {
     }
 
     @Test
-    fun `recognized place status announces place name without zone and includes confirmation cue`() {
+    fun `recognized place status announces only the place name`() {
         val message = recognizedPlaceStatusMessage(
             RuntimeEnvironment.getApplication(),
             destination,
@@ -332,7 +332,7 @@ class VoiceScreenAccessibilityTest {
 
         assertTrue(message.contains(destination.nameVi))
         assertFalse(message.contains(destination.zone))
-        assertTrue(message.contains("Dùng điểm này"))
+        assertEquals("Đã nhận diện Thư viện.", message)
     }
 
     @Test

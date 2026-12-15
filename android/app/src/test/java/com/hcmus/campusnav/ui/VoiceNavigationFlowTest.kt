@@ -173,10 +173,9 @@ class VoiceNavigationFlowTest {
             content.contains("detectHorizontalDragGestures"),
         )
 
-        // Verifies TalkBack custom actions support without gesture collision
         assertTrue(
-            "Step guidance screen must provide accessibility CustomAccessibilityAction",
-            content.contains("CustomAccessibilityAction"),
+            "Explicit step buttons should not duplicate their actions in the TalkBack menu",
+            !content.contains("CustomAccessibilityAction"),
         )
         assertTrue(
             "Step guidance screen must protect TalkBack swipe gestures",
@@ -265,8 +264,8 @@ class VoiceNavigationFlowTest {
             "StepGuidanceScreen must implement AlertDialog confirmation",
             content.contains("AlertDialog("),
         )
-        assertTrue(
-            "StepGuidanceScreen must expose blocked-segment reporting to TalkBack customActions",
+        assertFalse(
+            "The simplified guidance controls must not expose blockage reporting",
             content.contains("guidance_block_button"),
         )
         assertTrue(
@@ -284,21 +283,23 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
-    fun `step guidance announces through a single polite live region with a static pane title`() {
+    fun `step guidance uses TalkBack alone with pane title and assertive live region`() {
         val guidanceFile = resolveSourceFile("ui/StepGuidanceScreen.kt")
         val content = guidanceFile.readText()
+        val speechFile = resolveSourceFile("ui/GuidanceSpeech.kt")
+        val speechContent = speechFile.readText()
 
         assertTrue(
-            "Pane title must remain static destination context",
-            content.contains("guidance_pane_title"),
+            "Pane title must carry Vietnamese destination context so TalkBack never falls back to app_name",
+            content.contains("R.string.guidance_pane_title") && content.contains("paneTitle = paneTitleText"),
         )
         assertTrue(
-            "Pane title must be applied to the guidance root",
-            content.contains("paneTitle = paneTitleText"),
+            "Step updates must be announced through a single assertive live region",
+            content.contains("liveRegion = LiveRegionMode.Assertive"),
         )
-        assertTrue(
-            "Step summary must be announced through a polite live region",
-            content.contains("liveRegion = LiveRegionMode.Polite"),
+        assertFalse(
+            "Guidance must not use a separate app-owned TextToSpeech engine that conflicts with TalkBack",
+            content.contains("TextToSpeech") || speechContent.contains("TextToSpeech"),
         )
         assertFalse(
             "Guidance must not use the deprecated announcement API",

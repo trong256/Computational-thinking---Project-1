@@ -42,15 +42,12 @@ class JourneyCompleteScreenTest {
     private fun showScreen(
         onStartNewJourney: () -> Unit = {},
         onBack: () -> Unit = {},
-        onExitApp: () -> Unit = {},
     ) {
         composeRule.setContent {
             JourneyCompleteScreen(
                 destinationPoi = destination,
-                totalSteps = 3,
                 onStartNewJourney = onStartNewJourney,
                 onBack = onBack,
-                onExitApp = onExitApp,
             )
         }
     }
@@ -63,18 +60,18 @@ class JourneyCompleteScreenTest {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
             useUnmergedTree = true,
         ).fetchSemanticsNode().config[SemanticsProperties.PaneTitle]
-        assertEquals("Bạn đã hoàn thành lộ trình đến Thư viện", paneTitle)
+        assertEquals("Chúc mừng, bạn đã hoàn thành lộ trình đến Thư viện.", paneTitle)
 
         // Visual summary texts are excluded from TalkBack traversal so completion is
         // not repeated after paneTitle.
         assertTrue(composeRule.onAllNodesWithText("Bạn đã hoàn thành lộ trình").fetchSemanticsNodes().isEmpty())
         assertTrue(composeRule.onAllNodesWithText("Thư viện").fetchSemanticsNodes().isEmpty())
         assertTrue(
-            composeRule.onAllNodesWithText("Bạn đã xem hết 3 bước hướng dẫn của hành trình.")
+            composeRule.onAllNodesWithText("Bạn đã hoàn tất 3 bước hướng dẫn.")
                 .fetchSemanticsNodes().isEmpty(),
         )
         composeRule.onNodeWithText("Bắt đầu hành trình khác").assertIsDisplayed()
-        composeRule.onNodeWithText("Thoát ứng dụng").assertIsDisplayed()
+        composeRule.onNodeWithText("Thoát ứng dụng").assertDoesNotExist()
     }
 
     @Test
@@ -91,16 +88,10 @@ class JourneyCompleteScreenTest {
     }
 
     @Test
-    fun `exit invokes only the exit callback`() {
-        var exitCalled = false
-        showScreen(
-            onStartNewJourney = { error("Exit must not reset the journey") },
-            onExitApp = { exitCalled = true },
-        )
-
-        composeRule.onNodeWithText("Thoát ứng dụng").performClick()
-        composeRule.waitForIdle()
-        assertTrue(exitCalled)
+    fun `only one new journey action is offered`() {
+        showScreen()
+        composeRule.onAllNodesWithText("Bắt đầu hành trình khác").assertCountEquals(1)
+        composeRule.onAllNodesWithText("Thoát ứng dụng").assertCountEquals(0)
     }
 
     @Test

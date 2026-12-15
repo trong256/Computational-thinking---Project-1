@@ -4,7 +4,7 @@ import com.hcmus.campusnav.navigation.RouteResultDto
 
 enum class JourneyResumeScreen { CONFIRMATION, GUIDANCE, COMPLETED }
 
-/** Durable navigation state only; microphone sessions and asynchronous jobs are never restored. */
+/** Navigation state for the current task only; microphone sessions and asynchronous jobs are never restored. */
 data class JourneyCheckpoint(
     val dataSha256: String,
     val route: RouteResultDto,

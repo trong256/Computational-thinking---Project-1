@@ -1,8 +1,6 @@
 package com.hcmus.campusnav.ui
 
 import android.view.accessibility.AccessibilityManager
-import androidx.compose.material3.TextButton
-import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -18,15 +16,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +38,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,12 +52,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -209,35 +199,9 @@ fun VoiceLocationInputScreen(
     speechRecognizerFactory: ((Context) -> VoiceSpeechSession)? = null,
 ) {
     val context = LocalContext.current
-    val accessibilityManager = remember(context) {
-        context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
-    }
-    var isTalkBackEnabled by remember(accessibilityManager) {
-        mutableStateOf(accessibilityManager.isTalkBackActive())
-    }
-    DisposableEffect(accessibilityManager) {
-        isTalkBackEnabled = accessibilityManager.isTalkBackActive()
-        val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { enabled ->
-            isTalkBackEnabled = enabled ||
-                (accessibilityManager?.isEnabled == true && accessibilityManager.hasSpokenAccessibilityService())
-        }
-        val accessibilityStateListener = AccessibilityManager.AccessibilityStateChangeListener { enabled ->
-            isTalkBackEnabled = accessibilityManager?.isTouchExplorationEnabled == true ||
-                (enabled && accessibilityManager.hasSpokenAccessibilityService())
-        }
-        accessibilityManager?.addTouchExplorationStateChangeListener(touchExplorationListener)
-        accessibilityManager?.addAccessibilityStateChangeListener(accessibilityStateListener)
-        onDispose {
-            accessibilityManager?.removeTouchExplorationStateChangeListener(touchExplorationListener)
-            accessibilityManager?.removeAccessibilityStateChangeListener(accessibilityStateListener)
-        }
-    }
-    var devMode by remember { mutableStateOf(false) }
-    var devCandidates by remember { mutableStateOf<List<String>>(emptyList()) }
-    val currentDevMode by rememberUpdatedState(devMode && !isTalkBackEnabled)
     val palette = MaterialTheme.voicePalette
-    val reduceMotion = rememberShouldReduceMotion()
-
+    val cues = remember { RecordingCues() }
+    DisposableEffect(cues) { onDispose { cues.release() } }
     var micState by remember(target, otherEndpointPoi?.id) { mutableStateOf(MicState.IDLE) }
     var recognizedPoi by remember(target, otherEndpointPoi?.id) { mutableStateOf<PoiSummary?>(null) }
     var ambiguousCandidates by remember(target, otherEndpointPoi?.id) {
@@ -265,11 +229,11 @@ fun VoiceLocationInputScreen(
         stringResource(R.string.where_do_you_want_to_go)
     }
 
-    val guideHint = if (target == VoiceInputTarget.ORIGIN) {
-        stringResource(R.string.tap_to_speak_origin)
-    } else {
-        stringResource(R.string.tap_to_speak_dest)
-    }
+    val originName = otherEndpointPoi?.nameVi?.takeIf { target == VoiceInputTarget.DESTINATION }
+    val guideHint = stringResource(R.string.tap_to_speak_origin)
+    val micLabel = stringResource(
+        if (target == VoiceInputTarget.ORIGIN) R.string.mic_button_desc else R.string.destination_mic_label,
+    )
 
     val scrollState = rememberScrollState()
 
@@ -290,8 +254,8 @@ fun VoiceLocationInputScreen(
     val isCampusDataEmpty = engineStatus == EngineStatus.READY && pois.isEmpty()
     val hasUsablePois = pois.isNotEmpty()
     val showMainInput = engineStatus == EngineStatus.READY && hasUsablePois
-    val paneTitleText = if (showMainInput && !devMode) {
-        "$screenTitle $guideHint"
+    val paneTitleText = if (showMainInput) {
+        if (originName == null) "$screenTitle $guideHint" else stringResource(R.string.destination_prompt, originName)
     } else if (target == VoiceInputTarget.ORIGIN) {
         stringResource(R.string.select_origin_title)
     } else {
@@ -306,6 +270,7 @@ fun VoiceLocationInputScreen(
     val isRecognizedPoiUnavailable = recognizedAvailability != null && !recognizedAvailability.reachable
 
     fun showFailure(failure: VoiceFailure) {
+        cues.stop()
         attemptTracker.invalidate()
         recognizedPoi = null
         ambiguousCandidates = emptyList()
@@ -318,11 +283,6 @@ fun VoiceLocationInputScreen(
     // destination until the user explicitly confirms a single place or picks
     // one from the disambiguation menu.
     fun processSpokenCandidates(spokenCandidates: List<String>) {
-        if (currentDevMode) {
-            devCandidates = spokenCandidates.toList()
-            micState = MicState.IDLE
-            return
-        }
         when (
             val result = VoiceRecognitionMatcher.matchCandidates(
                 spokenCandidates = spokenCandidates,
@@ -368,7 +328,6 @@ fun VoiceLocationInputScreen(
         }
 
         val attemptId = attemptTracker.beginAttempt()
-        var readyHapticFired = false
 
         // Retry feedback must be immediate; do not wait for onReadyForSpeech().
         recognizedPoi = null
@@ -422,20 +381,20 @@ fun VoiceLocationInputScreen(
                 biasingStrings = biasingStrings,
                 onReady = {
                     if (!currentIsActive || !attemptTracker.isActive(attemptId)) return@startListening
-                    micState = MicState.LISTENING
-                    if (!readyHapticFired) {
-                        readyHapticFired = true
+                    if (micState == MicState.LISTENING && cues.start()) {
                         vibrateMicReady(context)
                     }
                 },
                 onEndOfSpeech = {
                     if (!currentIsActive || !attemptTracker.isActive(attemptId)) return@startListening
                     if (micState == MicState.LISTENING) {
+                        cues.stop()
                         micState = MicState.PROCESSING
                     }
                 },
                 onResults = { spokenCandidates ->
                     if (!currentIsActive || !attemptTracker.isActive(attemptId)) return@startListening
+                    cues.stop()
                     attemptTracker.invalidate()
                     processSpokenCandidates(spokenCandidates)
                 },
@@ -464,6 +423,7 @@ fun VoiceLocationInputScreen(
     fun cancelRecognition() {
         // Invalidate first so any late onError/onResults callback from this
         // attempt is ignored, then discard the service-side result.
+        cues.stop()
         attemptTracker.invalidate()
         sessionHolder.value?.cancel()
         recognizedPoi = null
@@ -509,21 +469,9 @@ fun VoiceLocationInputScreen(
         handleMicClick()
     }
 
-    fun closeDevMode() {
-        cancelRecognition()
-        devMode = false
-        devCandidates = emptyList()
-        recognizedPoi = null
-        ambiguousCandidates = emptyList()
-        micState = MicState.IDLE
-    }
-    LaunchedEffect(isTalkBackEnabled) {
-        if (isTalkBackEnabled && devMode) closeDevMode()
-    }
-    BackHandler(enabled = devMode) { closeDevMode() }
-
     LaunchedEffect(isActive) {
         if (!isActive) {
+            cues.stop()
             attemptTracker.invalidate()
             sessionHolder.value?.cancel()
             ambiguousCandidates = emptyList()
@@ -538,6 +486,7 @@ fun VoiceLocationInputScreen(
 
     DisposableEffect(target, otherEndpointPoi?.id) {
         onDispose {
+            cues.stop()
             attemptTracker.invalidate()
             sessionHolder.value?.destroy()
             sessionHolder.value = null
@@ -571,7 +520,11 @@ fun VoiceLocationInputScreen(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
-            .then(if (isActive) Modifier.semantics { paneTitle = paneTitleText } else Modifier),
+            .semantics {
+                isTraversalGroup = true
+                if (isActive) paneTitle = paneTitleText
+            }
+            .then(if (micState == MicState.AMBIGUOUS) Modifier.clearAndSetSemantics { } else Modifier),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -594,14 +547,11 @@ fun VoiceLocationInputScreen(
                     .fillMaxWidth()
                     .verticalScroll(scrollState),
             ) {
-                if (devMode) {
-                    VoiceRecognitionDiagnostics(devCandidates, pois)
-                }
                 // Single Hero Question Heading (announced with guide hint via paneTitle
                 // when the main voice input is ready so initial TalkBack focus lands
                 // directly on the microphone button).
                 Text(
-                    text = if (devMode) "Devmode" else screenTitle,
+                    text = screenTitle,
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontSize = 28.sp,
                         lineHeight = 36.sp,
@@ -613,7 +563,7 @@ fun VoiceLocationInputScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(
-                            if (showMainInput && !devMode) {
+                            if (showMainInput) {
                                 Modifier.clearAndSetSemantics { }
                             } else {
                                 Modifier.semantics { heading() }
@@ -621,27 +571,6 @@ fun VoiceLocationInputScreen(
                         ),
                 )
 
-                if (showMainInput && micState != MicState.RECOGNIZED) {
-                    Spacer(Modifier.height(8.dp))
-                    // Visual guidance text; announced with the hero prompt via paneTitle
-                    // so TalkBack enters directly on the microphone button.
-                    Text(
-                        text = guideHint,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, lineHeight = 24.sp),
-                        color = palette.Muted,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (!devMode) {
-                                    Modifier.clearAndSetSemantics { }
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                    )
-
-                }
 
                 Spacer(Modifier.height(12.dp))
 
@@ -666,10 +595,12 @@ fun VoiceLocationInputScreen(
                     Text(
                         text = dynamicStatus,
                         style = MaterialTheme.typography.bodyLarge.copy(
-                            fontSize = 16.sp,
+                            fontSize = if (micState == MicState.RECOGNIZED) 24.sp else 16.sp,
+                            lineHeight = if (micState == MicState.RECOGNIZED) 32.sp else 24.sp,
                             fontWeight = when {
                                 micState == MicState.LISTENING ||
                                     micState == MicState.PROCESSING ||
+                                    micState == MicState.RECOGNIZED ||
                                     micState == MicState.ERROR -> FontWeight.SemiBold
                                 micState == MicState.IDLE && dataStatusMessage != null && isDataError -> FontWeight.SemiBold
                                 else -> FontWeight.Normal
@@ -685,10 +616,9 @@ fun VoiceLocationInputScreen(
                             else -> palette.Muted
                         },
                         textAlign = TextAlign.Center,
+                        // The mic owns its listening label. Keep recognition and error
+                        // updates together on the same polite live region.
                         modifier = if (micState == MicState.LISTENING || micState == MicState.AMBIGUOUS) {
-                            // Keep TalkBack silent while the microphone is listening (the short
-                            // haptic pulse on onReadyForSpeech signals start-of-speech) and avoid
-                            // competing announcements while the disambiguation dialog owns focus.
                             Modifier.clearAndSetSemantics { }
                         } else {
                             Modifier.semantics { liveRegion = LiveRegionMode.Polite }
@@ -711,53 +641,30 @@ fun VoiceLocationInputScreen(
 
                 if (showMainInput) {
                     Spacer(Modifier.height(24.dp))
-
-                    // Large Microphone Button
-                    VoiceMicButton(
-                        isListening = micState == MicState.LISTENING,
-                        enabled = isActive && micState != MicState.PROCESSING,
-                        isProcessing = micState == MicState.PROCESSING,
-                        onClick = { handleMicClick() },
-                    )
-
-                    if (micState == MicState.IDLE) {
-                        Text(
-                            text = stringResource(R.string.mic_idle_label),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = palette.Text,
-                            modifier = Modifier.clearAndSetSemantics { },
+                    if (micState != MicState.RECOGNIZED) {
+                        VoiceMicButton(
+                            isListening = micState == MicState.LISTENING,
+                            enabled = isActive && micState != MicState.PROCESSING,
+                            isProcessing = micState == MicState.PROCESSING,
+                            contentDescription = micLabel,
+                            initialFocus = isActive && (micState == MicState.IDLE || micState == MicState.ERROR),
+                            onClick = { handleMicClick() },
                         )
-                    }
-                    Spacer(Modifier.height(24.dp))
-
-                    // Recognized Success Card
-                    AnimatedVisibility(
-                        visible = !devMode && micState == MicState.RECOGNIZED && recognizedPoi != null,
-                        enter = if (reduceMotion) {
-                            EnterTransition.None
-                        } else {
-                            fadeIn(tween(190, easing = MorphDecelerateEasing)) +
-                                scaleIn(
-                                    initialScale = 0.95f,
-                                    animationSpec = tween(250, easing = MorphDecelerateEasing),
-                                )
-                        },
-                        exit = if (reduceMotion) {
-                            ExitTransition.None
-                        } else {
-                            fadeOut(tween(130)) +
-                                scaleOut(
-                                    targetScale = 0.97f,
-                                    animationSpec = tween(130),
-                                )
-                        },
-                    ) {
+                        if (micState == MicState.IDLE || micState == MicState.ERROR) {
+                            Text(
+                                text = micLabel,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = palette.Text,
+                                modifier = Modifier.clearAndSetSemantics { },
+                            )
+                        }
+                    } else {
                         recognizedPoi?.let { poi ->
                             val poiUnavailable = currentTarget == VoiceInputTarget.DESTINATION &&
                                 currentDestinationStatuses[poi.id]?.reachable == false
                             RecognizedPlaceConfirmation(
                                 poi = poi,
-                                target = target,
+                                onRecordAgain = { startRecordAgain() },
                                 onConfirm = {
                                     if (!currentIsActive || hasConfirmedCurrentMatch || poiUnavailable) {
                                         return@RecognizedPlaceConfirmation
@@ -776,23 +683,23 @@ fun VoiceLocationInputScreen(
 
             // Bottom Actions: always-visible list fallback, Ghi âm lại on error,
             // and Back anchored at the bottom of the destination screen.
-            if ((showMainInput && !devMode) || target == VoiceInputTarget.DESTINATION) {
+            if (micState != MicState.AMBIGUOUS && (showMainInput || target == VoiceInputTarget.DESTINATION)) {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    // Keep the two actions in a single ordered group after the
+                    // scrollable microphone area, including after Back or retry.
+                    modifier = Modifier.fillMaxWidth().semantics {
+                        isTraversalGroup = true
+                        traversalIndex = 1f
+                    },
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (showMainInput && !devMode) {
-                        if (micState == MicState.ERROR) {
-                            VoiceNavButton(
-                                text = stringResource(R.string.record_again_action),
-                                onClick = { startRecordAgain() },
-                                isPrimary = true,
-                            )
-                        }
+                    if (showMainInput) {
                         VoiceNavButton(
                             text = stringResource(R.string.choose_from_list),
+                            modifier = Modifier.semantics { traversalIndex = 0f },
                             onClick = {
                                 if (!currentIsActive) return@VoiceNavButton
+                            cues.stop()
                                 attemptTracker.invalidate()
                                 sessionHolder.value?.cancel()
                                 ambiguousCandidates = emptyList()
@@ -805,34 +712,19 @@ fun VoiceLocationInputScreen(
                                 currentOnOpenListPicker()
                             },
                             isPrimary = false,
-                            contentDescription = stringResource(R.string.choose_from_list_description),
                             leadingIcon = R.drawable.ic_list,
                         )
                     }
                     if (target == VoiceInputTarget.DESTINATION) {
-                        VoiceNavBackButton(enabled = isActive)
+                        VoiceNavBackButton(
+                            enabled = isActive,
+                            modifier = Modifier.semantics { traversalIndex = 1f },
+                        )
                     }
                     Spacer(Modifier.height(8.dp))
                 }
             }
         }
-
-            if (target == VoiceInputTarget.ORIGIN && !isTalkBackEnabled) {
-                TextButton(
-                    onClick = {
-                        if (devMode) closeDevMode() else {
-                            cancelRecognition()
-                            recognizedPoi = null
-                            ambiguousCandidates = emptyList()
-                            devCandidates = emptyList()
-                            devMode = true
-                            micState = MicState.IDLE
-                        }
-                    },
-                    enabled = isActive,
-                    modifier = Modifier.align(Alignment.TopEnd),
-                ) { Text(if (devMode) "Đóng Devmode" else "Devmode") }
-            }
 
         if (isActive && showMainInput && micState == MicState.AMBIGUOUS && ambiguousCandidates.size >= 2) {
             AmbiguousLocationMenuDialog(
@@ -846,7 +738,6 @@ fun VoiceLocationInputScreen(
                         return@AmbiguousLocationMenuDialog
                     }
                     hasConfirmedCurrentMatch = true
-                    ambiguousCandidates = emptyList()
                     attemptTracker.invalidate()
                     sessionHolder.value?.cancel()
                     currentOnLocationConfirmed(poi.id)
@@ -920,14 +811,12 @@ private fun AmbiguousLocationMenuDialog(
                     modifier = Modifier.clearAndSetSemantics { },
                 )
 
+                val firstChoice = candidates.firstOrNull {
+                    target == VoiceInputTarget.ORIGIN || destinationStatuses[it.id]?.reachable != false
+                }
                 candidates.forEach { poi ->
                     val isUnavailable = target == VoiceInputTarget.DESTINATION &&
                         destinationStatuses[poi.id]?.reachable == false
-                    val unavailableDescription = if (isUnavailable) {
-                        "${poi.nameVi}, ${stringResource(R.string.destination_unavailable_badge)}"
-                    } else {
-                        null
-                    }
                     VoiceNavButton(
                         text = if (isUnavailable) {
                             "${poi.nameVi} (${stringResource(R.string.destination_unavailable_badge)})"
@@ -937,7 +826,7 @@ private fun AmbiguousLocationMenuDialog(
                         onClick = { onSelectCandidate(poi) },
                         enabled = !isUnavailable,
                         isPrimary = false,
-                        contentDescription = unavailableDescription,
+                        modifier = Modifier.initialAction(poi == firstChoice),
                     )
                 }
 
@@ -953,82 +842,26 @@ private fun AmbiguousLocationMenuDialog(
     }
 }
 
-/**
- * Visual confirmation panel for a matched place.
- *
- * The panel itself is deliberately decorative for accessibility: the stable
- * status live region carries the recognized place and the confirm button is a
- * separate accessible action. This avoids announcing the same result twice
- * when AnimatedVisibility inserts the card.
- */
-@OptIn(ExperimentalSharedTransitionApi::class)
+/** The recognized name is already shown in the status above these actions. */
 @Composable
 internal fun RecognizedPlaceConfirmation(
     poi: PoiSummary,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     canConfirm: Boolean = true,
-    target: VoiceInputTarget = VoiceInputTarget.ORIGIN,
+    onRecordAgain: () -> Unit = {},
 ) {
-    val palette = MaterialTheme.voicePalette
-    val reduceMotion = rememberShouldReduceMotion()
-    val navSharedScope = LocalNavSharedTransitionScope.current
-    val navAnimatedScope = LocalNavAnimatedVisibilityScope.current
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = palette.Raised,
-            border = BorderStroke(1.dp, palette.ControlOutline),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clearAndSetSemantics { },
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_check),
-                    contentDescription = null,
-                    tint = palette.Accent,
-                    modifier = Modifier.size(24.dp),
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = poi.nameVi,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        color = palette.Text,
-                        modifier = if (target == VoiceInputTarget.DESTINATION) {
-                            Modifier.sharedPoiNameBounds(
-                                sharedScope = navSharedScope,
-                                animatedScope = navAnimatedScope,
-                                key = RoutePoiMorphKey(VoiceInputTarget.DESTINATION, poi.id),
-                                reduceMotion = reduceMotion,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(16.dp))
-
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         VoiceNavButton(
-            text = stringResource(R.string.confirm_point_action),
+            text = stringResource(R.string.confirm_point_action, poi.nameVi),
             onClick = onConfirm,
             enabled = canConfirm,
-            isPrimary = true,
-            contentDescription = stringResource(R.string.confirm_point_description, poi.nameVi),
+            modifier = Modifier.initialAction(canConfirm),
+        )
+        VoiceNavButton(
+            text = stringResource(R.string.record_again_action),
+            onClick = onRecordAgain,
+            isPrimary = false,
         )
     }
 }
@@ -1074,4 +907,33 @@ private fun vibrateMicReady(context: Context) {
     } catch (_: Exception) {
         // Haptics are optional; never block voice capture if unavailable.
     }
+}
+
+@Composable
+internal fun rememberTalkBackEnabled(): Boolean {
+    val context = LocalContext.current
+    val accessibilityManager = remember(context) {
+        context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+    }
+    var isTalkBackEnabled by remember(accessibilityManager) {
+        mutableStateOf(accessibilityManager.isTalkBackActive())
+    }
+    DisposableEffect(accessibilityManager) {
+        isTalkBackEnabled = accessibilityManager.isTalkBackActive()
+        val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { enabled ->
+            isTalkBackEnabled = enabled ||
+                (accessibilityManager?.isEnabled == true && accessibilityManager.hasSpokenAccessibilityService())
+        }
+        val accessibilityStateListener = AccessibilityManager.AccessibilityStateChangeListener { enabled ->
+            isTalkBackEnabled = accessibilityManager?.isTouchExplorationEnabled == true ||
+                (enabled && accessibilityManager.hasSpokenAccessibilityService())
+        }
+        accessibilityManager?.addTouchExplorationStateChangeListener(touchExplorationListener)
+        accessibilityManager?.addAccessibilityStateChangeListener(accessibilityStateListener)
+        onDispose {
+            accessibilityManager?.removeTouchExplorationStateChangeListener(touchExplorationListener)
+            accessibilityManager?.removeAccessibilityStateChangeListener(accessibilityStateListener)
+        }
+    }
+    return isTalkBackEnabled
 }

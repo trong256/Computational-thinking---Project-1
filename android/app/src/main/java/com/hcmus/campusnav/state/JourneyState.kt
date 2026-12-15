@@ -82,7 +82,7 @@ data class JourneyState(
         get() {
             val path = route ?: return null
             val step = path.steps.getOrNull(progressStepIndex) ?: return null
-            if (step.isArrivalCue || step.action == "arrival") return null
+            if (step.action == "arrival" || (step.isArrivalCue && step.edgeId == null)) return null
             if (step.isOrientationAnchor) return 0.takeIf { path.edgeIds.isNotEmpty() }
             val index = path.steps.edgeStarts().indexOfLast { it <= progressStepIndex }
             return index.takeIf { step.edgeId != null && path.edgeIds.getOrNull(it) == step.edgeId }

@@ -85,10 +85,6 @@ fun RouteConfirmationScreen(
     val originName = originPoi?.nameVi ?: stringResource(R.string.route_origin_label)
     val destName = destinationPoi?.nameVi ?: stringResource(R.string.route_destination_label)
 
-    val startDescription = stringResource(R.string.start_navigation_description, originName, destName)
-    val chooseAgainDescription = stringResource(R.string.choose_again_description)
-    val paneTitleText = stringResource(R.string.route_confirmation_title)
-
     val hasValidEndpoints = originPoi != null &&
         destinationPoi != null &&
         originPoi.id != destinationPoi.id
@@ -105,6 +101,11 @@ fun RouteConfirmationScreen(
     val canStart = hasValidEndpoints &&
         routeMatchesEndpoints &&
         effectiveReadiness == RouteReadiness.READY
+    val paneTitleText = if (hasValidEndpoints) {
+        stringResource(R.string.route_confirmation_pane_title, originName, destName)
+    } else {
+        stringResource(R.string.route_confirmation_title)
+    }
     var hasTriggeredStart by remember(isActive, originPoi?.id, destinationPoi?.id, effectiveReadiness) {
         mutableStateOf(false)
     }
@@ -126,7 +127,7 @@ fun RouteConfirmationScreen(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
-            .then(if (isActive) Modifier.semantics { paneTitle = paneTitleText } else Modifier),
+            .then(if (isActive && (canStart || isError)) Modifier.semantics { paneTitle = paneTitleText } else Modifier),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -141,9 +142,7 @@ fun RouteConfirmationScreen(
                 titleSemantics = false,
             )
 
-            // Visual route summary stays decorative for TalkBack because the primary
-            // Start action already announces both endpoints ("Bắt đầu từ X đến Y"),
-            // allowing initial TalkBack focus to land directly on Start without repetition.
+            // The pane summarizes the route once. Button labels contain only the actions.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -265,8 +264,7 @@ fun RouteConfirmationScreen(
                     },
                     enabled = canStart && !hasTriggeredStart,
                     isPrimary = true,
-                    contentDescription = startDescription,
-                    leadingIcon = R.drawable.ic_direction_straight,
+                modifier = Modifier.initialAction(isActive && canStart && !hasTriggeredStart),
                 )
 
                 VoiceNavButton(
@@ -275,7 +273,6 @@ fun RouteConfirmationScreen(
                         if (isActive) onChooseAgain()
                     },
                     isPrimary = false,
-                    contentDescription = chooseAgainDescription,
                 )
             }
         }

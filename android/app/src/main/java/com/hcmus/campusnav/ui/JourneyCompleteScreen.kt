@@ -51,12 +51,10 @@ import com.hcmus.campusnav.navigation.PoiSummary
 @Composable
 fun JourneyCompleteScreen(
     destinationPoi: PoiSummary?,
-    totalSteps: Int,
     onStartNewJourney: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     isActive: Boolean = true,
-    onExitApp: () -> Unit = {},
 ) {
     val palette = MaterialTheme.voicePalette
     val destName = destinationPoi?.nameVi ?: stringResource(R.string.route_destination_label)
@@ -74,7 +72,7 @@ fun JourneyCompleteScreen(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
-            .semantics { paneTitle = completionPaneTitle },
+            .then(if (isActive) Modifier.semantics { paneTitle = completionPaneTitle } else Modifier),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -113,42 +111,16 @@ fun JourneyCompleteScreen(
                 }
 
                 Spacer(Modifier.height(32.dp))
-
-                // Main Title uses approved rehearsal-completion wording.
                 Text(
-                    text = stringResource(R.string.journey_completed_title),
+                    text = stringResource(R.string.journey_completed_title, destName),
                     style = MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 32.sp,
-                        lineHeight = 40.sp,
+                        fontSize = 28.sp,
+                        lineHeight = 36.sp,
                         fontWeight = FontWeight.Bold,
                     ),
                     color = palette.Text,
                     textAlign = TextAlign.Center,
                 )
-
-                Spacer(Modifier.height(8.dp))
-
-                // Destination Name Highlight
-                Text(
-                    text = destName,
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontSize = 24.sp,
-                        lineHeight = 32.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = palette.Accent,
-                    textAlign = TextAlign.Center,
-                )
-
-                if (totalSteps > 0) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = stringResource(R.string.journey_completed_summary, totalSteps),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = palette.Muted,
-                        textAlign = TextAlign.Center,
-                    )
-                }
             }
 
             // Bottom actions are visually anchored below the scrollable context.
@@ -163,13 +135,8 @@ fun JourneyCompleteScreen(
                     onClick = { if (isActive) onStartNewJourney() },
                     isPrimary = true,
                     enabled = isActive,
+                    modifier = Modifier.initialAction(isActive),
                     leadingIcon = R.drawable.ic_refresh,
-                )
-                VoiceNavButton(
-                    text = stringResource(R.string.exit_app_action),
-                    onClick = { if (isActive) onExitApp() },
-                    isPrimary = false,
-                    enabled = isActive,
                 )
             }
         }

@@ -259,18 +259,17 @@ class TalkBackNodeInfoAuditTest {
         val nodes = dumpExportedNodes()
         val paneTitles = nodes.mapNotNull { it.paneTitle }
         assertTrue(
-            paneTitles.contains("${app.getString(R.string.where_do_you_want_to_go)} ${app.getString(R.string.tap_to_speak_dest)}"),
+            paneTitles.contains(app.getString(R.string.destination_prompt, samplePois[0].nameVi)),
         )
         val chain = extractTalkBackChain(nodes).filter { it.mergedLabel.isNotBlank() }
-        assertEquals(app.getString(R.string.mic_button_desc), chain.first().mergedLabel)
-        assertTrue(
-            "Back button must be the last TalkBack stop, got: ${chain.map { it.mergedLabel }}",
-            chain.last().mergedLabel.contains(app.getString(R.string.navigate_back)),
+        assertEquals(
+            listOf("Nói tên điểm đến", "Chọn từ danh sách", "Quay lại"),
+            chain.map { it.mergedLabel },
         )
     }
 
     @Test
-    fun `location picker exports non-checkable non-radio rows, empty collectionInfo, back last, and zone-free confirmation`() {
+    fun `location picker exports non-checkable non-radio rows, empty collectionInfo, back last, and concise labels`() {
         val app = RuntimeEnvironment.getApplication()
         composeRule.setContent {
             VoiceNavigatorTheme {
@@ -309,19 +308,7 @@ class TalkBackNodeInfoAuditTest {
             chain.last().mergedLabel.contains(app.getString(R.string.navigate_back)),
         )
 
-        // Tap Tòa B -> confirmation focuses confirm action with place name only (no zone).
-        composeRule.onNodeWithContentDescription("Tòa B").performClick()
-        composeRule.waitForIdle()
-
-        val confirmChain = extractTalkBackChain(dumpExportedNodes()).filter { it.mergedLabel.isNotBlank() }
-        assertTrue(
-            "Confirmation must start with place-only confirm button, got ${confirmChain.map { it.mergedLabel }}",
-            confirmChain.first().mergedLabel.contains("Dùng địa điểm Tòa B"),
-        )
-        assertTrue(
-            "Confirmation must not mention zone, got ${confirmChain.map { it.mergedLabel }}",
-            confirmChain.none { it.mergedLabel.contains("Khu vực Tòa B") },
-        )
+        assertTrue(chain.none { it.mergedLabel.contains("Khu vực Tòa B") })
     }
 
     @Test
@@ -342,15 +329,10 @@ class TalkBackNodeInfoAuditTest {
 
         val nodes = dumpExportedNodes()
         val paneTitles = nodes.mapNotNull { it.paneTitle }
-        assertEquals(listOf(app.getString(R.string.route_confirmation_title)), paneTitles)
+        assertEquals(listOf("Xác nhận hành trình từ Cổng phụ trái đến Tòa B."), paneTitles)
 
         val chain = extractTalkBackChain(nodes).filter { it.mergedLabel.isNotBlank() }
-        assertTrue(
-            "Start button must be the first TalkBack stop on RouteConfirmationScreen, got: ${chain.map { it.mergedLabel }}",
-            chain.first().mergedLabel.contains(
-                app.getString(R.string.start_navigation_description, "Cổng phụ trái", "Tòa B"),
-            ),
-        )
+        assertEquals(app.getString(R.string.start_navigation_action), chain.first().mergedLabel)
     }
 
     @Test
@@ -370,24 +352,21 @@ class TalkBackNodeInfoAuditTest {
             }
         }
 
-        val chain = extractTalkBackChain(dumpExportedNodes()).filter { it.mergedLabel.isNotBlank() }
+        val nodes = dumpExportedNodes()
+        val paneTitles = nodes.mapNotNull { it.paneTitle }
+        assertEquals(
+            "StepGuidanceScreen must export destination + initial step paneTitle so TalkBack never falls back to app_name",
+            listOf("Hướng dẫn đến Tòa B. Bạn đang đứng tại Cổng phụ trái."),
+            paneTitles,
+        )
+        val chain = extractTalkBackChain(nodes).filter { it.mergedLabel.isNotBlank() }
         val labels = chain.map { it.mergedLabel }
         assertEquals(
-            "Bước tiếp theo must be the very first TalkBack stop on Step 1, got: $labels",
-            "Bước tiếp theo",
-            labels.first(),
-        )
-        assertEquals(
-            "Bước trước must immediately follow Bước tiếp theo in TalkBack chain, got: $labels",
-            "Bước trước",
-            labels[1],
+            "Step 1 TalkBack chain must expose only the four real controls in order, got: $labels",
+            listOf("Bước tiếp theo", "Bước trước", "Nghe lại", "Hủy hành trình"),
+            labels,
         )
         assertFalse("Bước trước must be disabled on Step 1", chain[1].isEnabled)
-        assertEquals(
-            "Đặt lại hành trình must be the very last TalkBack stop, got: $labels",
-            "Đặt lại hành trình",
-            labels.last(),
-        )
     }
 
     @Test
@@ -397,7 +376,6 @@ class TalkBackNodeInfoAuditTest {
             VoiceNavigatorTheme {
                 JourneyCompleteScreen(
                     destinationPoi = samplePois[2],
-                    totalSteps = 3,
                     onStartNewJourney = {},
                     onBack = {},
                 )
@@ -407,7 +385,7 @@ class TalkBackNodeInfoAuditTest {
         val nodes = dumpExportedNodes()
         val paneTitles = nodes.mapNotNull { it.paneTitle }
         assertEquals(
-            listOf(app.getString(R.string.journey_completed_pane_title, "Tòa B")),
+            listOf("Chúc mừng, bạn đã hoàn thành lộ trình đến Tòa B."),
             paneTitles,
         )
         val chain = extractTalkBackChain(nodes).filter { it.mergedLabel.isNotBlank() }

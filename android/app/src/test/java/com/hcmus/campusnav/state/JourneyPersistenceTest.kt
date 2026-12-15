@@ -2,22 +2,18 @@ package com.hcmus.campusnav.state
 
 import android.app.Application
 import com.hcmus.campusnav.navigation.*
-import java.io.File
-import java.io.IOException
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.*
 import org.junit.Assert.*
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class, shadows = [PosixAtomicFileShadow::class])
+@Config(sdk = [34], application = Application::class)
 class JourneyPersistenceTest {
-    @get:Rule val folder = TemporaryFolder()
-    private val file: File get() = File(folder.root, "journey.json")
+    private val handle = SavedStateHandle()
 
     private class Engine(var sha: String = "survey-v1") : NavigationEngine {
         var failLoad = false
@@ -40,14 +36,14 @@ class JourneyPersistenceTest {
         }
     }
 
-    private fun vm(engine: Engine = Engine(), store: JourneyStore = FileJourneyStore(file)) =
+    private fun vm(engine: Engine = Engine(), store: JourneyStore = TaskJourneyStore(handle)) =
         JourneyViewModel(engine, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), store)
 
     private fun started(engine: Engine = Engine()): JourneyViewModel = vm(engine).apply {
         selectOrigin("A"); selectDestination("C"); findRoute(); startGuidance()
     }
 
-    @Test fun `fresh store and VM restore reviewed step and physical progress without recalculation`() {
+    @Test fun `same task restores reviewed step and physical progress without recalculation`() {
         val first = started()
         repeat(2) { first.nextStep() }
         first.previousStep()
@@ -63,7 +59,7 @@ class JourneyPersistenceTest {
         assertEquals(listOf("B", "C", listOf("E01"), setOf("E02")), freshEngine.rerouteArgs)
     }
 
-    @Test fun `reroute confirmation survives reopening and can be confirmed`() {
+    @Test fun `reroute confirmation survives task recreation and can be confirmed`() {
         val first = started().apply { repeat(2) { nextStep() }; reportBlockedSegment() }
         val second = vm()
         assertEquals(first.state.value.route, second.state.value.route)
@@ -76,7 +72,7 @@ class JourneyPersistenceTest {
         assertTrue(vm().state.value.blockage?.locationConfirmed == true)
     }
 
-    @Test fun `undo after reopening restores previous route and removes reported block`() {
+    @Test fun `undo after task recreation restores previous route and removes reported block`() {
         started().apply { repeat(2) { nextStep() }; reportBlockedSegment() }
         vm().undoBlockage()
         val reopened = vm().state.value
@@ -101,7 +97,7 @@ class JourneyPersistenceTest {
         for (phase in listOf(BlockagePhase.NO_ROUTE, BlockagePhase.ERROR)) {
             val first = started().apply { repeat(2) { nextStep() }; reportBlockedSegment() }
             val saved = checkNotNull(JourneyCheckpoint.from(first.state.value))
-            FileJourneyStore(file).write(saved.copy(route = path(), blockage = saved.blockage!!.copy(phase = phase)))
+            TaskJourneyStore(handle).write(saved.copy(route = path(), blockage = saved.blockage!!.copy(phase = phase)))
             val second = vm()
             assertEquals(phase, second.state.value.blockage?.phase)
             second.undoBlockage()
@@ -110,7 +106,7 @@ class JourneyPersistenceTest {
         }
     }
 
-    @Test fun `arrival step and completed screen are distinct after relaunch`() {
+    @Test fun `arrival step and completed screen are distinct after task recreation`() {
         val first = started().apply { repeat(3) { nextStep() } }
         assertEquals(JourneyResumeScreen.GUIDANCE, vm().state.value.resumeScreen)
         first.completeJourney()
@@ -119,7 +115,7 @@ class JourneyPersistenceTest {
         assertTrue(completed.isJourneyCompleted)
     }
 
-    @Test fun `route prepared before start reopens at confirmation`() {
+    @Test fun `route prepared before start resumes at confirmation`() {
         vm().apply { selectOrigin("A"); selectDestination("C"); findRoute() }
         assertEquals(JourneyResumeScreen.CONFIRMATION, vm().state.value.resumeScreen)
         val active = vm().apply { startGuidance(); nextStep(); showRouteConfirmation() }
@@ -142,12 +138,12 @@ class JourneyPersistenceTest {
         val state = vm(Engine("survey-v2")).state.value
         assertNull(state.route)
         assertNotNull(state.persistenceNotice)
-        assertNull(FileJourneyStore(file).read())
+        assertNull(TaskJourneyStore(handle).read())
     }
 
     @Test fun `corrupt JSON and unsupported schema do not crash or restore a route`() {
         for (raw in listOf("{broken", "{\"version\":99,\"checkpoint\":{}}")) {
-            file.writeText(raw)
+            handle[TaskJourneyStore.KEY] = raw
             val state = vm().state.value
             assertEquals(EngineStatus.READY, state.engineStatus)
             assertNull(state.route)
@@ -159,7 +155,7 @@ class JourneyPersistenceTest {
         for ((current, progress) in listOf(99 to 99, -1 to 2, 2 to 1)) {
             val first = started()
             val saved = checkNotNull(JourneyCheckpoint.from(first.state.value))
-            FileJourneyStore(file).write(saved.copy(currentStepIndex = current, progressStepIndex = progress))
+            TaskJourneyStore(handle).write(saved.copy(currentStepIndex = current, progressStepIndex = progress))
             val state = vm().state.value
             assertNull(state.route)
             assertNotNull(state.persistenceNotice)
@@ -171,7 +167,7 @@ class JourneyPersistenceTest {
         val engine = Engine().apply { failLoad = true }
         val second = vm(engine)
         assertEquals(EngineStatus.ERROR, second.state.value.engineStatus)
-        assertNotNull(FileJourneyStore(file).read())
+        assertNotNull(TaskJourneyStore(handle).read())
         engine.failLoad = false
         second.loadCampus()
         assertEquals(1, second.state.value.currentStepIndex)
@@ -181,7 +177,7 @@ class JourneyPersistenceTest {
     @Test fun `save failure does not crash guidance and reports inability to persist`() {
         val failingStore = object : JourneyStore {
             override fun read(): JourneyCheckpoint? = null
-            override fun write(checkpoint: JourneyCheckpoint?) { throw IOException("disk full") }
+            override fun write(checkpoint: JourneyCheckpoint?) { throw IllegalStateException("saved state unavailable") }
         }
         val vm = vm(store = failingStore)
         vm.selectOrigin("A"); vm.selectDestination("C"); vm.findRoute(); vm.startGuidance(); vm.nextStep()
@@ -189,11 +185,29 @@ class JourneyPersistenceTest {
         assertNotNull(vm.state.value.persistenceNotice)
     }
 
-    @Test fun `unfinished replacement file leaves the last committed journey readable`() {
-        started().nextStep()
-        File(file.path + ".new").writeText("{partial write")
-        assertEquals(1, vm().state.value.currentStepIndex)
-        assertFalse(File(file.path + ".new").exists())
+    @Test fun `new task starts at origin even if a previous task had an active route`() {
+        val first = started().apply { nextStep() }
+        val newTask = vm(store = TaskJourneyStore(SavedStateHandle())).state.value
+
+        assertNull(newTask.route)
+        assertNull(newTask.originId)
+        assertNull(newTask.destinationId)
+        assertEquals(0, newTask.currentStepIndex)
+        assertFalse(newTask.restoredJourney)
+        assertEquals(1, first.state.value.currentStepIndex)
+    }
+
+    @Test fun `Android restoring a background task can resume using only its saved state`() {
+        val first = started().apply { nextStep() }
+        val saved = checkNotNull(handle.get<String>(TaskJourneyStore.KEY))
+        val restoredHandle = SavedStateHandle(mapOf(TaskJourneyStore.KEY to saved))
+        val restored = vm(store = TaskJourneyStore(restoredHandle))
+
+        assertEquals(first.state.value.route, restored.state.value.route)
+        assertEquals(1, restored.state.value.currentStepIndex)
+        assertEquals(JourneyResumeScreen.GUIDANCE, restored.state.value.resumeScreen)
+        restored.resetRoute()
+        assertFalse(restoredHandle.contains(TaskJourneyStore.KEY))
     }
 
     companion object {

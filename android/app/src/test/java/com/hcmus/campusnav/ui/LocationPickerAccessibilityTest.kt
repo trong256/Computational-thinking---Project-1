@@ -135,11 +135,6 @@ class LocationPickerAccessibilityTest {
                 }
             }
 
-    private fun confirmDescription(poi: PoiSummary): String =
-        RuntimeEnvironment.getApplication().getString(
-            R.string.confirm_point_description,
-            poi.nameVi,
-        )
 
     @Test
     fun `every POI exposes its concise name`() {
@@ -179,7 +174,6 @@ class LocationPickerAccessibilityTest {
         val expectedDescriptions = listOf(
             "Thư viện. Đã chọn",
             "Giảng đường 1, ${app.getString(R.string.destination_unavailable_badge)}",
-            "Cổng chính. Điểm xuất phát hiện tại",
         )
         for (desc in expectedDescriptions) {
             val node = composeRule.onNodeWithContentDescription(desc).fetchSemanticsNode()
@@ -192,99 +186,37 @@ class LocationPickerAccessibilityTest {
     }
 
     @Test
-    fun `selecting a POI makes confirm the first action and reselect the second`() {
-        var selectedId: String? = null
-        showPicker { selectedId = it }
-        val description = confirmDescription(destination)
-
-        composeRule.onNodeWithContentDescription("Thư viện").performClick()
-        composeRule.waitForIdle()
-
-        val actions = clickableLabels()
-        assertEquals(2, actions.size)
-        assertTrue(actions[0].contains(description))
-        assertTrue(actions[1].contains("Chọn lại địa điểm"))
-
-        composeRule.onNodeWithContentDescription(description).performClick()
-        assertEquals("N02", selectedId)
+    fun `a deliberate selection commits once without an intermediate confirmation`() {
+        val selections = mutableListOf<String>()
+        showPicker { selections.add(it) }
+        val row = composeRule.onNodeWithContentDescription("Thư viện")
+        row.performClick()
+        row.performClick()
+        assertEquals(listOf("N02"), selections)
+        composeRule.onNodeWithText("Dùng Thư viện").assertDoesNotExist()
     }
 
     @Test
-    fun `confirmation has one selected-place representation and no live region`() {
-        showPicker()
-
-        composeRule.onNodeWithContentDescription("Thư viện").performClick()
-        composeRule.waitForIdle()
-
+    fun `origin is excluded from destination search and count`() {
+        composeRule.setContent {
+            VoiceNavigatorTheme {
+                LocationPickerScreen(
+                    target = VoiceInputTarget.DESTINATION,
+                    pois = listOf(origin, destination),
+                    selectedId = null,
+                    otherEndpointId = origin.id,
+                    onSelect = { error("Origin must not be selectable") },
+                )
+            }
+        }
+        composeRule.onNodeWithContentDescription(origin.nameVi, substring = true).assertDoesNotExist()
         composeRule.onNode(
-            SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle),
+            SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Danh sách điểm đến, có 1 địa điểm."),
             useUnmergedTree = true,
-        ).assert(
-            SemanticsMatcher.expectValue(
-                SemanticsProperties.PaneTitle,
-                "Xác nhận địa điểm",
-            ),
-        )
-
-        composeRule.onNodeWithText(RuntimeEnvironment.getApplication().getString(R.string.select_destination_title)).assertDoesNotExist()
-        val selectedPlaceNodes = composeRule.onAllNodes(
-            SemanticsMatcher("mentions the selected place") { node ->
-                val descriptions = node.config
-                    .getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
-                val texts = node.config
-                    .getOrElse(SemanticsProperties.Text) { emptyList() }
-                    .map { it.text }
-                (descriptions + texts).any { it.contains(destination.nameVi) }
-            },
-        ).fetchSemanticsNodes()
-
-        assertEquals(1, selectedPlaceNodes.size)
-        assertTrue(
-            composeRule.onAllNodes(
-                SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion),
-            ).fetchSemanticsNodes().isEmpty(),
-        )
+        ).assertExists()
+        composeRule.onNodeWithText("Tìm kiếm địa điểm").performTextInput(origin.nameVi)
+        composeRule.onNodeWithContentDescription(origin.nameVi, substring = true).assertDoesNotExist()
     }
-
-    @Test
-    fun `reselection returns to the list and allows choosing another POI`() {
-        var selectedId: String? = null
-        showPicker { selectedId = it }
-
-        composeRule.onNodeWithContentDescription("Thư viện").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText("Chọn lại địa điểm").performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithContentDescription("Cổng chính").assertExists()
-        composeRule.onNodeWithContentDescription("Thư viện. Đã chọn").assertExists()
-
-        composeRule.onNodeWithContentDescription("Cổng chính").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(confirmDescription(origin)).assertExists()
-        composeRule.onNodeWithContentDescription(confirmDescription(origin)).performClick()
-
-        assertEquals("N01", selectedId)
-    }
-
-    @Test
-    fun `selected POI confirmation announces place name without mentioning zone`() {
-        showPicker()
-        val description = confirmDescription(destination)
-
-        composeRule.onNodeWithContentDescription("Thư viện").performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithContentDescription(description)
-            .assertExists()
-            .assert(SemanticsMatcher("omits zone from confirmation readout") { node ->
-                val descriptions = node.config
-                    .getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
-                descriptions.any { it.contains(destination.nameVi) } &&
-                    descriptions.none { it.contains(destination.zone) }
-            })
-    }
-
     @Test
     fun `empty picker from campus error hides search and offers retry`() {
         var retryCount = 0
@@ -379,7 +311,7 @@ class LocationPickerAccessibilityTest {
         // Back button sits at the bottom of the screen and last in clickable order.
         val lastPoiBounds = composeRule.onNodeWithContentDescription("Thư viện. Đã chọn")
             .fetchSemanticsNode().boundsInRoot
-        val backBounds = composeRule.onNodeWithContentDescription(app.getString(R.string.navigate_back))
+        val backBounds = composeRule.onNodeWithText(app.getString(R.string.navigate_back))
             .fetchSemanticsNode().boundsInRoot
         assertTrue(
             "Back button must be visually positioned below the POI list",
@@ -423,9 +355,6 @@ class LocationPickerAccessibilityTest {
             .assertExists()
             .performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(
-            confirmDescription(surveyedPois.last()),
-        ).performClick()
 
         assertEquals("N18", chosenId)
     }
@@ -478,7 +407,7 @@ class LocationPickerAccessibilityTest {
         ).assert(
             SemanticsMatcher.expectValue(
                 SemanticsProperties.PaneTitle,
-                app.getString(R.string.choose_poi),
+                app.getString(R.string.picker_destinations, 2),
             ),
         )
     }

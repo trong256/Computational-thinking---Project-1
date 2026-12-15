@@ -122,9 +122,8 @@ class VoiceLocationInputEnhancementsTest {
     }
 
     @Test
-    fun `devmode displays actual alternatives without selecting a location`() {
+    fun `devmode controls are not exposed on voice input screen`() {
         val session = ControllableSpeechSession(autoReady = true)
-        var selected: String? = null
         composeRule.setContent {
             VoiceNavigatorTheme {
                 VoiceLocationInputScreen(
@@ -134,28 +133,14 @@ class VoiceLocationInputEnhancementsTest {
                     engineErrorMessage = null,
                     currentSelectedPoi = null,
                     otherEndpointPoi = null,
-                    onLocationConfirmed = { selected = it },
+                    onLocationConfirmed = {},
                     onOpenListPicker = {},
                     speechRecognizerFactory = { session },
                 )
             }
         }
-        composeRule.onNodeWithText("Devmode").performClick()
-        composeRule.onNodeWithContentDescription(RuntimeEnvironment.getApplication().getString(R.string.mic_button_desc)).performScrollTo().performClick()
-        composeRule.runOnIdle { session.emitResults(listOf("tòa bê", "Tòa B")) }
-        composeRule.onNodeWithText("1. tòa bê").assertExists()
-        composeRule.onNodeWithText("2. Tòa B").assertExists()
-        composeRule.onNodeWithText("Kết quả xét chung: Tòa B").assertExists()
-        assertNull(selected)
-        val manager = RuntimeEnvironment.getApplication().getSystemService(Context.ACCESSIBILITY_SERVICE)
-            as android.view.accessibility.AccessibilityManager
-        composeRule.runOnIdle {
-            shadowOf(manager).setEnabled(true)
-            shadowOf(manager).setTouchExplorationEnabled(true)
-        }
-        composeRule.waitForIdle()
         composeRule.onNodeWithText("Devmode").assertDoesNotExist()
-        composeRule.onNodeWithText("1. tòa bê").assertDoesNotExist()
+        composeRule.onNodeWithText("Đóng Devmode").assertDoesNotExist()
     }
 
     @Test
@@ -226,7 +211,7 @@ class VoiceLocationInputEnhancementsTest {
         ).assertExists().assert(
             SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
         )
-        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
+        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action, "Tòa B"))
             .performScrollTo()
             .assertIsEnabled()
             .performClick()
@@ -259,7 +244,7 @@ class VoiceLocationInputEnhancementsTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription(app.getString(R.string.mic_button_desc)).performClick()
+        composeRule.onNodeWithContentDescription(app.getString(R.string.destination_mic_label)).performClick()
         composeRule.waitForIdle()
         assertFalse(sessions.last().lastBiasingStrings.contains("Cổng phụ trái"))
 
@@ -267,7 +252,7 @@ class VoiceLocationInputEnhancementsTest {
         composeRule.waitForIdle()
 
         assertNull(confirmedDestination)
-        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
+        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action, "Tòa B"))
             .performScrollTo()
             .assertIsEnabled()
             .performClick()
@@ -300,7 +285,7 @@ class VoiceLocationInputEnhancementsTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription(app.getString(R.string.mic_button_desc)).performClick()
+        composeRule.onNodeWithContentDescription(app.getString(R.string.destination_mic_label)).performClick()
         composeRule.waitForIdle()
         composeRule.runOnIdle { sessions.last().emitResults(listOf("cho tôi đến cổng phụ")) }
         composeRule.waitForIdle()
@@ -453,7 +438,7 @@ class VoiceLocationInputEnhancementsTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription(app.getString(R.string.mic_button_desc)).performClick()
+        composeRule.onNodeWithContentDescription(app.getString(R.string.destination_mic_label)).performClick()
         composeRule.waitForIdle()
         composeRule.runOnIdle { sessions.last().emitResults(listOf("tòa")) }
         composeRule.waitForIdle()
@@ -478,7 +463,7 @@ class VoiceLocationInputEnhancementsTest {
     }
 
     @Test
-    fun `conflicting multi-results open menu and endpoint conflict offers record again and list fallback`() {
+    fun `conflicting results open a menu and endpoint conflict keeps mic retry and list`() {
         val app = RuntimeEnvironment.getApplication()
         val sessions = mutableListOf<ControllableSpeechSession>()
         var confirmedDestination: String? = null
@@ -503,7 +488,7 @@ class VoiceLocationInputEnhancementsTest {
         }
 
         // 1. Conflicting multi-results pointing to two selectable destinations open the menu.
-        composeRule.onNodeWithContentDescription(app.getString(R.string.mic_button_desc)).performClick()
+        composeRule.onNodeWithContentDescription(app.getString(R.string.destination_mic_label)).performClick()
         composeRule.waitForIdle()
         composeRule.runOnIdle { sessions.last().emitResults(listOf("Tòa I", "Tòa C")) }
         composeRule.waitForIdle()
@@ -514,13 +499,14 @@ class VoiceLocationInputEnhancementsTest {
         composeRule.waitForIdle()
         assertEquals(2, sessions.size)
 
-        // 2. Speaking the already-selected origin reports conflict and offers Ghi âm lại + Chọn bằng danh sách.
+        // The mic remains the retry action after a conflict.
         composeRule.runOnIdle { sessions.last().emitResults(listOf("Tòa B")) }
         composeRule.waitForIdle()
 
         assertNull(confirmedDestination)
         composeRule.onNodeWithText(app.getString(R.string.origin_dest_same_warning)).assertExists()
-        composeRule.onNodeWithText("Ghi âm lại").assertExists()
+        composeRule.onNodeWithText("Ghi âm lại").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(app.getString(R.string.destination_mic_label)).assertExists()
         composeRule.onNodeWithText(app.getString(R.string.choose_from_list))
             .assertExists()
             .performClick()
@@ -531,7 +517,7 @@ class VoiceLocationInputEnhancementsTest {
     }
 
     @Test
-    fun `unmatched speech offers record again and list fallback without updating selection`() {
+    fun `unmatched speech leaves only mic retry and list fallback without changing selection`() {
         val app = RuntimeEnvironment.getApplication()
         val sessions = mutableListOf<ControllableSpeechSession>()
         var confirmedOrigin: String? = null
@@ -563,11 +549,11 @@ class VoiceLocationInputEnhancementsTest {
         composeRule.onNodeWithText(app.getString(R.string.unrecognized_location_message))
             .assertExists()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
-        composeRule.onNodeWithText("Ghi âm lại").assertExists()
+        composeRule.onNodeWithText("Ghi âm lại").assertDoesNotExist()
         composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).assertExists()
 
-        // Tapping Ghi âm lại starts a new recording session on the same step.
-        composeRule.onNodeWithText("Ghi âm lại").performClick()
+        // Tapping the same mic must start a new attempt.
+        composeRule.onNodeWithContentDescription(app.getString(R.string.mic_button_desc)).performClick()
         composeRule.waitForIdle()
         assertEquals(2, sessions.size)
 
@@ -656,7 +642,7 @@ class VoiceLocationInputEnhancementsTest {
                 .fetchSemanticsNodes().isEmpty(),
         )
         assertTrue(
-            composeRule.onAllNodesWithText(app.getString(R.string.confirm_point_action))
+            composeRule.onAllNodesWithText(app.getString(R.string.confirm_point_action, "Tòa B"))
                 .fetchSemanticsNodes().isEmpty(),
         )
 

@@ -123,7 +123,6 @@
       "name_vi": "Cổng phụ trái",
       "aliases": [
         "cổng phụ trái",
-        "cổng phụ 1",
         "cổng bên trái"
       ],
       "zone": "Khu vực cổng phụ",
@@ -147,7 +146,6 @@
       "name_vi": "Cổng phụ phải",
       "aliases": [
         "cổng phụ phải",
-        "cổng phụ 2",
         "cổng bên phải"
       ],
       "zone": "Khu vực cổng phụ",
@@ -1968,12 +1966,12 @@
     {
       "origin_id": "N01",
       "destination_id": "N10",
-      "orientation_vi": ["bạn đang đứng ở cổng 1, mặt hướng vào khuôn viên trường"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ trái, mặt hướng vào khuôn viên trường."],
       "legs": [
-        {"edge_id":"E01","instructions_vi":["bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường trống"]},
-        {"edge_id":"E02","instructions_vi":["bạn tiếp tục đi thẳng 1 đoạn, đến khi gậy chạm bồn cây trước mặt, men theo qua phải đến khi bồn cây nằm hoàn toàn bên trái"]},
-        {"edge_id":"E05","instructions_vi":["bạn đi dọc thẳng đến hết bồn cây. Khi gậy chạm đến góc bo tròn, bạn đi men theo trái của bồn cây và tới phần vỉa hè bên trái, lúc này bạn quay sang phải sao cho gót chân chạm phần vỉa hè này. Phía trước là đoạn đường trống"]},
-        {"edge_id":"E09","instructions_vi":["bạn đi thẳng qua đoạn đường trống cho đến khi gậy chạm bồn cây, bạn men qua phải bồn cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B"]}
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E02","instructions_vi":["Bạn tiếp tục đi thẳng 1 đoạn, đến khi gậy chạm bồn cây trước mặt, men theo qua phải đến khi bồn cây nằm hoàn toàn bên trái."]},
+        {"edge_id":"E05","instructions_vi":["Bạn đi dọc thẳng đến hết bồn cây. Khi gậy chạm đến góc bo tròn, bạn men theo trái của bồn cây và tới phần vỉa hè bên trái, bên trên vỉa hè là ghế đá.","Lúc này bạn quay phải sao cho gót chân chạm phần vỉa hè này. Phía trước là đoạn đường trống."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống cho đến khi gậy chạm chậu cây và bên trái là bồn cây, bạn men qua phải chậu cây đến khi bên trái trống thì quay trái.","Đi về phía trước đến khi chạm hành lang tòa B (cao hơn đường đang đứng) thì bước lên và bạn đã tới tòa B."]}
       ]
     },
     {
@@ -1981,321 +1979,327 @@
       "destination_id": "N01",
       "orientation_vi": ["bạn đang đứng hướng về bồn cây tòa I, bên phải là góc bo tròn của bồn cây. Phía trước là đoạn đường trống"],
       "legs": [
-        {"edge_id":"E26","instructions_vi":["đi thẳng về phía trước đến khi chạm bậc vỉa hè. Quay trái sao cho bên phải là vỉa hè và đi về phía trước đến khi bên phải là góc bo tròn của bồn cây. Men theo góc bo tròn sao cho bồn cây nằm hoàn toàn bên phải"]},
-        {"edge_id":"E31","instructions_vi":["bạn giữ gậy chạm bồn cây ở bên phải và đi dọc thẳng đến hết bồn cây. Khi gậy hết chạm bồn cây, thì trước mặt bạn là đoạn đường trống"]},
-        {"edge_id":"E28","instructions_vi":["đi thẳng về phía trước đến khi bên phải là mép vỉa hè"]},
-        {"edge_id":"E27","instructions_vi":["tiếp tục men theo vỉa hè bên phải đến khi bên trái là góc tường của cổng thì bạn đã tới cổng 1"]}
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước đến khi chạm bậc vỉa hè. Quay trái sao cho bên phải là vỉa hè và đi về phía trước đến khi bên phải là góc bo tròn của bồn cây. Men theo góc bo tròn sao cho bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E31","instructions_vi":["Bạn giữ gậy chạm bồn cây ở bên phải và đi dọc thẳng đến hết bồn cây. Khi gậy hết chạm bồn cây, thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E28","instructions_vi":["Đi thẳng về phía trước đến khi bên phải là mép vỉa hè."]},
+        {"edge_id":"E27","instructions_vi":["Tiếp tục men theo vỉa hè bên phải đến khi bên trái là góc tường của cổng thì bạn đã tới cổng phụ trái."]}
       ]
     },
     {
       "origin_id": "N01",
       "destination_id": "N11",
-      "orientation_vi": ["bạn đang đứng ở cổng 1, mặt hướng vào khuôn viên trường"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ trái, mặt hướng vào khuôn viên trường."],
       "legs": [
-        {"edge_id":"E01","instructions_vi":["bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường trống"]},
-        {"edge_id":"E02","instructions_vi":["dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây bo tròn trước mặt, men theo bồn cây qua trái đến khi hết góc bo tròn.","bên phải bạn chính là bậc vỉa hè tòa I. Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là bồn cây"]},
-        {"edge_id":"E06","instructions_vi":["bạn giữ gậy chạm bồn cây ở bên phải và đi dọc thẳng. Khi dùng gậy không còn chạm được đường thì đã tới phần giao lòng đường và vỉa hè.","khi đó, quay trái sao cho gót chân dựa vào bồn cây, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I"]}
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E02","instructions_vi":["Dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây bo tròn trước mặt, men theo bồn cây qua trái đến khi hết góc bo tròn.","Bên phải bạn chính là bậc vỉa hè tòa I. Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E06","instructions_vi":["Bạn giữ gậy chạm ghế đá ở bên phải và đi dọc thẳng. Đến khi dùng gậy không còn chạm được đường thì đã tới phần giao lòng đường và vỉa hè.","Khi đó, quay trái sao cho chân dựa vào ghế đá, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
       ]
     },
     {
       "origin_id": "N11",
       "destination_id": "N01",
-      "orientation_vi": ["bạn đứng tại lối vào tòa I, bên trái là tường, đi về phía trước đến khi hết tường thì quay phải và đi về phía trước đến khi bên phải là ghế đá."],
+      "orientation_vi": ["Bạn đứng tại lối vào tòa I, bên trái là tường, đi về phía trước đến khi hết tường thì quay phải và đi về phía trước đến khi bên phải là ghế đá."],
       "legs": [
-        {"edge_id":"E36","instructions_vi":["đi thẳng men theo hàng ghế đá đến khi gậy không còn chạm được gì ở bên phải.","bạn tiếp tục đi thẳng đến khi chạm bồn cây trước mặt, bạn quay phải. Lúc này, bên trái bạn là bồn cây."]},
-        {"edge_id":"E32","instructions_vi":["đi thẳng men theo bồn cây bên trái. Khi dùng gậy không còn dò được đường phía trước thì đã tới điểm giao vỉa hè và lòng đường cũng như hết bồn cây."]},
-        {"edge_id":"E28","instructions_vi":["bước từ vỉa hè xuống lòng đường, gót chân dựa vào vỉa hè phía sau, phía trước mặt là đoạn đường trống","bạn đi thẳng đến khi gậy chạm bậc vỉa hè bên phải"]},
-        {"edge_id":"E27","instructions_vi":["tiếp tục men theo vỉa hè bên phải đến khi bên trái là góc tường của cổng thì bạn đã tới cổng 1"]}
+        {"edge_id":"E36","instructions_vi":["Đi thẳng men theo hàng ghế đá, thùng rác, tường đến khi gậy không còn chạm được gì ở bên phải.","Bạn tiếp tục đi thẳng đến khi chạm ghế đá trước mặt, bạn quay phải. Lúc này, bên trái bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E32","instructions_vi":["Đi thẳng men theo ghế đá bên trái. Khi dùng gậy không còn dò được đường phía trước thì đã tới điểm giao vỉa hè và lòng đường cũng như hết bồn cây."]},
+        {"edge_id":"E28","instructions_vi":["Bước từ vỉa hè xuống lòng đường, gót chân dựa vào vỉa hè phía sau, phía trước mặt là đoạn đường trống.","Bạn đi thẳng đến khi gậy chạm bậc vỉa hè bên phải."]},
+        {"edge_id":"E27","instructions_vi":["Tiếp tục men theo vỉa hè bên phải đến khi bên trái là góc tường của cổng thì bạn đã tới cổng phụ trái."]}
       ]
     },
     {
       "origin_id": "N01",
       "destination_id": "N12",
-      "orientation_vi": ["bạn đang đứng ở cổng 1, mặt hướng vào khuôn viên trường"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ trái, mặt hướng vào khuôn viên trường."],
       "legs": [
-        {"edge_id":"E01","instructions_vi":["bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường giao nhau"]},
-        {"edge_id":"E02","instructions_vi":["dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây bo tròn trước mặt, men theo bồn cây qua trái đến khi hết góc bo tròn.","bên phải bạn chính là bậc vỉa hè tòa I. Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là bồn cây"]},
-        {"edge_id":"E06","instructions_vi":["bạn giữ gậy chạm bồn cây ở bên phải và đi dọc thẳng. Khi dùng gậy không còn chạm được đường thì đã tới phần giao lòng đường và vỉa hè.","khi đó, quay trái sao cho gót chân dựa vào bồn cây, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quay phải. Sau lưng bạn là tòa I và phía trước là vỉa hè cùng đoạn đường trống"]},
-        {"edge_id":"E14","instructions_vi":["dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước và khi gậy chạm tới bậc thang thì bước lên và bạn đã tới tòa C"]}
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường giao nhau."]},
+        {"edge_id":"E02","instructions_vi":["Dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây bo tròn trước mặt, men theo bồn cây qua trái đến khi hết góc bo tròn.","Bên phải bạn chính là bậc vỉa hè tòa I. Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E06","instructions_vi":["Bạn giữ gậy chạm ghế đá ở bên phải và đi dọc thẳng. Đến khi dùng gậy không còn chạm được đường thì đã tới phần giao lòng đường và vỉa hè.","Khi đó, quay trái sao cho chân dựa vào ghế đá, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quay phải. Sau lưng bạn là tòa I và phía trước là vỉa hè cùng đoạn đường trống."]},
+        {"edge_id":"E14","instructions_vi":["Dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước và khi gậy chạm tới bậc thang thì bước lên và bạn đã tới tòa C."]}
       ]
     },
     {
       "origin_id": "N12",
       "destination_id": "N01",
-      "orientation_vi": ["gót chân sau bạn đang chạm bậc thang tòa C, mặt hướng về vỉa hè tòa I và đoạn đường trống"],
+      "orientation_vi": ["Gót chân sau bạn đang chạm bậc thang tòa C, mặt hướng về vỉa hè tòa I và đoạn đường trống."],
       "legs": [
-        {"edge_id":"E44","instructions_vi":["đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, quẹo trái sao cho vỉa hè tòa I bên phải","men theo vỉa hè tòa I đến góc bồn cây bo tròn thì tiếp tục men theo đến khi bên phải là bồn cây thẳng"]},
-        {"edge_id":"E31","instructions_vi":["đi theo bồn cây đến khi hết bồn cây và tới góc bo tròn, phía trước là đường giao"]},
-        {"edge_id":"E28","instructions_vi":["đi thẳng về phía trước đến khi bên phải là mép bo tròn của vỉa hè"]},
-        {"edge_id":"E27","instructions_vi":["tiếp tục men theo vỉa hè bên phải đến khi bên trái là góc tường của cổng thì bạn đã tới cổng 1"]}
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, quẹo trái sao cho vỉa hè tòa I bên phải."]},
+        {"edge_id":"E36","instructions_vi":["Men theo vỉa hè tòa I đến góc bồn cây bo tròn thì tiếp tục men theo đến khi bên phải là bồn cây thẳng."]},
+        {"edge_id":"E31","instructions_vi":["Đi theo bồn cây đến khi hết bồn cây và tới góc bo tròn, phía trước là đường giao."]},
+        {"edge_id":"E28","instructions_vi":["Đi thẳng về phía trước đến khi bên phải là mép bo tròn của vỉa hè."]},
+        {"edge_id":"E27","instructions_vi":["Tiếp tục men theo vỉa hè bên phải đến khi bên trái là góc tường của cổng thì bạn đã tới cổng phụ trái."]}
       ]
     },
     {
       "origin_id": "N11",
       "destination_id": "N12",
-      "orientation_vi": ["bạn đứng tại lối vào tòa I, bên trái là tường, đi về phía trước đến khi hết tường"],
+      "orientation_vi": ["Bạn đứng tại lối vào tòa I, bên trái là tường, đi về phía trước đến khi hết tường."],
       "legs": [
-        {"edge_id":"E14","instructions_vi":["đi thẳng về phía trước, dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường","lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước. Khi gậy chạm tới hành lang tòa C (cao hơn lòng đường) thì bước lên và bạn đã tới tòa C"]}
+        {"edge_id":"E14","instructions_vi":["Đi thẳng về phía trước, dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước. Khi gậy chạm tới hành lang tòa C (cao hơn lòng đường) thì bước lên và bạn đã tới tòa C."]}
       ]
     },
     {
       "origin_id": "N12",
       "destination_id": "N11",
-      "orientation_vi": ["bạn đang đứng trong hành lang tòa C, hướng ra lối vào tòa I"],
+      "orientation_vi": ["Bạn đang đứng trong hành lang tòa C, hướng ra lối vào tòa I."],
       "legs": [
-        {"edge_id":"E37","instructions_vi":["đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, lên vỉa hè và tiếp tục đi thẳng sao cho bên phải là tường và phía trước trống thì bạn đang ở lối vào tòa I"]}
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, lên vỉa hè và tiếp tục đi thẳng sao cho bên phải là tường và phía trước trống thì bạn đang ở lối vào tòa I."]}
       ]
     },
     {
       "origin_id": "N11",
       "destination_id": "N10",
-      "orientation_vi": ["bạn đứng tại lối vào tòa I, bên trái là tường, đi về phía trước đến khi hết tường thì quẹo phải và đi về phía trước đến khi bên phải là ghế đá thì dừng lại"],
+      "orientation_vi": ["Bạn đứng tại lối vào tòa I, bên trái là tường, đi về phía trước đến khi hết tường thì quẹo phải và đi về phía trước đến khi bên phải là ghế đá thì dừng lại."],
       "legs": [
-        {"edge_id":"E36","instructions_vi":["đi thẳng men theo hàng ghế đá, gậy chạm lần lượt vào hàng thùng rác nhựa và tường, cho đến khi không chạm gì nữa ở bên phải.","bạn đi thẳng đến khi chạm vào bồn cây ở phía trước, bạn quay trái, bước từ vỉa hè xuống lòng đường. Sau chân bạn là bậc vỉa hè, phía trước là đoạn đường trống"]},
-        {"edge_id":"E09","instructions_vi":["bạn đi thẳng qua đoạn đường trống cho đến khi gậy chạm bồn cây, bạn men qua phải bồn cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B"]}
+        {"edge_id":"E36","instructions_vi":["Đi thẳng men theo hàng ghế đá, gậy chạm lần lượt vào hàng thùng rác nhựa và tường, cho đến khi không chạm gì nữa ở bên phải.","Bạn đi thẳng đến khi chạm vào ghế đá ở phía trước, bạn quay trái, bước từ vỉa hè xuống lòng đường. Sau chân bạn là bậc vỉa hè, phía trước là đoạn đường trống."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống cho đến khi gậy chạm chậu cây và bên trái là bồn cây, bạn men qua phải chậu cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B."]}
       ]
     },
     {
       "origin_id": "N10",
       "destination_id": "N11",
-      "orientation_vi": ["bạn đang đứng hướng về bồn cây tòa I và đoạn đường trống, bên phải là góc bo tròn của bồn cây"],
+      "orientation_vi": ["Bạn đang đứng hướng về bồn cây tòa I và đoạn đường trống, bên phải là góc bo tròn của bồn cây."],
       "legs": [
-        {"edge_id":"E26","instructions_vi":["đi thẳng về phía trước đến khi chạm bậc vỉa hè tòa I. Bước lên vỉa hè, quay phải sao cho gót chân dựa vào bồn cây phía sau"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I"]}
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước đến khi chạm bậc vỉa hè tòa I và bên trên vỉa hè là ghế đá. Bước lên vỉa hè, quay phải sao cho chân dựa vào ghế đá phía sau."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
       ]
     },
     {
       "origin_id": "N10",
       "destination_id": "N12",
-      "orientation_vi": ["bạn đang đứng hướng về bồn cây tòa I và đoạn đường trống, bên phải là góc bo tròn của bồn cây"],
+      "orientation_vi": ["Bạn đang đứng hướng về bồn cây tòa I và đoạn đường trống, bên phải là góc bo tròn của bồn cây."],
       "legs": [
-        {"edge_id":"E26","instructions_vi":["đi thẳng về phía trước đến khi chạm bậc vỉa hè tòa I. Bước lên vỉa hè, quay phải sao cho gót chân dựa vào bồn cây phía sau"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quay phải. Sau lưng bạn là tòa I và phía trước là vỉa hè cùng đoạn đường trống"]},
-        {"edge_id":"E14","instructions_vi":["đi thẳng về phía trước, dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước và khi gậy chạm tới bậc thang thì bước lên. Bạn đã tới tòa C"]}
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước đến khi chạm bậc vỉa hè tòa I và bên trên vỉa hè là ghế đá. Bước lên vỉa hè, quay phải sao cho chân dựa vào ghế đá phía sau."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quay phải. Sau lưng bạn là tòa I và phía trước là vỉa hè cùng đoạn đường trống."]},
+        {"edge_id":"E14","instructions_vi":["Đi thẳng về phía trước, dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước và khi gậy chạm tới bậc thang thì bước lên. Bạn đã tới tòa C."]}
       ]
     },
     {
       "origin_id": "N12",
       "destination_id": "N10",
-      "orientation_vi": ["bạn đang đứng trước bậc thang tòa C, hướng ra lối vỉa hè tòa I và đoạn đường trống"],
+      "orientation_vi": ["Bạn đang đứng trước bậc thang tòa C, hướng ra lối vỉa hè tòa I và đoạn đường trống."],
       "legs": [
-        {"edge_id":"E44","instructions_vi":["đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, quẹo trái sao cho vỉa hè nằm bên phải","men theo vỉa hè tòa I đến góc bồn cây bo tròn thì quay trái sao cho gót chân dựa vào bồn cây, phía trước là đoạn đường trống"]},
-        {"edge_id":"E09","instructions_vi":["bạn đi thẳng qua đoạn đường giao nhau cho đến khi gậy chạm bồn cây, bạn men qua phải bồn cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B"]}
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, quẹo trái sao cho vỉa hè nằm bên phải."]},
+        {"edge_id":"E36","instructions_vi":["Men theo vỉa hè tòa I đến khi bên trên vỉa hè là ghế đá thì quay trái sao cho gót chân dựa vào bồn cây, phía trước là đoạn đường trống."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường giao nhau cho đến khi gậy chạm chậu cây và bên trái là bồn cây, bạn men qua phải chậu cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B."]}
       ]
     },
     {
       "origin_id": "N10",
       "destination_id": "N13",
-      "orientation_vi": ["bạn đang đứng dựa vào bồn cây tòa B, hướng về cột cờ, phía trước là đường trống"],
+      "orientation_vi": ["Bạn đang đứng ở tòa B, mặt hướng về bồn cây tòa I, phía trước là đoạn đường giao."],
       "legs": [
-        {"edge_id":"E22","instructions_vi":["đi về phía trước đến khi chạm cột cờ bo tròn thì men qua phải cho đến khi cột cờ nằm phía sau, trước mặt là đoạn đường trống"]},
-        {"edge_id":"E23","instructions_vi":["đi thẳng đến khi chạm hành lang tòa A (cao hơn lòng đường), bước lên và bạn đã tới tòa A"]}
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước đến khi chạm bậc vỉa hè. Quay trái sao cho bên phải là vỉa hè và đi về phía trước đến khi bên phải là góc bo tròn của bồn cây."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây mới, tiếp tục men theo đến khi hết góc bo tròn và bên phải là vỉa hè."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè bên phải đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải.","Bạn tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A."]}
       ]
     },
     {
       "origin_id": "N13",
       "destination_id": "N10",
-      "orientation_vi": ["bạn đang đứng trên hành lang tòa A dựa vào tường tòa A, phía trước là cột cờ và đoạn đường trống"],
+      "orientation_vi": ["Bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1.", "Đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A."],
       "legs": [
-        {"edge_id":"E24","instructions_vi":["bước xuống lòng đường, đi thẳng đến khi chạm cột cờ bo tròn thì men qua trái đến khi quay trái cột cờ nằm phía sau và phía trước là đoạn đường trống"]},
-        {"edge_id":"E21","instructions_vi":["đi về phía trước đến khi chạm hành lang tòa B (cao hơn lòng đường), bước lên hành lang và bạn đã tới tòa B"]}
+        {"edge_id":"E35","instructions_vi":["Bạn đi thẳng, bên trái là thanh chắn, men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Bạn đi về phía trước đến khi chạm góc bo tròn bồn cây bên trái. Trước mặt bạn là đoạn đường không mốc."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng đến khi chạm góc bo tròn bồn cây mới ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay phải sao cho chân dựa vào vỉa hè tòa I."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống cho đến khi gậy chạm chậu cây và bên phải là bồn cây, bạn men qua phải bồn cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B."]}
       ]
     },
     {
       "origin_id": "N02",
       "destination_id": "N18",
-      "orientation_vi": ["bạn đang đứng ở cổng 2, mặt hướng vào khuôn viên trường"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ phải, mặt hướng vào khuôn viên trường."],
       "legs": [
-        {"edge_id":"E03","instructions_vi":["bên phải bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên phải, khi đi hết thì trước mặt bạn là đoạn đường trống"]},
-        {"edge_id":"E04","instructions_vi":["dựa vào mép vỉa hè bên phải và đi thẳng tới khi chạm góc bo tròn của bồn cây, men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải"]},
-        {"edge_id":"E18","instructions_vi":["đi thẳng đến khi hết bồn cây bên phải thì quẹo phải, lúc này phía trước là đoạn đường trống"]},
-        {"edge_id":"E49","instructions_vi":["đi về phía trước cho đến khi gậy chạm cửa. Bạn đã đến giảng đường 1"]}
+        {"edge_id":"E03","instructions_vi":["Bên phải bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên phải, khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E04","instructions_vi":["Dựa vào mép vỉa hè bên phải và đi thẳng tới khi chạm góc bo tròn của bồn cây, men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E18","instructions_vi":["Đi thẳng đến khi hết bồn cây bên phải thì quẹo phải, lúc này phía trước là đoạn đường trống."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước cho đến khi gậy chạm cửa. Bạn đã đến giảng đường 1."]}
       ]
     },
     {
       "origin_id": "N18",
       "destination_id": "N02",
-      "orientation_vi": ["bạn đang đứng trước cửa giảng đường 1, bên phải là tường giảng đường 1, đi thẳng tới khi vừa chạm bồn cây phía trước thì quay trái sao cho bồn cây nằm bên phải"],
+      "orientation_vi": ["Bạn đang đứng trước cửa giảng đường 1, bên phải là tường giảng đường 1.", "Đi thẳng tới khi vừa chạm ghế đá và bồn cây phía trước thì quay trái sao cho ghế đá nằm bên phải, phía trước là đường trống."],
       "legs": [
-        {"edge_id":"E50","instructions_vi":["bạn di chuyển đến phía trước cho tới khi bên phải là góc bồn cây bo tròn và phía trước là lòng đường thì bước xuống lòng đường, phía sau là vỉa hè giảng đường 1"]},
-        {"edge_id":"E30","instructions_vi":["phía trước là đoạn đường trống, đi thẳng đến khi chạm bậc vỉa hè bên trái"]},
-        {"edge_id":"E29","instructions_vi":["men theo hướng của vỉa hè này, bạn sẽ đến được cổng 2"]}
+        {"edge_id":"E50","instructions_vi":["Bạn di chuyển về phía trước đến khi gậy chạm ghế đá thì men qua trái ghế đá sao cho ghế đá nằm bên phải.","Tiếp tục đi theo ghế đá và bồn cây đến khi bên phải là góc bồn cây bo tròn và phía trước là lòng đường.","Bước xuống lòng đường. Phía sau là vỉa hè Giảng đường 1."]},
+        {"edge_id":"E30","instructions_vi":["Phía trước là đoạn đường trống, đi thẳng đến khi chạm bậc vỉa hè bên trái."]},
+        {"edge_id":"E29","instructions_vi":["Men theo hướng của vỉa hè này, bạn sẽ đến được cổng phụ phải."]}
       ]
     },
     {
       "origin_id": "N02",
       "destination_id": "N13",
-      "orientation_vi": ["bạn đang đứng ở cổng 2, mặt hướng vào khuôn viên trường"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ phải, mặt hướng vào khuôn viên trường."],
       "legs": [
-        {"edge_id":"E03","instructions_vi":["bên phải bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên phải, khi đi hết thì trước mặt bạn là đoạn đường trống"]},
-        {"edge_id":"E04","instructions_vi":["bạn đi thẳng cho đến khi gậy chạm bồn cây ở phía trước.","bạn men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải"]},
-        {"edge_id":"E18","instructions_vi":["di chuyển thẳng đến khi dùng gậy không còn chạm được vào bồn cây bên phải."]},
-        {"edge_id":"E07","instructions_vi":["tại đây, tiếp tục di chuyển thẳng một đoạn, bạn sẽ gặp một bồn cây bên tay phải.","tiếp tục đi thẳng cho đến khi gậy chạm vào góc bo tròn của bồn cây, bạn quay phải."]},
-        {"edge_id":"E10","instructions_vi":["đi thẳng men theo vỉa hè bên phải đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải","bạn tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A"]}
+        {"edge_id":"E03","instructions_vi":["Bên phải bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên phải, khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E04","instructions_vi":["Bạn đi thẳng cho đến khi gậy chạm bồn cây ở phía trước.","Bạn men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E18","instructions_vi":["Di chuyển thẳng đến khi dùng gậy không còn chạm được vào bồn cây bên phải."]},
+        {"edge_id":"E07","instructions_vi":["Tại đây, tiếp tục di chuyển thẳng một đoạn, bạn sẽ gặp một bồn cây bên tay phải.","Tiếp tục đi thẳng cho đến khi gậy chạm vào góc bo tròn của bồn cây, bạn quay phải."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè bên phải đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải.","Bạn tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A."]}
       ]
     },
     {
       "origin_id": "N13",
       "destination_id": "N02",
-      "orientation_vi": ["bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1","đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A"],
+      "orientation_vi": ["Bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1.", "Đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A."],
       "legs": [
-        {"edge_id":"E35","instructions_vi":["đi thẳng, bên trái là thanh chắn. Men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái","đi về phía trước đến khi bên phải là góc bo tròn bồn cây. Men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên trái"]},
-        {"edge_id":"E33","instructions_vi":["đi thẳng cho đến khi bên trái không còn chạm bồn cây. Tiếp tục đi thẳng đến khi bên trái chạm bồn cây"]},
-        {"edge_id":"E38","instructions_vi":["đi về phía trước đến khi chạm góc bo tròn của bồn cây bên trái","men qua trái đến khi chạm vỉa hè thẳng bên trái thì quay phải, gót chân dựa vào vỉa hè"]},
-        {"edge_id":"E30","instructions_vi":["phía trước là đoạn đường trống, đi thẳng đến khi chạm bậc vỉa hè bên trái"]},
-        {"edge_id":"E29","instructions_vi":["men theo hướng của vỉa hè này, bạn sẽ đến được cổng 2"]}
+        {"edge_id":"E35","instructions_vi":["Đi thẳng, bên trái là thanh chắn, men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Đi về phía trước đến khi bên phải là góc bo tròn bồn cây. Men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên trái."]},
+        {"edge_id":"E33","instructions_vi":["Đi thẳng cho đến khi bên trái không còn chạm bồn cây, tiếp tục đi thẳng đến khi bên trái chạm bồn cây."]},
+        {"edge_id":"E38","instructions_vi":["Đi về phía trước đến khi chạm góc bo tròn của bồn cây bên trái, men qua trái đến khi chạm bên trái là vỉa hè thẳng thì quay phải, gót chân dựa vào vỉa hè."]},
+        {"edge_id":"E30","instructions_vi":["Phía trước là đoạn đường trống, đi thẳng đến khi chạm bậc vỉa hè bên trái."]},
+        {"edge_id":"E29","instructions_vi":["Men theo hướng của vỉa hè này, bạn sẽ đến được cổng phụ phải."]}
       ]
     },
     {
       "origin_id": "N02",
       "destination_id": "N10",
-      "orientation_vi": ["bạn đang đứng ở cổng 2, mặt hướng vào khuôn viên trường.","quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ phải, mặt hướng vào khuôn viên trường.", "Quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống."],
       "legs": [
-        {"edge_id":"E48","instructions_vi":["đi về phía trước cho đến khi chạm bậc vỉa hè và quay phải. bạn đang đứng ở cổng 1, mặt hướng vào khuôn viên trường"]},
-        {"edge_id":"E01","instructions_vi":["bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường trống"]},
-        {"edge_id":"E02","instructions_vi":["bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây trước mặt, men theo qua phải đến khi bồn cây nằm hoàn toàn bên trái"]},
-        {"edge_id":"E05","instructions_vi":["bạn đi thẳng cho đến khi gậy chạm đến góc bo tròn, bạn đi men theo trái của bồn cây và tới phần vỉa hè bên trái.","lúc này bạn quay sang phải sao cho gót chân chạm phần vỉa hè này. Phía trước là đoạn đường trống"]},
-        {"edge_id":"E09","instructions_vi":["bạn đi thẳng qua đoạn đường trống cho đến khi gậy chạm bồn cây, bạn men qua phải bồn cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B"]}
+        {"edge_id":"E48","instructions_vi":["Đi về phía trước cho đến khi chạm bậc vỉa hè và quay phải. Bạn đang đứng ở cổng phụ trái, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E02","instructions_vi":["Bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây trước mặt, men theo qua phải đến khi bồn cây nằm hoàn toàn bên trái."]},
+        {"edge_id":"E05","instructions_vi":["Bạn đi thẳng cho đến khi gậy chạm đến góc bo tròn, bạn đi men theo trái của bồn cây và tới phần vỉa hè bên trái. Bên trên vỉa hè là ghế đá.","Lúc này bạn quay sang phải sao cho gót chân chạm phần vỉa hè này. Phía trước là đoạn đường trống."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống cho đến khi gậy chạm bồn cây, bạn men qua phải bồn cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B."]}
       ]
     },
     {
       "origin_id": "N02",
       "destination_id": "N12",
-      "orientation_vi": ["bạn đang đứng ở cổng 2, mặt hướng vào khuôn viên trường.","quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ phải, mặt hướng vào khuôn viên trường.", "Quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống."],
       "legs": [
-        {"edge_id":"E48","instructions_vi":["đi về phía trước đến khi bên trái là góc tường cổng thì tiếp tục đi thẳng cho đến khi chạm vỉa hè và quay phải. bạn đang đứng ở cổng 1, mặt hướng vào khuôn viên trường"]},
-        {"edge_id":"E01","instructions_vi":["bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường giao nhau"]},
-        {"edge_id":"E02","instructions_vi":["dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây bo tròn trước mặt, men theo bồn cây qua trái đến khi hết góc bo tròn.","bên phải bạn chính là bậc vỉa hè tòa I. Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là bồn cây"]},
-        {"edge_id":"E06","instructions_vi":["bạn giữ gậy chạm bồn cây ở bên phải và đi dọc thẳng. Khi dùng gậy không còn chạm được đường thì đã tới phần giao lòng đường và vỉa hè.","khi đó, quay trái sao cho gót chân dựa vào bồn cây, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quay phải. Sau lưng bạn là tòa I và phía trước là vỉa hè cùng đoạn đường trống"]},
-        {"edge_id":"E14","instructions_vi":["dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước và khi gậy chạm tới bậc thang thì bước lên và bạn đã tới tòa C"]}
+        {"edge_id":"E48","instructions_vi":["Đi về phía trước đến khi bên trái là góc tường cổng thì tiếp tục đi thẳng cho đến khi chạm vỉa hè và quay phải. Bạn đang đứng ở cổng phụ trái, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường giao nhau."]},
+        {"edge_id":"E02","instructions_vi":["Dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây bo tròn trước mặt, men theo bồn cây qua trái đến khi hết góc bo tròn.","Bên phải bạn chính là bậc vỉa hè tòa I. Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E06","instructions_vi":["Bạn giữ gậy chạm ghế đá ở bên phải và đi dọc thẳng. Đến khi dùng gậy không còn chạm được đường thì đã tới phần giao lòng đường và vỉa hè.","Khi đó, quay trái sao cho chân dựa vào ghế đá, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quay phải. Sau lưng bạn là tòa I và phía trước là vỉa hè cùng đoạn đường trống."]},
+        {"edge_id":"E14","instructions_vi":["Dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước và khi gậy chạm tới bậc thang thì bước lên và bạn đã tới tòa C."]}
       ]
     },
     {
       "origin_id": "N13",
       "destination_id": "N11",
-      "orientation_vi": ["bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1, bạn đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A"],
+      "orientation_vi": ["Bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1.", "Bạn đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A."],
       "legs": [
-        {"edge_id":"E35","instructions_vi":["bạn đi thẳng, bên trái là thanh chắn, men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái","bạn đi về phía trước đến khi chạm góc bo tròn bồn cây bên trái. Trước mặt bạn là đoạn đường không mốc"]},
-        {"edge_id":"E46","instructions_vi":["bạn đi thẳng đến khi chạm góc bo tròn bồn cây ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái","quay trái và bước lên bậc vỉa hè, quay phải sao cho gót chân dựa vào bồn cây"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I"]}
+        {"edge_id":"E35","instructions_vi":["Bạn đi thẳng, bên trái là thanh chắn, men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Bạn đi về phía trước đến khi chạm góc bo tròn bồn cây bên trái. Trước mặt bạn là đoạn đường không mốc."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng đến khi chạm góc bo tròn bồn cây ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay trái và bước lên bậc vỉa hè, quay phải sao cho chân dựa vào ghế đá."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
       ]
     },
     {
       "origin_id": "N11",
       "destination_id": "N13",
-      "orientation_vi": ["bạn đứng tại lối vào tòa I, bên trái là tường, đi về phía trước đến khi hết tường thì quay phải và đi về phía trước đến khi bên phải là ghế đá."],
+      "orientation_vi": ["Bạn đứng tại lối vào tòa I, bên trái là tường.", "Đi về phía trước đến khi hết tường thì quay phải và đi về phía trước đến khi bên phải là ghế đá."],
       "legs": [
-        {"edge_id":"E36","instructions_vi":["đi thẳng men theo hàng ghế đá đến gậy không còn chạm được gì ở bên phải. Bạn tiếp tục đi thẳng đến khi chạm bồn cây trước mặt, bạn quay trái","lúc này, bên phải bạn là bồn cây. Đi thẳng và bước xuống lòng đường, quay phải sao cho bồn cây bên phải và đi thẳng đến bên phải góc bo tròn bồn cây"]},
-        {"edge_id":"E45","instructions_vi":["phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây"]},
-        {"edge_id":"E10","instructions_vi":["đi thẳng men theo vỉa hè bên phải đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải","bạn tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A"]}
+        {"edge_id":"E36","instructions_vi":["Đi thẳng men theo hàng ghế đá đến gậy không còn chạm được gì ở bên phải. Bạn tiếp tục đi thẳng đến khi chạm ghế đá trước mặt, bạn quay trái.","Lúc này, bên phải bạn là ghế đá. Đi thẳng và bước xuống lòng đường, quay phải sao cho vỉa hè bên phải và đi thẳng đến bên phải góc bo tròn bồn cây."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè bên phải đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải.","Bạn tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A."]}
       ]
     },
     {
       "origin_id": "N13",
       "destination_id": "N12",
-      "orientation_vi": ["bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1, đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A"],
+      "orientation_vi": ["Bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1.", "Đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A."],
       "legs": [
-        {"edge_id":"E35","instructions_vi":["bạn đi thẳng, bên trái là thanh chắn, men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái","bạn đi về phía trước đến khi chạm góc bo tròn bồn cây bên trái. Trước mặt bạn là đoạn đường không mốc"]},
-        {"edge_id":"E46","instructions_vi":["bạn đi thẳng đến khi chạm góc bo tròn bồn cây ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái","quay trái và bước lên bậc vỉa hè, quay phải sao cho gót chân dựa vào bồn cây"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá bên trái, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo phải"]},
-        {"edge_id":"E14","instructions_vi":["đi thẳng về phía trước, dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường","lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước. Khi gậy chạm tới hành lang tòa C (cao hơn lòng đường) thì bước lên và bạn đã tới tòa C"]}
+        {"edge_id":"E35","instructions_vi":["Bạn đi thẳng, bên trái là thanh chắn, men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Bạn đi về phía trước đến khi chạm góc bo tròn bồn cây bên trái. Trước mặt bạn là đoạn đường không mốc."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng đến khi chạm góc bo tròn bồn cây ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay trái và bước lên bậc vỉa hè, quay phải sao cho chân dựa vào ghế đá."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá bên trái, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo phải."]},
+        {"edge_id":"E14","instructions_vi":["Đi thẳng về phía trước, dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước. Khi gậy chạm tới hành lang tòa C (cao hơn lòng đường) thì bước lên và bạn đã tới tòa C."]}
       ]
     },
     {
       "origin_id": "N12",
       "destination_id": "N13",
-      "orientation_vi": ["bạn đang đứng trong hành lang tòa C, hướng ra lối vào tòa I"],
+      "orientation_vi": ["Bạn đang đứng trong hành lang tòa C, hướng ra lối vào tòa I."],
       "legs": [
-        {"edge_id":"E44","instructions_vi":["đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, quẹo trái sao cho vỉa hè nằm bên phải","men theo vỉa hè tòa I bên phải đến góc bồn cây bo tròn"]},
-        {"edge_id":"E45","instructions_vi":["phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây mới, tiếp tục men theo đến khi hết góc bo tròn và bên phải là vỉa hè"]},
-        {"edge_id":"E10","instructions_vi":["đi thẳng men theo vỉa hè đến khi phía trước là thanh chắn thì quay trái sao cho thanh chắn bên phải.","tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A"]}
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, quẹo trái sao cho vỉa hè nằm bên phải."]},
+        {"edge_id":"E36","instructions_vi":["Men theo vỉa hè tòa I bên phải đến góc bồn cây bo tròn."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây mới, tiếp tục men theo đến khi hết góc bo tròn và bên phải là vỉa hè."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè đến khi phía trước là thanh chắn thì quay trái sao cho thanh chắn bên phải.","Tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A."]}
       ]
     },
     {
       "origin_id": "N18",
       "destination_id": "N13",
-      "orientation_vi": ["bạn đang đứng trước cửa giảng đường 1, bên phải là tường giảng đường 1, đi thẳng tới khi vừa chạm bồn cây thì quay phải sao cho bồn cây nằm bên trái"],
+      "orientation_vi": ["Bạn đang đứng trước cửa giảng đường 1, bên phải là tường giảng đường 1.", "Đi thẳng tới khi vừa chạm bồn cây thì quay phải sao cho bồn cây nằm bên trái."],
       "legs": [
-        {"edge_id":"E51","instructions_vi":["đi thẳng men theo bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống, quay phải sao cho vỉa hè bên phải"]},
-        {"edge_id":"E10","instructions_vi":["đi thẳng men theo vỉa hè đến khi phía trước là thanh chắn thì quay trái sao cho thanh chắn bên phải.","tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A"]}
+        {"edge_id":"E51","instructions_vi":["Đi thẳng men theo bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống, quay phải sao cho vỉa hè bên phải."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè đến khi phía trước là thanh chắn thì quay trái sao cho thanh chắn bên phải.","Tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A."]}
       ]
     },
     {
       "origin_id": "N13",
       "destination_id": "N18",
-      "orientation_vi": ["bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1, đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A"],
+      "orientation_vi": ["Bạn đang đứng trong hành lang tòa A, phía trước là giảng đường 1.", "Đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang tòa A."],
       "legs": [
-        {"edge_id":"E35","instructions_vi":["đi thẳng, bên trái là thanh chắn, men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái","đi về phía trước đến khi bên phải là góc bo tròn bồn cây. Men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên trái"]},
-        {"edge_id":"E33","instructions_vi":["đi thẳng cho đến khi bên trái không còn chạm bồn cây thì quay trái, trước mặt là đường không mốc"]},
-        {"edge_id":"E49","instructions_vi":["đi về phía trước cho đến khi gậy chạm vào cửa phía trước mặt, bạn đã tới giảng đường 1"]}
+        {"edge_id":"E35","instructions_vi":["Đi thẳng, bên trái là thanh chắn, men theo đến khi chạm vỉa hè giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Đi về phía trước đến khi bên phải là góc bo tròn bồn cây. Men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên trái."]},
+        {"edge_id":"E33","instructions_vi":["Đi thẳng cho đến khi bên trái không còn chạm bồn cây thì quay trái, trước mặt là đường không mốc."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước cho đến khi gậy chạm vào cửa phía trước mặt, bạn đã tới giảng đường 1."]}
       ]
     },
     {
       "origin_id": "N02",
       "destination_id": "N11",
-      "orientation_vi": ["bạn đang đứng ở cổng 2, mặt hướng vào khuôn viên trường, quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ phải, mặt hướng vào khuôn viên trường.", "Quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống."],
       "legs": [
-        {"edge_id":"E48","instructions_vi":["đi về phía trước cho đến khi chạm vỉa hè ở trước mặt và bạn cần quay phải.","lúc này, bạn đang đứng ở cổng 1, mặt hướng vào khuôn viên trường"]},
-        {"edge_id":"E01","instructions_vi":["bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường trống"]},
-        {"edge_id":"E02","instructions_vi":["dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây bo tròn trước mặt, men theo bồn cây qua trái đến khi hết góc bo tròn.","bên phải bạn chính là bậc vỉa hè tòa I. Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là bồn cây"]},
-        {"edge_id":"E06","instructions_vi":["bạn giữ gậy chạm bồn cây ở bên phải và đi dọc thẳng. Khi dùng gậy không còn chạm được đường thì đã tới phần giao lòng đường và vỉa hè.","khi đó, quay trái sao cho gót chân dựa vào bồn cây, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I"]}
+        {"edge_id":"E48","instructions_vi":["Đi về phía trước cho đến khi chạm vỉa hè ở trước mặt và bạn cần quay phải.","Lúc này, bạn đang đứng ở cổng phụ trái, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên trái, khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E02","instructions_vi":["Dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng đến khi gậy chạm bồn cây bo tròn trước mặt, men theo bồn cây qua trái đến khi hết góc bo tròn.","Bên phải bạn chính là bậc vỉa hè tòa I. Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E06","instructions_vi":["Bạn giữ gậy chạm ghế đá ở bên phải và đi dọc thẳng. Đến khi dùng gậy không còn chạm được đường thì đã tới phần giao lòng đường và vỉa hè.","Khi đó, quay trái sao cho chân dựa vào ghế đá, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
       ]
     },
     {
       "origin_id": "N01",
       "destination_id": "N18",
-      "orientation_vi": ["bạn đang đứng ở cổng 1, mặt hướng vào khuôn viên trường","quay phải sao cho góc tường cổng nằm bên phải và phía trước là đoạn đường trống"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ trái, mặt hướng vào khuôn viên trường.", "Quay phải sao cho góc tường cổng nằm bên phải và phía trước là đoạn đường trống."],
       "legs": [
-        {"edge_id":"E47","instructions_vi":["đi về phía trước đến khi bên phải là góc tường cổng thì tiếp tục đi thẳng cho đến khi chạm vỉa hè và quay trái.","bạn đang đứng ở cổng 2, mặt hướng vào khuôn viên trường"]},
-        {"edge_id":"E03","instructions_vi":["bên phải bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên phải, khi đi hết thì trước mặt bạn là đoạn đường trống"]},
-        {"edge_id":"E04","instructions_vi":["dựa vào mép vỉa hè bên phải và đi thẳng tới khi chạm góc bo tròn của bồn cây","men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải"]},
-        {"edge_id":"E18","instructions_vi":["đi thẳng đến khi hết bồn cây bên phải thì quẹo phải, lúc này phía trước là đoạn đường trống"]},
-        {"edge_id":"E49","instructions_vi":["đi về phía trước cho đến khi gậy chạm cửa. Bạn đã đến giảng đường 1"]}
+        {"edge_id":"E47","instructions_vi":["Đi về phía trước đến khi bên phải là góc tường cổng thì tiếp tục đi thẳng cho đến khi chạm vỉa hè và quay trái.","Bạn đang đứng ở cổng phụ phải, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E03","instructions_vi":["Bên phải bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên phải, khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E04","instructions_vi":["Dựa vào mép vỉa hè bên phải và đi thẳng tới khi chạm góc bo tròn của bồn cây.","Men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E18","instructions_vi":["Đi thẳng đến khi hết bồn cây bên phải thì quẹo phải, lúc này phía trước là đoạn đường trống."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước cho đến khi gậy chạm cửa. Bạn đã đến giảng đường 1."]}
       ]
     },
     {
       "origin_id": "N01",
       "destination_id": "N13",
-      "orientation_vi": ["bạn đang đứng ở cổng 1, mặt hướng vào khuôn viên trường.","quay phải sao cho góc tường cổng nằm bên phải và phía trước là đoạn đường trống"],
+      "orientation_vi": ["Bạn đang đứng ở cổng phụ trái, mặt hướng vào khuôn viên trường.", "Quay phải sao cho góc tường cổng nằm bên phải và phía trước là đoạn đường trống."],
       "legs": [
-        {"edge_id":"E47","instructions_vi":["đi thẳng cho đến khi gậy chạm vỉa hè phía trước và quay trái.","bạn đang đứng ở cổng 2, mặt hướng vào khuôn viên trường"]},
-        {"edge_id":"E03","instructions_vi":["bên phải bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên phải, khi đi hết thì trước mặt bạn là đoạn đường trống"]},
-        {"edge_id":"E04","instructions_vi":["bạn đi thẳng cho tới khi chạm góc bo tròn của bồn cây, men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải"]},
-        {"edge_id":"E18","instructions_vi":["bạn tiếp tục đi thẳng đến khi dùng gậy không còn chạm được vào bồn cây bên phải."]},
-        {"edge_id":"E07","instructions_vi":["tại đây, tiếp tục di chuyển thẳng một đoạn, bạn sẽ gặp một bồn cây nữa bên tay phải.","di chuyển theo trục của bồn cây này đến góc bo tròn của bồn cây, men qua phải đến khi hết góc bo tròn thì bên phải là vỉa hè giảng đường 1"]},
-        {"edge_id":"E10","instructions_vi":["đi thẳng men theo vỉa hè bên phải đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải","bạn tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A"]}
+        {"edge_id":"E47","instructions_vi":["Đi thẳng cho đến khi gậy chạm vỉa hè phía trước và quay trái.","Bạn đang đứng ở cổng phụ phải, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E03","instructions_vi":["Bên phải bạn là bậc vỉa hè cao 15-20 cm, đi dọc hết bậc vỉa hè bên phải, khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E04","instructions_vi":["Bạn đi thẳng cho tới khi chạm góc bo tròn của bồn cây, men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E18","instructions_vi":["Bạn tiếp tục đi thẳng đến khi dùng gậy không còn chạm được vào bồn cây bên phải."]},
+        {"edge_id":"E07","instructions_vi":["Tại đây, tiếp tục di chuyển thẳng một đoạn, bạn sẽ gặp một bồn cây nữa bên tay phải.","Di chuyển theo trục của bồn cây này đến góc bo tròn của bồn cây, men qua phải đến khi hết góc bo tròn thì bên phải là vỉa hè giảng đường 1."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè bên phải đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải.","Bạn tiếp tục men theo thanh chắn đến khi chạm hành lang tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới tòa A."]}
       ]
     },
     {
       "origin_id": "N18",
       "destination_id": "N12",
-      "orientation_vi": ["bạn đang đứng trước cửa giảng đường 1, bên phải là tường giảng đường 1.","đi thẳng tới khi vừa chạm bồn cây nằm bên phải thì quay phải sao cho bồn cây nằm bên trái"],
+      "orientation_vi": ["Bạn đang đứng trước cửa giảng đường 1, bên phải là tường giảng đường 1.", "Đi thẳng tới khi vừa chạm bồn cây nằm bên phải thì quay phải sao cho bồn cây nằm bên trái."],
       "legs": [
-        {"edge_id":"E51","instructions_vi":["đi thẳng men theo bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống.","lúc này, quay trái sao cho vỉa hè bên trái, đi thẳng đến khi bên trái là góc bo tròn bồn cây và phía trước là đoạn đường trống"]},
-        {"edge_id":"E46","instructions_vi":["bạn đi thẳng đến khi chạm góc bo tròn bồn cây ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái","quay trái và bước lên bậc vỉa hè, quay phải sao cho gót chân dựa vào bồn cây"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá bên trái, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo phải"]},
-        {"edge_id":"E14","instructions_vi":["đi thẳng về phía trước, dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường","lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước và khi gậy chạm tới bậc thang thì bước lên và bạn đã tới tòa C"]}
+        {"edge_id":"E51","instructions_vi":["Đi thẳng men theo bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống.","Lúc này, quay trái sao cho vỉa hè bên trái, đi thẳng đến khi bên trái là góc bo tròn bồn cây và phía trước là đoạn đường trống."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng đến khi chạm góc bo tròn bồn cây ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay trái và bước lên bậc vỉa hè, quay phải sao cho chân dựa vào ghế đá."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá bên trái, cho đến khi không chạm được gì bên trái nữa. Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo phải."]},
+        {"edge_id":"E14","instructions_vi":["Đi thẳng về phía trước, dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Lúc này bước xuống lòng đường, dựa vào vỉa hè đằng sau để đi thẳng về phía trước và khi gậy chạm tới bậc thang thì bước lên và bạn đã tới tòa C."]}
       ]
     },
     {
       "origin_id": "N12",
       "destination_id": "N18",
-      "orientation_vi": ["bạn đang đứng trong hành lang tòa C, mặt hướng ra lối vào tòa I"],
+      "orientation_vi": ["Bạn đang đứng trong hành lang tòa C, mặt hướng ra lối vào tòa I."],
       "legs": [
-        {"edge_id":"E44","instructions_vi":["đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, quẹo trái sao cho vỉa hè nằm bên phải","men theo vỉa hè tòa I bên phải đến góc bồn cây bo tròn"]},
-        {"edge_id":"E45","instructions_vi":["phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây, quay trái sao cho bồn cây bên trái"]},
-        {"edge_id":"E33","instructions_vi":["đi thẳng cho đến khi bên phải không còn bồn cây thì quay trái, lúc này bồn cây nằm bên phải, trước mặt là đường giao"]},
-        {"edge_id":"E49","instructions_vi":["đi về phía trước cho đến khi gậy chạm cửa. Bạn đã đến giảng đường 1"]}
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước đến khi gậy chạm vỉa hè tòa I, quẹo trái sao cho vỉa hè nằm bên phải."]},
+        {"edge_id":"E36","instructions_vi":["Men theo vỉa hè tòa I bên phải đến góc bồn cây bo tròn."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây, quay trái sao cho bồn cây bên trái."]},
+        {"edge_id":"E33","instructions_vi":["Đi thẳng cho đến khi bên phải không còn bồn cây thì quay trái, lúc này bồn cây nằm bên phải, trước mặt là đường giao."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước cho đến khi gậy chạm cửa. Bạn đã đến giảng đường 1."]}
       ]
     },
     {
       "origin_id": "N11",
       "destination_id": "N18",
-      "orientation_vi": ["bạn đứng tại lối vào tòa I, bên trái là tường.","đi thẳng đến khi hết tường thì quay phải và đi về phía trước đến khi bên phải là ghế đá."],
+      "orientation_vi": ["bạn đứng tại lối vào tòa I, bên trái là tường.", "đi thẳng đến khi hết tường thì quay phải và đi về phía trước đến khi bên phải là ghế đá."],
       "legs": [
         {"edge_id":"E36","instructions_vi":["đi thẳng men theo hàng ghế đá đến gậy không còn chạm được gì ở bên phải.","bạn tiếp tục đi thẳng đến khi chạm bồn cây trước mặt, bạn quay phải. Lúc này, bên trái bạn là bồn cây."]},
         {"edge_id":"E45","instructions_vi":["phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây, lúc này quay phải sao cho bồn cây bên trái"]},
@@ -2306,32 +2310,32 @@
     {
       "origin_id": "N18",
       "destination_id": "N11",
-      "orientation_vi": ["bạn đang đứng trước cửa giảng đường 1, bên phải là tường.","bạn đi thẳng tới khi vừa chạm bồn cây nằm bên phải thì quay phải sao cho bồn cây nằm bên trái"],
+      "orientation_vi": ["Bạn đang đứng trước cửa giảng đường 1, bên phải là tường.", "Bạn đi thẳng tới khi vừa chạm bồn cây nằm bên phải thì quay phải sao cho bồn cây nằm bên trái."],
       "legs": [
-        {"edge_id":"E51","instructions_vi":["đi thẳng men theo bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống","quay trái sao cho vỉa hè nằm bên trái, đi thẳng đến khi bên trái là góc bo tròn bồn cây và phía trước là đoạn đường trống"]},
-        {"edge_id":"E46","instructions_vi":["bạn đi thẳng đến khi chạm góc bo tròn bồn cây ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái","quay trái và bước lên bậc vỉa hè, quay phải sao cho gót chân dựa vào bồn cây"]},
-        {"edge_id":"E13","instructions_vi":["bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I"]}
+        {"edge_id":"E51","instructions_vi":["Đi thẳng men theo bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống.","Quay trái sao cho vỉa hè nằm bên trái, đi thẳng đến khi bên trái là góc bo tròn bồn cây và phía trước là đoạn đường trống."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng đến khi chạm góc bo tròn bồn cây ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay trái và bước lên bậc vỉa hè, quay phải sao cho chân dựa vào ghế đá."]},
+        {"edge_id":"E13","instructions_vi":["Bạn đi thẳng và dùng gậy liên tục dò bên trái với khoảng cách rộng vì phía trước là đoạn đường trống cho đến khi chạm tường nằm bên trái.","Đi thẳng men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Lúc này đi thẳng cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
       ]
     },
     {
       "origin_id": "N10",
       "destination_id": "N18",
-      "orientation_vi": ["bạn đang đứng ở tòa B, mặt hướng về bồn cây tòa I, phía trước là đoạn đường giao"],
+      "orientation_vi": ["Bạn đang đứng hướng về bồn cây tòa I, bên phải là góc bo tròn của bồn cây. Phía trước là đoạn đường trống."],
       "legs": [
-        {"edge_id":"E26","instructions_vi":["đi thẳng về phía trước đến khi chạm bậc vỉa hè. Quay trái sao cho bên phải là vỉa hè và đi về phía trước đến khi bên phải là góc bo tròn của bồn cây"]},
-        {"edge_id":"E45","instructions_vi":["phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây, quay trái sao cho bồn cây bên trái"]},
-        {"edge_id":"E33","instructions_vi":["đi thẳng cho đến khi bên phải không còn bồn cây thì quay trái, lúc này trước mặt là đường giao"]},
-        {"edge_id":"E49","instructions_vi":["đi về phía trước cho đến khi gậy chạm vào cửa. Bạn đã đến giảng đường 1."]}
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước đến khi chạm bậc vỉa hè. Quay trái sao cho bên phải là vỉa hè và đi về phía trước đến khi bên phải là góc bo tròn của bồn cây."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước đến khi bên phải là góc bo tròn bồn cây, quay trái sao cho bồn cây bên trái."]},
+        {"edge_id":"E33","instructions_vi":["Đi thẳng cho đến khi bên phải không còn bồn cây thì quay trái, lúc này trước mặt là đường giao."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước cho đến khi gậy chạm vào cửa. Bạn đã đến giảng đường 1."]}
       ]
     },
     {
       "origin_id": "N18",
       "destination_id": "N10",
-      "orientation_vi": ["bạn đang đứng trước cửa giảng đường 1, bên phải là tường giảng đường 1","đi thẳng tới khi vừa chạm bồn cây nằm bên phải thì quay phải sao cho bồn cây nằm bên trái"],
+      "orientation_vi": ["Bạn đang đứng trước cửa giảng đường 1, bên phải là tường giảng đường 1.", "Đi thẳng tới khi vừa chạm bồn cây nằm bên phải thì quay phải sao cho bồn cây nằm bên trái."],
       "legs": [
-        {"edge_id":"E51","instructions_vi":["đi thẳng men theo bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống","quay trái sao cho vỉa hè bên trái, đi thẳng đến khi bên trái là góc bo tròn bồn cây và phía trước là đoạn đường trống"]},
-        {"edge_id":"E46","instructions_vi":["bạn đi thẳng đến khi chạm góc bo tròn bồn cây mới ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái","quay phải sao cho gót chân dựa vào vỉa hè tòa I"]},
-        {"edge_id":"E09","instructions_vi":["bạn đi thẳng qua đoạn đường trống cho đến khi gậy chạm bồn cây, bạn men qua phải bồn cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B"]}
+        {"edge_id":"E51","instructions_vi":["Đi thẳng men theo bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống,.","Quay trái sao cho vỉa hè bên trái, đi thẳng đến khi bên trái là góc bo tròn bồn cây và phía trước là đoạn đường trống."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng đến khi chạm góc bo tròn bồn cây mới ở phía trước, men theo đến khi hết góc bo tròn bồn cây và vỉa hè tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay phải sao cho chân dựa vào vỉa hè tòa I."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống cho đến khi gậy chạm chậu cây và bên phải là bồn cây, bạn men qua phải bồn cây đến khi bên trái trống thì quay trái. Trước mặt bạn là tòa B."]}
       ]
     }
   ]

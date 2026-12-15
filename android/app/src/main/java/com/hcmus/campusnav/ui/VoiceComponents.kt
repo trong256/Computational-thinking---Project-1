@@ -32,7 +32,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +54,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +64,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hcmus.campusnav.R
 import java.util.Locale
+
+/** Keep the preferred action first in TalkBack traversal and give it input
+ * focus once on entry. Never move focus on subsequent step changes. */
+@Composable
+internal fun Modifier.initialAction(active: Boolean): Modifier {
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(active) {
+        if (active) {
+            withFrameNanos { }
+            requester.requestFocus()
+        }
+    }
+    return focusRequester(requester).semantics { traversalIndex = -1f }
+}
 
 /**
  * Returns the responsive max content width for medium (600–840dp) and expanded (>840dp)
@@ -87,8 +108,8 @@ fun VoiceNavButton(
     enabled: Boolean = true,
     shape: Shape = CircleShape,
     height: Dp = 60.dp,
-    contentDescription: String? = null,
     leadingIcon: Int? = null,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val palette = MaterialTheme.voicePalette
 
@@ -122,7 +143,8 @@ fun VoiceNavButton(
             .heightIn(min = height)
             .semantics {
                 role = Role.Button
-                contentDescription?.let { this.contentDescription = it }
+                // Keep the traversal links and the spoken label on the same node.
+                this.text = vietnameseSpokenText(text)
             },
     ) {
         Row(
@@ -140,6 +162,8 @@ fun VoiceNavButton(
             }
             Text(
                 text = text,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 17.sp,
                     lineHeight = 22.sp,
@@ -147,7 +171,7 @@ fun VoiceNavButton(
                 ),
                 color = contentColor,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f, fill = false).clearAndSetSemantics { },
             )
         }
     }
@@ -168,10 +192,12 @@ fun VoiceMicButton(
     enabled: Boolean = true,
     isProcessing: Boolean = false,
     contentDescription: String = stringResource(R.string.mic_button_desc),
+    initialFocus: Boolean = false,
 ) {
     val palette = MaterialTheme.voicePalette
     val reduceMotion = rememberShouldReduceMotion()
     val listeningDescription = stringResource(R.string.mic_listening_desc)
+    val cancelLabel = stringResource(R.string.cancel_recording)
     val processingDescription = stringResource(R.string.mic_processing_desc)
 
     val isBusy = isProcessing || !enabled
@@ -205,7 +231,9 @@ fun VoiceMicButton(
             border = if (isListening) BorderStroke(2.dp, palette.Text) else null,
             modifier = Modifier
                 .size(128.dp)
+                .initialAction(initialFocus)
                 .semantics {
+                    if (isListening) onClick(label = cancelLabel, action = null)
                     role = Role.Button
                     this.contentDescription = when {
                         isListening -> listeningDescription
@@ -249,7 +277,6 @@ fun VoiceNavBackButton(
         isPrimary = false,
         enabled = enabled && dispatcher != null,
         height = 56.dp,
-        contentDescription = backLabel,
         leadingIcon = R.drawable.ic_arrow_back,
     )
 }

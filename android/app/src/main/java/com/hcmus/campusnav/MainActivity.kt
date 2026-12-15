@@ -1,16 +1,16 @@
 package com.hcmus.campusnav
 
 import android.os.Bundle
+import android.util.AtomicFile
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hcmus.campusnav.state.JourneyViewModel
-import com.hcmus.campusnav.state.FileJourneyStore
-import java.io.File
 import com.hcmus.campusnav.ui.CampusNavApp
 import com.hcmus.campusnav.ui.VoiceNavigatorTheme
+import java.io.File
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,13 +23,17 @@ class MainActivity : ComponentActivity() {
         }
 
         val container = (application as CampusNavApplication).container
-        val journeyStore = FileJourneyStore(File(noBackupFilesDir, "active-journey-v1.json"))
+        // Retire the pre-0.1.3 snapshot, including any AtomicFile backup.
+        // A new task must never inherit the previous task's journey.
+        if (savedInstanceState == null) {
+            AtomicFile(File(noBackupFilesDir, "active-journey-v1.json")).delete()
+        }
         setContent {
             VoiceNavigatorTheme {
                 val journeyViewModel: JourneyViewModel = viewModel(
-                    factory = JourneyViewModel.factory(container.navigationEngine, journeyStore),
+                    factory = JourneyViewModel.factory(container.navigationEngine),
                 )
-                CampusNavApp(viewModel = journeyViewModel, onExitApp = { finishAffinity() })
+                CampusNavApp(viewModel = journeyViewModel)
             }
         }
     }

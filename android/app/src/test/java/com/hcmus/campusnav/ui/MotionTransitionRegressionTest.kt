@@ -223,7 +223,7 @@ class MotionTransitionRegressionTest {
     }
 
     @Test
-    fun `scrolled list morphs Toa B with single mid-transition semantics and preserves scroll and query`() {
+    fun `scrolled list commits the selected row without a second action`() {
         val app = RuntimeEnvironment.getApplication()
         val listState = LazyListState()
         var confirmedId: String? = null
@@ -255,69 +255,13 @@ class MotionTransitionRegressionTest {
         val savedIndex = listState.firstVisibleItemIndex
         val savedOffset = listState.firstVisibleItemScrollOffset
         assertTrue("Expected scrolled LazyColumn index > 0, got $savedIndex", savedIndex > 0)
-
-        // Trigger forward transition and inspect mid-transition semantics tree.
-        composeRule.mainClock.autoAdvance = false
         composeRule.onNodeWithContentDescription("Bồn cây trước Tòa B").performClick()
         composeRule.waitForIdle()
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.waitForIdle()
-        composeRule.mainClock.advanceTimeBy(80L)
-        composeRule.waitForIdle()
-
-        assertEquals(
-            1,
-            composeRule.onAllNodesWithText(app.getString(R.string.confirm_point_action))
-                .fetchSemanticsNodes().size,
-        )
-        assertEquals(
-            1,
-            composeRule.onAllNodesWithText(app.getString(R.string.select_another_poi_action))
-                .fetchSemanticsNodes().size,
-        )
-        assertEquals(
-            1,
-            composeRule.onAllNodes(mentionsTextMatcher("Bồn cây trước Tòa B"))
-                .fetchSemanticsNodes().size,
-        )
-        assertTrue(
-            composeRule.onAllNodesWithContentDescription("Khu giảng đường Tòa A1")
-                .fetchSemanticsNodes().isEmpty(),
-        )
-
-        composeRule.mainClock.autoAdvance = true
-        composeRule.waitForIdle()
-
-        // Reselect via "Chọn lại địa điểm" preserves scroll position and searchQuery.
-        composeRule.onNodeWithText(app.getString(R.string.select_another_poi_action)).performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithText("Tòa").assertExists()
-        assertEquals(savedIndex, listState.firstVisibleItemIndex)
-        assertEquals(savedOffset, listState.firstVisibleItemScrollOffset)
-        composeRule.onNodeWithContentDescription("Bồn cây trước Tòa B. Đã chọn")
-            .assertExists()
-            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Role))
-            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
-
-        // Tap again and use system Back -> still preserves scroll position and searchQuery.
-        composeRule.onNodeWithContentDescription("Bồn cây trước Tòa B. Đã chọn").performClick()
-        composeRule.waitForIdle()
-        composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithText("Tòa").assertExists()
-        assertEquals(savedIndex, listState.firstVisibleItemIndex)
-        assertEquals(savedOffset, listState.firstVisibleItemScrollOffset)
-
-        // Confirm "Dùng điểm này" fires onSelect("N10").
-        composeRule.onNodeWithContentDescription("Bồn cây trước Tòa B. Đã chọn").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action)).performClick()
-        composeRule.waitForIdle()
         assertEquals("N10", confirmedId)
+        assertEquals(savedIndex, listState.firstVisibleItemIndex)
+        assertEquals(savedOffset, listState.firstVisibleItemScrollOffset)
+        composeRule.onNodeWithText("Dùng Bồn cây trước Tòa B").assertDoesNotExist()
     }
-
     @Test
     fun `list destination Toa B confirms into RouteConfirmationScreen with origin anchored`() {
         val app = RuntimeEnvironment.getApplication()
@@ -335,8 +279,6 @@ class MotionTransitionRegressionTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription("Cổng phụ trái").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action)).performClick()
-        composeRule.waitForIdle()
 
         composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).performClick()
         composeRule.waitForIdle()
@@ -345,12 +287,8 @@ class MotionTransitionRegressionTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription("Bồn cây trước Tòa B").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action)).performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithContentDescription(
-            app.getString(R.string.start_navigation_description, "Cổng phụ trái", "Bồn cây trước Tòa B"),
-        ).assertExists().assertIsEnabled()
+        assertEquals("N01" to "N10", engine.routeCalls.single())
+        composeRule.onNodeWithText(app.getString(R.string.start_navigation_action)).assertIsEnabled()
     }
 
     @Test
@@ -377,18 +315,18 @@ class MotionTransitionRegressionTest {
         composeRule.waitForIdle()
         composeRule.runOnIdle { sessions.last().emitResult("Cổng phụ trái") }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
+        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action, "Cổng phụ trái"))
             .performScrollTo()
             .performClick()
         composeRule.waitForIdle()
 
         // Speak Tòa B as destination.
-        composeRule.onNodeWithContentDescription(app.getString(R.string.mic_button_desc)).performClick()
+        composeRule.onNodeWithContentDescription(app.getString(R.string.destination_mic_label)).performClick()
         composeRule.waitForIdle()
         composeRule.runOnIdle { sessions.last().emitResult("Tòa B") }
         composeRule.waitForIdle()
 
-        val confirmButton = composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
+        val confirmButton = composeRule.onNodeWithText(app.getString(R.string.confirm_point_action, "Bồn cây trước Tòa B"))
         confirmButton.performScrollTo()
 
         composeRule.mainClock.autoAdvance = false
@@ -417,9 +355,7 @@ class MotionTransitionRegressionTest {
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(
-            app.getString(R.string.start_navigation_description, "Cổng phụ trái", "Bồn cây trước Tòa B"),
-        ).assertExists()
+        composeRule.onNodeWithText(app.getString(R.string.start_navigation_action)).assertExists()
         assertEquals(RouteReadiness.READY, viewModel.state.value.routeReadiness)
 
         // Exiting ROUTE_CONFIRMATION via "Chọn lại lộ trình" keeps destination snapshot during exit fade.
@@ -434,7 +370,7 @@ class MotionTransitionRegressionTest {
 
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
-        val destVoicePane = "${app.getString(R.string.where_do_you_want_to_go)} ${app.getString(R.string.tap_to_speak_dest)}"
+        val destVoicePane = app.getString(R.string.destination_prompt, "Cổng phụ trái")
         composeRule.onNode(
             SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, destVoicePane),
             useUnmergedTree = true,
@@ -480,7 +416,7 @@ class MotionTransitionRegressionTest {
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.waitForIdle()
 
-        val originConfirm = composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
+        val originConfirm = composeRule.onNodeWithText(app.getString(R.string.confirm_point_action, "Cổng phụ trái"))
         originConfirm.assertExists()
         assertTrue(originConfirm.fetchSemanticsNode().size.height > 0)
 
@@ -496,7 +432,7 @@ class MotionTransitionRegressionTest {
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.waitForIdle()
 
-        val destVoicePane = "${app.getString(R.string.where_do_you_want_to_go)} ${app.getString(R.string.tap_to_speak_dest)}"
+        val destVoicePane = app.getString(R.string.destination_prompt, "Cổng phụ trái")
         composeRule.onNode(
             SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, destVoicePane),
             useUnmergedTree = true,
@@ -508,7 +444,7 @@ class MotionTransitionRegressionTest {
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.select_destination_title)).assertExists()
+        composeRule.onNodeWithText(app.getString(R.string.search_poi_label)).assertExists()
 
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
@@ -523,20 +459,7 @@ class MotionTransitionRegressionTest {
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.waitForIdle()
 
-        val destConfirm = composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
-        destConfirm.assertExists()
-        assertTrue(destConfirm.fetchSemanticsNode().size.height > 0)
-
         composeRule.mainClock.autoAdvance = true
-        composeRule.waitForIdle()
-        destConfirm.performScrollTo()
-        composeRule.waitForIdle()
-
-        composeRule.mainClock.autoAdvance = false
-        destConfirm.performClick()
-        composeRule.waitForIdle()
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.mainClock.advanceTimeByFrame()
         composeRule.waitForIdle()
 
         val startButton = composeRule.onNodeWithText(app.getString(R.string.start_navigation_action))
@@ -586,7 +509,7 @@ class MotionTransitionRegressionTest {
             useUnmergedTree = true,
         ).fetchSemanticsNode()
         val liveText = liveNode.config[SemanticsProperties.Text].joinToString(" ") { it.text }
-        assertTrue(liveText.startsWith("Tiếp theo."))
+        assertEquals("Rẽ phải bước hai", liveText)
         assertTrue(liveText.contains("Rẽ phải bước hai"))
 
         composeRule.mainClock.autoAdvance = true
@@ -616,13 +539,13 @@ class MotionTransitionRegressionTest {
         composeRule.waitForIdle()
         composeRule.runOnIdle { sessions.last().emitResult("Cổng phụ trái") }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
+        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action, "Cổng phụ trái"))
             .performScrollTo()
             .performClick()
         composeRule.waitForIdle()
 
         // Start destination speech, switch to list picker, emit late callback -> ignored.
-        composeRule.onNodeWithContentDescription(app.getString(R.string.mic_button_desc)).performClick()
+        composeRule.onNodeWithContentDescription(app.getString(R.string.destination_mic_label)).performClick()
         composeRule.waitForIdle()
         val staleSession = sessions.last()
         composeRule.onNodeWithText(app.getString(R.string.choose_from_list)).performClick()
@@ -638,25 +561,12 @@ class MotionTransitionRegressionTest {
         composeRule.onNode(hasScrollToNodeAction())
             .performScrollToNode(hasContentDescription(unavailableDesc))
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(unavailableDesc).performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
-            .performScrollTo()
-            .assertIsNotEnabled()
-
-        // Choose again and rapidly double-tap confirm on Tòa B -> single route call.
-        composeRule.onNodeWithText(app.getString(R.string.select_another_poi_action))
-            .performScrollTo()
-            .performClick()
-        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(unavailableDesc).assertIsNotEnabled()
+        assertTrue(engine.routeCalls.isEmpty())
         composeRule.onNode(hasScrollToNodeAction())
             .performScrollToNode(hasContentDescription("Bồn cây trước Tòa B"))
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription("Bồn cây trước Tòa B").performClick()
-        composeRule.waitForIdle()
-
-        val confirmBtn = composeRule.onNodeWithText(app.getString(R.string.confirm_point_action))
-        confirmBtn.performScrollTo()
+        val confirmBtn = composeRule.onNodeWithContentDescription("Bồn cây trước Tòa B")
         composeRule.mainClock.autoAdvance = false
         confirmBtn.performClick()
         confirmBtn.performClick()

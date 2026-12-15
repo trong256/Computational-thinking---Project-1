@@ -1,24 +1,17 @@
 package com.hcmus.campusnav.state
 
-import android.util.AtomicFile
+import androidx.lifecycle.SavedStateHandle
 import com.hcmus.campusnav.navigation.RouteResultDto
 import com.hcmus.campusnav.navigation.RouteStepDto
-import java.io.File
-import java.io.FileNotFoundException
-import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Small, private, versioned snapshot. Atomic replacement also protects reset tombstones.
- * Writes finish before a navigation action returns, rather than waiting for onStop/onDestroy.
+/** Android restores this handle only when recreating the same task.
+ * Leaving the app in the background keeps the route. Dismissing it discards the handle.
  */
-class FileJourneyStore(file: File) : JourneyStore {
-    private val atomicFile = AtomicFile(file)
-
-    @Synchronized
+internal class TaskJourneyStore(private val state: SavedStateHandle) : JourneyStore {
     override fun read(): JourneyCheckpoint? {
-        val bytes = try { atomicFile.readFully() } catch (_: FileNotFoundException) { return null }
-        val root = JSONObject(bytes.toString(Charsets.UTF_8))
+        val root = JSONObject(state.get<String>(KEY) ?: return null)
         require(root.getInt("version") == 1) { "Unsupported journey version" }
         if (root.isNull("checkpoint")) return null
         return root.getJSONObject("checkpoint").let { json ->
@@ -37,9 +30,12 @@ class FileJourneyStore(file: File) : JourneyStore {
         }
     }
 
-    @Synchronized
     override fun write(checkpoint: JourneyCheckpoint?) {
-        val json = JSONObject().put("version", 1).put("checkpoint", checkpoint?.let { c ->
+        if (checkpoint == null) {
+            state.remove<String>(KEY)
+            return
+        }
+        state[KEY] = JSONObject().put("version", 1).put("checkpoint", checkpoint.let { c ->
             JSONObject().put("dataSha256", c.dataSha256).put("route", encodeRoute(c.route))
                 .put("currentStepIndex", c.currentStepIndex).put("progressStepIndex", c.progressStepIndex)
                 .put("blockedEdgeIds", JSONArray(c.blockedEdgeIds.toList()))
@@ -50,17 +46,11 @@ class FileJourneyStore(file: File) : JourneyStore {
                         .put("previousProgress", b.previousProgress).put("requestId", b.requestId)
                         .put("locationConfirmed", b.locationConfirmed)
                 } ?: JSONObject.NULL)
-        } ?: JSONObject.NULL).toString().toByteArray(Charsets.UTF_8)
-        val stream = atomicFile.startWrite()
-        try {
-            stream.write(json)
-            atomicFile.finishWrite(stream)
-            // AtomicFile may log a rename failure without throwing it to the caller.
-            if (!atomicFile.readFully().contentEquals(json)) throw IOException("Journey snapshot was not committed")
-        } catch (error: Exception) {
-            atomicFile.failWrite(stream)
-            throw error
-        }
+        }).toString()
+    }
+
+    internal companion object {
+        const val KEY = "active_journey"
     }
 
     private fun encodeRoute(r: RouteResultDto): JSONObject = JSONObject()

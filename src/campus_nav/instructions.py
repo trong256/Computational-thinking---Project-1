@@ -179,16 +179,9 @@ class RouteInstructionGenerator:
                 raw_steps.extend(self._edge_steps(edge, previous_edge=previous_edge))
 
         if surveyed_route is not None and surveyed_leg_count == len(edge_path) == len(surveyed_route.legs):
-            raw_steps.append(RouteStep(
-                step_number=0,
-                instruction_vi=f"Hành trình đến {destination.name_vi} đã hoàn tất.",
-                action="arrival",
-                distance_m=0.0,
-                edge_id=None,
-                from_id=destination.id,
-                to_id=destination.id,
-                is_arrival_cue=True,
-            ))
+            # The last surveyed instruction already describes the approach to the
+            # destination. Keep its edge and action when marking it as the final cue.
+            raw_steps[-1] = replace(raw_steps[-1], is_arrival_cue=True)
         else:
             raw_steps.extend(self._arrival_steps(destination))
         return tuple(replace(step, step_number=i) for i, step in enumerate(raw_steps, start=1))
