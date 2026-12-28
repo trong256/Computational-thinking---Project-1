@@ -505,6 +505,18 @@ class SurveyedDatasetGuidanceTest(unittest.TestCase):
         self.assertTrue(cues[-1].is_arrival_cue)
         self.assertIn("cổng phụ phải", cues[-1].instruction_vi.lower())
 
+    def test_v017_surveyed_routes_include_step_count_guidance(self) -> None:
+        engine = bridge._engine(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")
+        self.assertEqual(len(self.raw["surveyed_routes"]), 35)
+        for route in self.raw["surveyed_routes"]:
+            origin = route["origin_id"]
+            destination = route["destination_id"]
+            with self.subTest(origin=origin, destination=destination):
+                result = engine.find_route(origin, destination)
+                self.assertEqual(result.status, RouteStatus.OK)
+                combined = " ".join(step.instruction_vi for step in result.steps)
+                self.assertRegex(combined, r"\d+\s+bước")
+
     def test_second_survey_reroute_respects_grouped_segments_and_keeps_walked_guidance(self) -> None:
         engine = bridge._engine(str(SURVEYED_DATA), str(SURVEYED_CONFIG), "surveyed")
         original = engine.find_route("N01", "N13")
