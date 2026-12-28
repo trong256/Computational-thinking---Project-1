@@ -38,7 +38,7 @@ from .instructions import (
     RouteInstructionGenerator,
     RouteStep,
 )
-from .models import CampusData, Edge, Node, Provenance, WayType
+from .models import CampusData, Edge, Node, Provenance, SurveyedRoute, WayType
 
 
 class RouteStatus(str, Enum):
@@ -129,7 +129,47 @@ class DistanceCostModel:
     )
 
     def cost(self, edge: Edge, previous_edge: Edge | None) -> float:
+        if edge.routing_status in ("NEEDS_SURVEY", "REJECTED"):
+            raise NonPositiveEdgeCostError(
+                f"edge {edge.id!r} is not eligible for navigation (status={edge.routing_status})"
+            )
+        if edge.length_m is None or edge.length_m <= 0:
+            raise NonPositiveEdgeCostError(
+                f"edge {edge.id!r} has no measured distance for distance-based routing"
+            )
         return edge.length_m
+
+
+@dataclass(frozen=True)
+class TopologicalCostModel:
+    """Documented unit edge cost model for topological demo routing.
+
+    Used when physical distances are unmeasured in surveyed materials.
+    Excludes edges with routing_status != 'READY'.
+    """
+
+    name: str = "topological_unit_step_count"
+    provisional_notes: tuple[str, ...] = (
+        "topological_routing_unit_edge_cost",
+        "physical_distances_unmeasured_topological_route_only",
+    )
+
+    def cost(self, edge: Edge, previous_edge: Edge | None) -> float:
+        if edge.routing_status != "READY":
+            raise NonPositiveEdgeCostError(
+                f"edge {edge.id!r} is not eligible for navigation (status={edge.routing_status})"
+            )
+        if (
+            isinstance(edge.unit_cost, bool)
+            or not isinstance(edge.unit_cost, (int, float))
+            or not math.isfinite(float(edge.unit_cost))
+            or edge.unit_cost <= 0
+        ):
+            raise NonPositiveEdgeCostError(
+                f"edge {edge.id!r} has non-positive or non-finite unit cost "
+                f"{edge.unit_cost!r}"
+            )
+        return float(edge.unit_cost)
 
 
 PRD_C_WAY: dict[WayType, float] = {
@@ -236,10 +276,12 @@ class CampusGraph:
                 )
             if edge.from_id == edge.to_id:
                 raise GraphIntegrityError(f"edge {edge.id!r} is a self-loop")
-            if not math.isfinite(edge.length_m) or edge.length_m <= 0:
-                raise GraphIntegrityError(f"edge {edge.id!r} has a non-positive length")
+            if edge.length_m is not None:
+                if not math.isfinite(edge.length_m) or edge.length_m <= 0:
+                    raise GraphIntegrityError(f"edge {edge.id!r} has a non-positive length")
             self.edges[edge.id] = edge
-            adjacency[edge.from_id].append(edge)
+            if not edge.surveyed_route_only:
+                adjacency[edge.from_id].append(edge)
 
         self.adjacency: dict[str, tuple[Edge, ...]] = {
             node_id: tuple(sorted(edges, key=lambda item: item.id))
@@ -264,6 +306,23 @@ class NavigationEngine:
         self.cost_model = cost_model or DistanceCostModel()
         self.instructions = instructions or RouteInstructionGenerator(instruction_limits)
         self.require_poi_endpoints = require_poi_endpoints
+        self.surveyed_routes: dict[tuple[str, str], SurveyedRoute] = {}
+        if isinstance(self.cost_model, TopologicalCostModel):
+            for route in campus.surveyed_routes:
+                key = (route.origin_id, route.destination_id)
+                at = route.origin_id
+                if key in self.surveyed_routes or not route.orientation_vi or not route.legs:
+                    raise GraphIntegrityError(f"invalid or duplicate surveyed route {key!r}")
+                for leg in route.legs:
+                    edge = self.graph.edges.get(leg.edge_id)
+                    if edge is None or edge.from_id != at or edge.routing_status != "READY":
+                        raise GraphIntegrityError(f"invalid surveyed edge {leg.edge_id!r} in {key!r}")
+                    if not leg.instructions_vi:
+                        raise GraphIntegrityError(f"missing surveyed instructions for {leg.edge_id!r}")
+                    at = edge.to_id
+                if at != route.destination_id or route.origin_id == route.destination_id:
+                    raise GraphIntegrityError(f"invalid surveyed destination for {key!r}")
+                self.surveyed_routes[key] = route
 
     def find_route(self, origin_id: str, destination_id: str) -> RouteResult:
         origin = self.graph.nodes.get(origin_id)
@@ -285,18 +344,86 @@ class NavigationEngine:
         if origin_id == destination_id:
             return self._failure(RouteStatus.SAME_ENDPOINT, origin_id, destination_id)
 
-        path = self._shortest_path(origin_id, destination_id)
-        if path is None:
-            return self._failure(RouteStatus.NO_ROUTE, origin_id, destination_id)
+        return self._route_from_join(origin_id, destination_id, (), frozenset(), use_surveyed_route=True)
 
-        node_ids, edges, total_cost = path
+    def reroute(
+        self, join_id: str, destination_id: str, completed_ids: list[str], blocked_ids: list[str]
+    ) -> RouteResult:
+        """Keep the walked prefix and search only from its last confirmed node."""
+        if join_id not in self.graph.nodes:
+            return self._failure(RouteStatus.ORIGIN_NOT_FOUND, join_id, destination_id)
+        destination = self.graph.nodes.get(destination_id)
+        if destination is None:
+            return self._failure(RouteStatus.DESTINATION_NOT_FOUND, join_id, destination_id)
+        if self.require_poi_endpoints and not destination.is_poi:
+            return self._failure(RouteStatus.DESTINATION_NOT_POI, join_id, destination_id)
+        prefix = tuple(self.graph.edges[e] for e in completed_ids)
+        if any(a.to_id != b.from_id for a, b in zip(prefix, prefix[1:])) or (
+            prefix and prefix[-1].to_id != join_id
+        ):
+            raise GraphIntegrityError("completed path does not end at the reported junction")
+        blocked = set(blocked_ids)
+        for edge_id in blocked_ids:
+            if edge := self.graph.edges.get(edge_id):
+                blocked.update(edge.covered_edge_ids)
+        for edge in self.graph.edges.values():
+            reverse = self.graph.edges.get(edge.reverse_of)
+            if reverse and (reverse.from_id, reverse.to_id) == (edge.to_id, edge.from_id):
+                if edge.id in blocked or reverse.id in blocked:
+                    blocked.update((edge.id, reverse.id))
+        return self._route_from_join(join_id, destination_id, prefix, frozenset(blocked))
+
+    def _route_from_join(
+        self,
+        join_id: str,
+        destination_id: str,
+        prefix: tuple[Edge, ...],
+        blocked: frozenset[str],
+        *,
+        use_surveyed_route: bool = False,
+    ) -> RouteResult:
+        origin_id = prefix[0].from_id if prefix else join_id
+        surveyed_route = self.surveyed_routes.get((origin_id, destination_id))
+        surveyed_leg_count = 0
+        if use_surveyed_route and surveyed_route is not None:
+            edges = tuple(self.graph.edges[leg.edge_id] for leg in surveyed_route.legs)
+            node_ids = (origin_id, *(edge.to_id for edge in edges))
+            total_cost = sum(self.cost_model.cost(edge, None) for edge in edges)
+            surveyed_leg_count = len(edges)
+        else:
+            path = self._shortest_path(join_id, destination_id, blocked, prefix[-1].id if prefix else None)
+            if path is None:
+                return self._failure(RouteStatus.NO_ROUTE, origin_id, destination_id)
+
+            node_ids, edges, total_cost = path
+            if prefix:
+                node_ids = (*[edge.from_id for edge in prefix], *node_ids)
+                edges = prefix + edges
+                total_cost += sum(self.cost_model.cost(edge, prefix[i-1] if i else None)
+                                  for i, edge in enumerate(prefix))
+            if surveyed_route is not None:
+                for edge, leg in zip(prefix, surveyed_route.legs):
+                    if edge.id != leg.edge_id:
+                        break
+                    surveyed_leg_count += 1
         try:
-            steps = self.instructions.generate(self.campus, node_ids, edges)
+            if surveyed_leg_count:
+                steps = self.instructions.generate(
+                    self.campus, node_ids, edges,
+                    surveyed_route=surveyed_route, surveyed_leg_count=surveyed_leg_count,
+                )
+            else:
+                steps = self.instructions.generate(self.campus, node_ids, edges)
         except InstructionGenerationError:
             return self._failure(
                 RouteStatus.INSTRUCTION_ERROR, origin_id, destination_id
             )
-        total_distance = sum(edge.length_m for edge in edges)
+        total_distance = sum(edge.length_m for edge in edges if edge.length_m is not None)
+        message_vi = (
+            "Tìm thấy tuyến khảo sát (định tuyến topo)."
+            if self.campus.provenance is Provenance.SURVEYED
+            else STATUS_MESSAGES_VI[RouteStatus.OK]
+        )
         provisional = tuple(
             dict.fromkeys(
                 (
@@ -311,7 +438,7 @@ class NavigationEngine:
             status=RouteStatus.OK,
             origin_id=origin_id,
             destination_id=destination_id,
-            message_vi=STATUS_MESSAGES_VI[RouteStatus.OK],
+            message_vi=message_vi,
             node_ids=node_ids,
             edge_ids=tuple(edge.id for edge in edges),
             total_distance_m=total_distance,
@@ -332,26 +459,30 @@ class NavigationEngine:
     def _failure(
         self, status: RouteStatus, origin_id: str, destination_id: str
     ) -> RouteResult:
+        if self.campus.provenance is Provenance.SURVEYED and status is RouteStatus.NO_ROUTE:
+            message_vi = "Chưa có tuyến đã xác minh. Vui lòng chọn điểm đến khác."
+        else:
+            message_vi = STATUS_MESSAGES_VI[status]
         return RouteResult(
             status=status,
             origin_id=origin_id,
             destination_id=destination_id,
-            message_vi=STATUS_MESSAGES_VI[status],
+            message_vi=message_vi,
             cost_policy=self.cost_model.name,
             provisional=self.cost_model.provisional_notes,
             data_provenance=self.campus.provenance,
         )
 
     def _shortest_path(
-        self, origin_id: str, destination_id: str
+        self, origin_id: str, destination_id: str, blocked: frozenset[str], incoming_id: str | None
     ) -> tuple[tuple[str, ...], tuple[Edge, ...], float] | None:
-        start_state = (origin_id, None)
+        start_state = (origin_id, incoming_id)
         distances: dict[tuple[str, str | None], float] = {start_state: 0.0}
         previous: dict[tuple[str, str | None], tuple[str, str | None]] = {}
         incoming: dict[tuple[str, str | None], Edge] = {}
         counter = itertools.count()
         heap: list[tuple[float, int, str, str | None]] = [
-            (0.0, next(counter), origin_id, None)
+            (0.0, next(counter), origin_id, incoming_id)
         ]
 
         while heap:
@@ -369,6 +500,8 @@ class NavigationEngine:
                 self.graph.edges[incoming_edge_id] if incoming_edge_id else None
             )
             for edge in self.graph.adjacency[node_id]:
+                if edge.routing_status != "READY" or edge.id in blocked:
+                    continue
                 step_cost = self.cost_model.cost(edge, previous_edge)
                 if not math.isfinite(step_cost) or step_cost <= 0:
                     raise NonPositiveEdgeCostError(
@@ -414,5 +547,6 @@ __all__ = [
     "RouteResult",
     "RouteStatus",
     "STATUS_MESSAGES_VI",
+    "TopologicalCostModel",
     "WeightedCostModel",
 ]

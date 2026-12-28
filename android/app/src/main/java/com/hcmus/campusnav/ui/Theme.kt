@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,14 +74,14 @@ val VoiceNavigatorLightColorScheme = lightColorScheme(
  * Material Design 3 Dark Color Scheme for VoiceNavigator.
  */
 val VoiceNavigatorDarkColorScheme = darkColorScheme(
-    primary = VoiceNavigatorBrandColors.DarkAccent,
-    onPrimary = Color(0xFF002F6C),
-    primaryContainer = Color(0xFF0A35A8),
-    onPrimaryContainer = Color(0xFFDCE8FD),
-    secondary = Color(0xFFAFC4EA),
+    primary = VoiceNavigatorPalette.Accent,
+    onPrimary = VoiceNavigatorPalette.OnAccent,
+    primaryContainer = VoiceNavigatorPalette.Raised,
+    onPrimaryContainer = VoiceNavigatorPalette.Text,
+    secondary = VoiceNavigatorPalette.Accent,
     onSecondary = Color(0xFF1B2F4E),
-    secondaryContainer = Color(0xFF2F4364),
-    onSecondaryContainer = Color(0xFFD7E3F8),
+    secondaryContainer = VoiceNavigatorPalette.Raised,
+    onSecondaryContainer = VoiceNavigatorPalette.Text,
     tertiary = Color(0xFF88D5B3),
     onTertiary = Color(0xFF003828),
     tertiaryContainer = Color(0xFF00513B),
@@ -89,14 +90,16 @@ val VoiceNavigatorDarkColorScheme = darkColorScheme(
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF0A1C3C),           // Deep Navy Canvas
-    onBackground = Color(0xFFE1E7F5),
-    surface = Color(0xFF0D2249),              // Elevated Dark Navy Card Surface
-    onSurface = Color(0xFFE1E7F5),
-    surfaceVariant = Color(0xFF172E58),
-    onSurfaceVariant = Color(0xFFC4D1EA),
-    outline = Color(0xFF8D96A8),
-    outlineVariant = Color(0xFF434D5E),
+    background = VoiceNavigatorPalette.Background,
+    onBackground = VoiceNavigatorPalette.Text,
+    surface = VoiceNavigatorPalette.Surface,
+    onSurface = VoiceNavigatorPalette.Text,
+    surfaceVariant = VoiceNavigatorPalette.Raised,
+    onSurfaceVariant = VoiceNavigatorPalette.Muted,
+    surfaceContainerHigh = VoiceNavigatorPalette.Surface,
+    surfaceContainer = VoiceNavigatorPalette.Surface,
+    outline = VoiceNavigatorPalette.ControlOutline,
+    outlineVariant = VoiceNavigatorPalette.BorderDivider,
 )
 
 /**
@@ -104,6 +107,13 @@ val VoiceNavigatorDarkColorScheme = darkColorScheme(
  * Uses system sans-serif fallback when Be Vietnam Pro font asset files are not locally bundled.
  */
 val BrandFontFamily: FontFamily = FontFamily.SansSerif
+
+/**
+ * Explicit Vietnamese locale list attached to typography and spoken semantics
+ * so Android TalkBack always selects the Vietnamese TTS voice instead of
+ * switching to English on digits, single letters, or short syllables.
+ */
+val VietnameseLocaleList: LocaleList = LocaleList("vi-VN")
 
 /**
  * VoiceNavigator Typography Scale.
@@ -116,42 +126,49 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 57.sp,
         lineHeight = 64.sp,
         letterSpacing = (-0.25).sp,
+        localeList = VietnameseLocaleList,
     ),
     displayMedium = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 45.sp,
         lineHeight = 52.sp,
+        localeList = VietnameseLocaleList,
     ),
     displaySmall = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
         lineHeight = 44.sp,
+        localeList = VietnameseLocaleList,
     ),
     headlineLarge = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 40.sp,
+        localeList = VietnameseLocaleList,
     ),
     headlineMedium = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 28.sp,
         lineHeight = 36.sp,
+        localeList = VietnameseLocaleList,
     ),
     headlineSmall = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
+        localeList = VietnameseLocaleList,
     ),
     titleLarge = TextStyle(
         fontFamily = BrandFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
+        localeList = VietnameseLocaleList,
     ),
     titleMedium = TextStyle(
         fontFamily = BrandFontFamily,
@@ -159,6 +176,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.15.sp,
+        localeList = VietnameseLocaleList,
     ),
     titleSmall = TextStyle(
         fontFamily = BrandFontFamily,
@@ -166,6 +184,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
+        localeList = VietnameseLocaleList,
     ),
     bodyLarge = TextStyle(
         fontFamily = BrandFontFamily,
@@ -173,6 +192,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp,
+        localeList = VietnameseLocaleList,
     ),
     bodyMedium = TextStyle(
         fontFamily = BrandFontFamily,
@@ -180,6 +200,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.25.sp,
+        localeList = VietnameseLocaleList,
     ),
     bodySmall = TextStyle(
         fontFamily = BrandFontFamily,
@@ -187,6 +208,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.4.sp,
+        localeList = VietnameseLocaleList,
     ),
     labelLarge = TextStyle(
         fontFamily = BrandFontFamily,
@@ -194,6 +216,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
+        localeList = VietnameseLocaleList,
     ),
     labelMedium = TextStyle(
         fontFamily = BrandFontFamily,
@@ -201,6 +224,7 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp,
+        localeList = VietnameseLocaleList,
     ),
     labelSmall = TextStyle(
         fontFamily = BrandFontFamily,
@@ -208,37 +232,47 @@ val VoiceNavigatorTypography = Typography(
         fontSize = 11.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp,
+        localeList = VietnameseLocaleList,
     ),
 )
 
 /**
  * Shape tokens refined for a cleaner, modern, systematic feel:
- * - Buttons & Input fields: 8–12dp (medium: 10dp)
- * - Cards: 12–16dp (large: 14dp)
+ * - Input fields use 12dp corners. Voice actions use fully rounded ends.
+ * - Grouped content uses 16dp outer corners.
  * - Micro containers & badges: 4-8dp
  */
 val VoiceNavigatorShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(10.dp),
-    large = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
     extraLarge = RoundedCornerShape(20.dp),
 )
 
 /**
- * Authoritative VoiceNavigator Design System palette matching the Figma specification:
- * bg: #071120, surface: #112438, raised: #19324D, accent: #76DDF0, text: #F3F7FF, muted: #AEC1D6.
+ * Shared dark palette for the campus screens, with separate fills for voice actions.
  */
 object VoiceNavigatorPalette {
-    val Background = Color(0xFF071120)
-    val Surface = Color(0xFF112438)
-    val Raised = Color(0xFF19324D)
-    val Accent = Color(0xFF76DDF0)
-    val Text = Color(0xFFF3F7FF)
-    val Muted = Color(0xFFAEC1D6)
-    val BorderDivider = Color(0xFF354C65)
-    val OnAccent = Color(0xFF062737)
+    val Background = Color(0xFF0F1923)
+    val Surface = Color(0xFF172737)
+    val Raised = Color(0xFF22384B)
+    val Accent = Color(0xFFABC9F2)
+    val Text = Color(0xFFF2F5FA)
+    val Muted = Color(0xFFBDCADA)
+    val BorderDivider = Color(0xFF3D5064)
+    val ControlOutline = Color(0xFF73869E)
+    val OnAccent = Color(0xFF132840)
+    val PrimaryAction = Color(0xFF415F80)
+    val OnPrimaryAction = Color.White
+    val OutlinedAction = Color(0xFF1A2633)
     val Success = Color(0xFF76DDF0)
+    val CautionContainer = Color(0xFF3E2800)
+    val OnCautionContainer = Color(0xFFFFDDB0)
+    val CautionBorder = Color(0xFF8F681E)
+    val InfoContainer = Color(0xFF0E2F66)
+    val OnInfoContainer = Color(0xFFDCE8FD)
+    val InfoBorder = Color(0xFF3E6BB8)
 }
 
 val LocalVoiceNavigatorPalette = staticCompositionLocalOf { VoiceNavigatorPalette }
@@ -273,13 +307,13 @@ val MaterialTheme.spacing: VoiceNavigatorSpacing
 /**
  * Primary VoiceNavigator Theme composable.
  *
- * @param darkTheme Whether to render dark color scheme. Defaults to system setting.
+ * @param darkTheme Whether to render dark color scheme. Defaults to the approved navy theme.
  * @param dynamicColor Whether to use Android 12+ dynamic wallpaper colors.
  *                     Defaults to false to preserve strict brand identity compliance.
  */
 @Composable
 fun VoiceNavigatorTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {

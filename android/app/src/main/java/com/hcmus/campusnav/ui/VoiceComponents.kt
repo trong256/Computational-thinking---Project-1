@@ -1,5 +1,6 @@
 package com.hcmus.campusnav.ui
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -21,15 +22,23 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,6 +54,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -52,12 +63,41 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hcmus.campusnav.R
+import java.util.Locale
+
+/** Keep the preferred action first in TalkBack traversal and give it input
+ * focus once on entry. Never move focus on subsequent step changes. */
+@Composable
+internal fun Modifier.initialAction(active: Boolean): Modifier {
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(active) {
+        if (active) {
+            withFrameNanos { }
+            requester.requestFocus()
+        }
+    }
+    return focusRequester(requester).semantics { traversalIndex = -1f }
+}
 
 /**
- * Standard VoiceNavigator primary / secondary button adhering to the refined border radius:
- * - 8–12dp corner radius (default 10dp)
- * - 60dp standard height
- * - High contrast accessibility
+ * Returns the responsive max content width for medium (600–840dp) and expanded (>840dp)
+ * windows, or Dp.Unspecified on compact phone viewports (<600dp).
+ */
+@Composable
+fun rememberResponsiveMaxWidth(): Dp {
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    return when {
+        screenWidthDp > 840 -> 640.dp
+        screenWidthDp >= 600 -> 560.dp
+        else -> Dp.Unspecified
+    }
+}
+
+/**
+ * Shared primary and secondary actions.
+ * - Fully rounded ends with a thin outline for secondary actions
+ * - 60dp minimum height, growing vertically at large font scales
+ * - High contrast accessibility (>=3:1 non-text outline on secondary buttons)
  */
 @Composable
 fun VoiceNavButton(
@@ -66,28 +106,29 @@ fun VoiceNavButton(
     modifier: Modifier = Modifier,
     isPrimary: Boolean = true,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(10.dp),
+    shape: Shape = CircleShape,
     height: Dp = 60.dp,
-    contentDescription: String? = null,
+    leadingIcon: Int? = null,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val palette = MaterialTheme.voicePalette
 
     val containerColor = when {
-        !enabled -> palette.Raised
-        isPrimary -> palette.Accent
-        else -> palette.Surface
+        !enabled -> palette.Surface.copy(alpha = 0.45f)
+        isPrimary -> palette.PrimaryAction
+        else -> palette.OutlinedAction
     }
 
     val contentColor = when {
-        !enabled -> palette.Muted
-        isPrimary -> palette.OnAccent
-        else -> palette.Text
+        !enabled -> palette.Muted.copy(alpha = 0.5f)
+        isPrimary -> palette.OnPrimaryAction
+        else -> palette.Accent
     }
 
-    val border = if (!isPrimary && enabled) {
-        BorderStroke(1.dp, palette.BorderDivider)
-    } else {
-        null
+    val border = when {
+        !enabled -> BorderStroke(1.dp, palette.BorderDivider.copy(alpha = 0.5f))
+        !isPrimary -> BorderStroke(1.dp, palette.ControlOutline)
+        else -> null
     }
 
     Surface(
@@ -102,23 +143,35 @@ fun VoiceNavButton(
             .heightIn(min = height)
             .semantics {
                 role = Role.Button
-                contentDescription?.let { this.contentDescription = it }
+                // Keep the traversal links and the spoken label on the same node.
+                this.text = vietnameseSpokenText(text)
             },
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
+            if (leadingIcon != null) {
+                Icon(
+                    painter = painterResource(leadingIcon),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+            }
             Text(
                 text = text,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 17.sp,
+                    lineHeight = 22.sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
                 color = contentColor,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).clearAndSetSemantics { },
             )
         }
     }
@@ -127,19 +180,121 @@ fun VoiceNavButton(
 /**
  * Prominent Voice Microphone Button:
  * - Large circular button in center of screen
- * - State 1 (Idle): Subtle outline & mic symbol
- * - State 2 (Listening): Pulsing waveform ripple effect & glowing accent
- * - State 3 (Recognized): Highlighted active
+ * - State 1 (Idle): Solid action fill with a contrasting microphone
+ * - State 2 (Listening): Pulsing waveform ripple effect & active fill
+ * - State 3 (Processing): Disabled/busy ring with progress indicator
  */
 @Composable
 fun VoiceMicButton(
     isListening: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isProcessing: Boolean = false,
     contentDescription: String = stringResource(R.string.mic_button_desc),
+    initialFocus: Boolean = false,
 ) {
     val palette = MaterialTheme.voicePalette
+    val reduceMotion = rememberShouldReduceMotion()
     val listeningDescription = stringResource(R.string.mic_listening_desc)
+    val cancelLabel = stringResource(R.string.cancel_recording)
+    val processingDescription = stringResource(R.string.mic_processing_desc)
+
+    val isBusy = isProcessing || !enabled
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.size(150.dp),
+    ) {
+        // Outer pulsing wave when recording/listening — composed only while listening
+        // so idle/recognized/error states do not tick 60/120fps recompositions.
+        if (isListening) {
+            MicListeningHalo(accentColor = palette.Accent, reduceMotion = reduceMotion)
+        } else if (isProcessing) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(128.dp),
+                strokeWidth = 3.dp,
+                color = palette.Accent,
+            )
+        }
+
+        // Inner circular button
+        Surface(
+            onClick = onClick,
+            enabled = enabled,
+            shape = CircleShape,
+            color = when {
+                isBusy -> palette.Raised
+                isListening -> palette.Accent
+                else -> palette.PrimaryAction
+            },
+            border = if (isListening) BorderStroke(2.dp, palette.Text) else null,
+            modifier = Modifier
+                .size(128.dp)
+                .initialAction(initialFocus)
+                .semantics {
+                    if (isListening) onClick(label = cancelLabel, action = null)
+                    role = Role.Button
+                    this.contentDescription = when {
+                        isListening -> listeningDescription
+                        isBusy -> processingDescription
+                        else -> contentDescription
+                    }
+                },
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(128.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_mic),
+                    contentDescription = null,
+                    tint = when {
+                        isBusy -> palette.Muted
+                        isListening -> palette.OnAccent
+                        else -> palette.OnPrimaryAction
+                    },
+                    // Large 60dp glyph inside a 128dp circular touch target.
+                    modifier = Modifier.size(60.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Uses the same dispatcher as Android Back, including nested confirmation states. */
+@Composable
+fun VoiceNavBackButton(
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val backLabel = stringResource(R.string.navigate_back)
+    VoiceNavButton(
+        text = backLabel,
+        onClick = { dispatcher?.onBackPressed() },
+        modifier = modifier,
+        isPrimary = false,
+        enabled = enabled && dispatcher != null,
+        height = 56.dp,
+        leadingIcon = R.drawable.ic_arrow_back,
+    )
+}
+
+@Composable
+private fun MicListeningHalo(
+    accentColor: Color,
+    reduceMotion: Boolean = false,
+) {
+    if (reduceMotion) {
+        Box(
+            modifier = Modifier
+                .size(140.dp)
+                .clip(CircleShape)
+                .background(accentColor.copy(alpha = 0.30f)),
+        )
+        return
+    }
 
     val infiniteTransition = rememberInfiniteTransition(label = "MicPulse")
     val pulseScale by infiniteTransition.animateFloat(
@@ -163,58 +318,16 @@ fun VoiceMicButton(
     )
 
     Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier.size(150.dp),
-    ) {
-        // Outer pulsing wave when recording/listening
-        if (isListening) {
-            Box(
-                modifier = Modifier
-                    .size(140.dp)
-                    .scale(pulseScale)
-                    .clip(CircleShape)
-                    .background(palette.Accent.copy(alpha = haloAlpha)),
-            )
-        }
-
-        // Inner circular button
-        Surface(
-            onClick = onClick,
-            shape = CircleShape,
-            color = if (isListening) palette.Accent else palette.Raised,
-            border = BorderStroke(
-                width = if (isListening) 3.dp else 2.dp,
-                color = if (isListening) palette.Text else palette.Accent,
-            ),
-            modifier = Modifier
-                .size(112.dp)
-                .semantics {
-                    role = Role.Button
-                    this.contentDescription = if (isListening) {
-                        listeningDescription
-                    } else {
-                        contentDescription
-                    }
-                },
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(112.dp),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_mic),
-                    contentDescription = null,
-                    tint = if (isListening) palette.OnAccent else palette.Accent,
-                    // Large 60dp glyph inside a 112dp circular touch target.
-                    modifier = Modifier.size(60.dp),
-                )
-            }
-        }
-    }
+        modifier = Modifier
+            .size(140.dp)
+            .scale(pulseScale)
+            .clip(CircleShape)
+            .background(accentColor.copy(alpha = haloAlpha)),
+    )
 }
 
 /**
- * Top App Header with Accessible Back Action and Screen Title
+ * Top App Header with Screen Title and optional trailing action.
  */
 @Composable
 fun VoiceNavHeader(
@@ -236,12 +349,11 @@ fun VoiceNavHeader(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 22.sp,
+                    fontSize = 26.sp,
+                    lineHeight = 34.sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
                 color = palette.Text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = if (titleSemantics) {
                     Modifier.semantics { heading() }
                 } else {
@@ -256,7 +368,7 @@ fun VoiceNavHeader(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.Muted,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -270,7 +382,8 @@ fun VoiceNavHeader(
 }
 
 /**
- * 4-Segment Progress Bar used in the Step Guidance Screen
+ * Step Progress Bar used in the Step Guidance Screen.
+ * Renders discrete segments up to 7 steps, and a continuous track for longer routes.
  */
 @Composable
 fun SegmentedProgressBar(
@@ -280,6 +393,26 @@ fun SegmentedProgressBar(
 ) {
     val palette = MaterialTheme.voicePalette
     val safeTotal = totalSteps.coerceAtLeast(1)
+
+    if (safeTotal > 7) {
+        val progress = ((currentStepIndex + 1).coerceIn(1, safeTotal)).toFloat() / safeTotal.toFloat()
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(palette.BorderDivider),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(progress)
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(palette.Accent),
+            )
+        }
+        return
+    }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -314,26 +447,17 @@ fun DirectionSymbolView(
     action: String,
     instructionVi: String,
     modifier: Modifier = Modifier,
+    size: Dp = 160.dp,
 ) {
     val palette = MaterialTheme.voicePalette
 
-    val iconRes = when {
-        action.contains("right", ignoreCase = true) || instructionVi.contains("phải", ignoreCase = true) -> {
-            R.drawable.ic_direction_right
-        }
-        action.contains("left", ignoreCase = true) || instructionVi.contains("trái", ignoreCase = true) -> {
-            R.drawable.ic_direction_left
-        }
-        action.contains("arrive", ignoreCase = true) || instructionVi.contains("đích", ignoreCase = true) -> {
-            R.drawable.ic_pin
-        }
-        else -> R.drawable.ic_direction_straight
-    }
+    val iconRes = directionIconRes(action, instructionVi)
+    val iconSize = size * 0.45f
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(160.dp)
+            .size(size)
             .clip(CircleShape)
             .background(palette.Surface),
     ) {
@@ -341,8 +465,31 @@ fun DirectionSymbolView(
             painter = painterResource(iconRes),
             contentDescription = null,
             tint = palette.Accent,
-            modifier = Modifier.size(72.dp),
+            modifier = Modifier.size(iconSize),
         )
+    }
+}
+
+internal fun directionIconRes(
+    action: String,
+    instructionVi: String,
+): Int {
+    val normalizedAction = action.trim().lowercase(Locale.ROOT)
+    return when {
+        normalizedAction.contains("right") -> R.drawable.ic_direction_right
+        normalizedAction.contains("left") -> R.drawable.ic_direction_left
+        normalizedAction.contains("arrive") || normalizedAction == "arrival" -> R.drawable.ic_pin
+        normalizedAction == "follow_path" || normalizedAction == "confirm_direction" ||
+            normalizedAction == "accessibility_note" -> R.drawable.ic_pin
+        normalizedAction.contains("straight") ||
+            normalizedAction == "orientation" ||
+            normalizedAction == "enter_door" -> R.drawable.ic_direction_straight
+        instructionVi.contains("rẽ phải", ignoreCase = true) ||
+            instructionVi.contains("sang phải", ignoreCase = true) -> R.drawable.ic_direction_right
+        instructionVi.contains("rẽ trái", ignoreCase = true) ||
+            instructionVi.contains("sang trái", ignoreCase = true) -> R.drawable.ic_direction_left
+        instructionVi.contains("đích", ignoreCase = true) -> R.drawable.ic_pin
+        else -> R.drawable.ic_direction_straight
     }
 }
 
@@ -357,9 +504,8 @@ fun LandmarkCard(
     val palette = MaterialTheme.voicePalette
 
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.large,
         color = palette.Surface,
-        border = BorderStroke(1.dp, palette.BorderDivider.copy(alpha = 0.5f)),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(

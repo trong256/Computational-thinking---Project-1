@@ -94,14 +94,18 @@ class VoiceNavigationFlowTest {
 
     @Test
     fun `design system palette matches required specifications`() {
-        assertEquals(Color(0xFF071120), VoiceNavigatorPalette.Background)
-        assertEquals(Color(0xFF112438), VoiceNavigatorPalette.Surface)
-        assertEquals(Color(0xFF19324D), VoiceNavigatorPalette.Raised)
-        assertEquals(Color(0xFF76DDF0), VoiceNavigatorPalette.Accent)
-        assertEquals(Color(0xFFF3F7FF), VoiceNavigatorPalette.Text)
-        assertEquals(Color(0xFFAEC1D6), VoiceNavigatorPalette.Muted)
-        assertEquals(Color(0xFF354C65), VoiceNavigatorPalette.BorderDivider)
-        assertEquals(Color(0xFF062737), VoiceNavigatorPalette.OnAccent)
+        assertEquals(Color(0xFF0F1923), VoiceNavigatorPalette.Background)
+        assertEquals(Color(0xFF172737), VoiceNavigatorPalette.Surface)
+        assertEquals(Color(0xFF22384B), VoiceNavigatorPalette.Raised)
+        assertEquals(Color(0xFFABC9F2), VoiceNavigatorPalette.Accent)
+        assertEquals(Color(0xFFF2F5FA), VoiceNavigatorPalette.Text)
+        assertEquals(Color(0xFFBDCADA), VoiceNavigatorPalette.Muted)
+        assertEquals(Color(0xFF3D5064), VoiceNavigatorPalette.BorderDivider)
+        assertEquals(Color(0xFF132840), VoiceNavigatorPalette.OnAccent)
+        assertEquals(Color(0xFF415F80), VoiceNavigatorPalette.PrimaryAction)
+        assertEquals(Color.White, VoiceNavigatorPalette.OnPrimaryAction)
+        assertEquals(Color(0xFF1A2633), VoiceNavigatorPalette.OutlinedAction)
+        assertEquals(Color(0xFF73869E), VoiceNavigatorPalette.ControlOutline)
     }
 
     @Test
@@ -159,23 +163,9 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
-    fun `step guidance screen eliminates displayed next prev reset buttons and uses gestures`() {
+    fun `step guidance supports swipe and guards touch exploration`() {
         val guidanceFile = resolveSourceFile("ui/StepGuidanceScreen.kt")
         val content = guidanceFile.readText()
-
-        // Verifies displayed control buttons are removed from UI
-        assertFalse(
-            "Step guidance screen must not display Next step button",
-            content.contains("Button(onClick = onNextStep)"),
-        )
-        assertFalse(
-            "Step guidance screen must not display Prev step button",
-            content.contains("Button(onClick = onPreviousStep)"),
-        )
-        assertFalse(
-            "Step guidance screen must not display Reset route button",
-            content.contains("VoiceNavButton(\n                text = stringResource(R.string.reset_route)"),
-        )
 
         // Verifies horizontal swipe gesture support
         assertTrue(
@@ -183,10 +173,9 @@ class VoiceNavigationFlowTest {
             content.contains("detectHorizontalDragGestures"),
         )
 
-        // Verifies TalkBack custom actions support without gesture collision
         assertTrue(
-            "Step guidance screen must provide accessibility CustomAccessibilityAction",
-            content.contains("CustomAccessibilityAction"),
+            "Explicit step buttons should not duplicate their actions in the TalkBack menu",
+            !content.contains("CustomAccessibilityAction"),
         )
         assertTrue(
             "Step guidance screen must protect TalkBack swipe gestures",
@@ -195,7 +184,7 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
-    fun `focus order remediation uses semantic order rather than focus hacks`() {
+    fun `focus order does not force focus or use deprecated announcements`() {
         val screenFiles = listOf(
             resolveSourceFile("ui/LocationPickerScreen.kt"),
             resolveSourceFile("ui/RouteConfirmationScreen.kt"),
@@ -210,10 +199,6 @@ class VoiceNavigationFlowTest {
                 content.contains("FocusRequester") || content.contains("requestFocus"),
             )
             assertFalse(
-                "${file.name} must not reorder traversal with traversalIndex",
-                content.contains("traversalIndex"),
-            )
-            assertFalse(
                 "${file.name} must not use deprecated accessibility announcements",
                 content.contains("announceForAccessibility"),
             )
@@ -221,7 +206,7 @@ class VoiceNavigationFlowTest {
     }
 
     @Test
-    fun `demo and synthetic warning labels are removed from public screen files`() {
+    fun `demo warning labels are removed from public screen files`() {
         val screenFiles = listOf(
             resolveSourceFile("ui/VoiceLocationInputScreen.kt"),
             resolveSourceFile("ui/LocationPickerScreen.kt"),
@@ -239,10 +224,6 @@ class VoiceNavigationFlowTest {
             assertFalse(
                 "${file.name} must not contain demo notice banner",
                 text.contains("BẢN DEMO"),
-            )
-            assertFalse(
-                "${file.name} must not contain synthetic banner",
-                text.contains("synthetic_banner"),
             )
         }
     }
@@ -283,32 +264,42 @@ class VoiceNavigationFlowTest {
             "StepGuidanceScreen must implement AlertDialog confirmation",
             content.contains("AlertDialog("),
         )
-        assertTrue(
-            "StepGuidanceScreen must expose reset route to TalkBack customActions",
-            content.contains("CustomAccessibilityAction(\"Đặt lại hành trình\")"),
+        assertFalse(
+            "The simplified guidance controls must not expose blockage reporting",
+            content.contains("guidance_block_button"),
         )
         assertTrue(
-            "StepGuidanceScreen must contain unobtrusive reset action icon",
-            content.contains("ic_refresh"),
+            "StepGuidanceScreen must expose the confirmed reset action to TalkBack",
+            content.contains("contentDescription = stringResource(R.string.reset_route_action_desc)"),
+        )
+        assertTrue(
+            "StepGuidanceScreen must use an unmistakable close icon for visual reset",
+            content.contains("ic_close"),
+        )
+        assertTrue(
+            "StepGuidanceScreen must expose a visible repeat button for accessibility users",
+            content.contains("guidance_repeat_button"),
         )
     }
 
     @Test
-    fun `step guidance announces through its pane title instead of a live region`() {
+    fun `step guidance uses TalkBack alone with pane title and assertive live region`() {
         val guidanceFile = resolveSourceFile("ui/StepGuidanceScreen.kt")
         val content = guidanceFile.readText()
+        val speechFile = resolveSourceFile("ui/GuidanceSpeech.kt")
+        val speechContent = speechFile.readText()
 
         assertTrue(
-            "Step summary must be carried by the pane title",
-            content.contains("guidance_step_pane_title"),
+            "Pane title must carry Vietnamese destination context so TalkBack never falls back to app_name",
+            content.contains("R.string.guidance_pane_title") && content.contains("paneTitle = paneTitleText"),
         )
         assertTrue(
-            "Pane title must be applied to the guidance root",
-            content.contains("paneTitle = paneTitleText"),
+            "Step updates must be announced through a single assertive live region",
+            content.contains("liveRegion = LiveRegionMode.Assertive"),
         )
         assertFalse(
-            "Instruction must not be a polite live region",
-            content.contains("liveRegion = LiveRegionMode.Polite"),
+            "Guidance must not use a separate app-owned TextToSpeech engine that conflicts with TalkBack",
+            content.contains("TextToSpeech") || speechContent.contains("TextToSpeech"),
         )
         assertFalse(
             "Guidance must not use the deprecated announcement API",

@@ -37,8 +37,8 @@ android {
         applicationId = "com.hcmus.campusnav"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 8
+        versionName = "0.1.7"
 
         // Chaquopy requires explicit ABIs. Python 3.12+ is 64-bit only.
         ndk {
@@ -77,9 +77,9 @@ android {
 
     sourceSets {
         getByName("main") {
-            // The existing synthetic fixture is the only data source for this foundation.
-            // Do not copy or invent campus data here.
+            // Bundles both the synthetic demo fixture and verified real surveyed campus data.
             assets.srcDir(rootProject.projectDir.resolve("../data/synthetic"))
+            assets.srcDir(rootProject.projectDir.resolve("../data/surveyed"))
         }
     }
 }
@@ -110,6 +110,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)

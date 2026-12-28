@@ -42,6 +42,7 @@ class EdgeAction(str, Enum):
     not implemented in M1B. Their geometric interpretation remains unresolved.
     """
 
+    FOLLOW_PATH = "follow_path"
     GO_STRAIGHT = "go_straight"
     TURN_LEFT_90 = "turn_left_90"
     TURN_RIGHT_90 = "turn_right_90"
@@ -84,6 +85,7 @@ class Node:
     orientation_anchor: str | None
     arrival_cue: str | None
     surveyed_at: date | None
+    status: str = "READY"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -95,6 +97,7 @@ class Node:
             "orientation_anchor": self.orientation_anchor,
             "arrival_cue": self.arrival_cue,
             "surveyed_at": self.surveyed_at.isoformat() if self.surveyed_at else None,
+            "status": self.status,
         }
 
 
@@ -105,14 +108,39 @@ class Edge:
     id: str
     from_id: str
     to_id: str
-    length_m: float
+    length_m: float | None
     action: EdgeAction
     way_type: WayType
     landmarks: tuple[Landmark, ...]
     accessibility_note: str | None
     surveyed_at: date | None
+    routing_status: str = "READY"
+    unit_cost: float | None = None
+    walking_landmark_vi: str = ""
+    walking_instruction_vi: str = ""
+    entry_check_vi: str = ""
+    approach_instructions_vi: tuple[tuple[str, str], ...] = ()
+    confirmed_approaches: tuple[str, ...] = ()
+    reverse_of: str | None = None
+    surveyed_route_only: bool = False
+    covered_edge_ids: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
+        metadata: dict[str, Any] = {}
+        if self.reverse_of:
+            metadata["reverse_of"] = self.reverse_of
+        if self.surveyed_route_only:
+            metadata["surveyed_route_only"] = True
+        if self.covered_edge_ids:
+            metadata["covered_edge_ids"] = list(self.covered_edge_ids)
+        if self.walking_instruction_vi:
+            metadata.update(
+                walking_instruction_vi=self.walking_instruction_vi,
+                walking_landmark_vi=self.walking_landmark_vi,
+                entry_check_vi=self.entry_check_vi,
+                approach_instructions_vi=dict(self.approach_instructions_vi),
+                confirmed_approaches=list(self.confirmed_approaches),
+            )
         return {
             "id": self.id,
             "from_id": self.from_id,
@@ -123,6 +151,9 @@ class Edge:
             "landmarks": [landmark.to_dict() for landmark in self.landmarks],
             "accessibility_note": self.accessibility_note,
             "surveyed_at": self.surveyed_at.isoformat() if self.surveyed_at else None,
+            "routing_status": self.routing_status,
+            "unit_cost": self.unit_cost,
+            **({"metadata": metadata} if metadata else {}),
         }
 
 
@@ -151,6 +182,20 @@ class RoutingConfig:
 
 
 @dataclass(frozen=True)
+class SurveyedLeg:
+    edge_id: str
+    instructions_vi: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SurveyedRoute:
+    origin_id: str
+    destination_id: str
+    orientation_vi: tuple[str, ...]
+    legs: tuple[SurveyedLeg, ...]
+
+
+@dataclass(frozen=True)
 class CampusData:
     """Validated campus graph plus out-of-band provenance.
 
@@ -162,6 +207,7 @@ class CampusData:
     nodes: tuple[Node, ...]
     edges: tuple[Edge, ...]
     provenance: Provenance = Provenance.UNKNOWN
+    surveyed_routes: tuple[SurveyedRoute, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {

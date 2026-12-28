@@ -1,0 +1,14 @@
+# Local builds, development settings and private signing inputs
+build/
+.gradle/
+.idea/
+local.properties
+*.keystore
+*.jks
+*.apk
+.env
+.env.local
+
+# Python bytecode
+__pycache__/
+*.py[cod]

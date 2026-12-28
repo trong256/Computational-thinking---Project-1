@@ -1,14 +1,11 @@
 {
-  "name": "adaptive-personal-planner",
-  "version": "0.0.1",
-  "description": "AI-powered personal planning system that transforms unstructured information into structured actions with minimal user effort",
+  "name": "hcmus-voice-navigator",
+  "version": "0.1.0",
+  "description": "Android campus navigation with Vietnamese voice guidance and an on-device Python routing engine",
   "private": true,
   "author": "Trong Le",
   "license": "MIT",
-  "workspaces": [
-    "backend"
-  ],
   "scripts": {
-    "help": "echo 'Use: npm run help in individual workspaces for workspace-specific commands'"
+    "help": "node -e \"console.log('Android: cd android && gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug. Python: python -B -m unittest discover -s tests. No Node backend is required. See README.md.')\""
   }
 }

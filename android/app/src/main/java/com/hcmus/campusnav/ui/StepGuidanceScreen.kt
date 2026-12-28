@@ -1,12 +1,15 @@
 package com.hcmus.campusnav.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,11 +21,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,25 +43,44 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.key
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.hcmus.campusnav.state.BlockagePhase
+import com.hcmus.campusnav.state.BlockageReport
 import com.hcmus.campusnav.R
 import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.navigation.RouteStepDto
@@ -64,16 +88,14 @@ import com.hcmus.campusnav.navigation.RouteStepDto
 /**
  * SCREEN 5 — Step Guidance Screen ("Hướng dẫn điều hướng từng bước")
  *
- * 1. TalkBack OFF: swipe left for next/complete; swipe right for previous.
- * 2. Accessibility ON: explicit Next and Previous controls are displayed.
- *    Application horizontal gestures are not attached at all.
- * 3. Next is the first accessible control and Previous is the second; the
- *    instruction, progress, and landmark are not traversal stops.
- * 4. The pane title carries progress, instruction, distance, landmark, and
- *    final-step notice. Changing it once per step is the single deliberate
- *    announcement mechanism. A repeat action is available from Next.
+ * 1. Next and Previous are visible during normal guidance in every mode.
+ * 2. Horizontal swipe is available during normal guidance without accessibility
+ *    services, touch exploration, or a hardware keyboard.
+ * 3. The visible buttons are the only navigation actions.
+ * 4. TalkBack is the single speech channel: entry announces destination + current
+ *    step via paneTitle, and subsequent step changes / replays use one assertive
+ *    live region without changing paneTitle.
  * 5. One haptic event when entering the final step; completion remains separate.
- * 6. An empty or invalid step list is never rendered as guidance.
  */
 @Composable
 fun StepGuidanceScreen(
@@ -85,6 +107,13 @@ fun StepGuidanceScreen(
     onCompleteJourney: () -> Unit,
     onResetRoute: () -> Unit,
     onBack: () -> Unit,
+    onReportBlocked: () -> Unit = {},
+    canReport: Boolean = steps.getOrNull(currentStepIndex)?.isArrivalCue == false,
+    blockage: BlockageReport? = null,
+    onConfirmLocation: () -> Unit = {},
+    onUndoReport: () -> Unit = {},
+    provenance: String = "",
+    isActive: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val hasUsableSteps = steps.isNotEmpty() && steps.all { it.instructionVi.isNotBlank() }
@@ -97,13 +126,17 @@ fun StepGuidanceScreen(
     }
 
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
     val palette = MaterialTheme.voicePalette
+    val reduceMotion = rememberShouldReduceMotion()
     val scrollState = rememberScrollState()
 
-    var showResetConfirmDialog by remember { mutableStateOf(false) }
+    var showResetConfirmDialog by rememberSaveable { mutableStateOf(false) }
 
-    // Detect TalkBack / Touch Exploration and keep the gesture guard current
-    // if the user enables or disables it while guidance is open.
+    // Detect TalkBack / Touch Exploration, other accessibility services, and
+    // external hardware keyboards (N1 / VN-05) so keyboard-only and Switch Access
+    // users always receive focusable step controls without gesture conflicts.
     val accessibilityManager = remember {
         context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
     }
@@ -113,7 +146,11 @@ fun StepGuidanceScreen(
     var isAccessibilityServiceEnabled by remember {
         mutableStateOf(accessibilityManager?.isEnabled == true)
     }
-    val isAccessibilityActive = isTouchExplorationEnabled || isAccessibilityServiceEnabled
+    val hasHardwareKeyboard =
+        configuration.keyboard == Configuration.KEYBOARD_QWERTY &&
+            configuration.hardKeyboardHidden != Configuration.HARDKEYBOARDHIDDEN_YES
+    val showStepControls =
+        isTouchExplorationEnabled || isAccessibilityServiceEnabled || hasHardwareKeyboard
 
     DisposableEffect(accessibilityManager) {
         val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { enabled ->
@@ -133,44 +170,78 @@ fun StepGuidanceScreen(
     val totalSteps = steps.size
     val safeIndex = currentStepIndex.coerceIn(0, steps.lastIndex)
 
-    val destTitle = destinationPoi?.nameVi ?: "Điểm đến"
+    val destTitle = destinationPoi?.nameVi ?: stringResource(R.string.route_destination_label)
     val isLastStep = safeIndex == steps.lastIndex
 
+    val changed = stringResource(R.string.guidance_block_changed, destTitle)
+    val pausedMessage = when (blockage?.phase) {
+        BlockagePhase.SEARCHING -> stringResource(R.string.guidance_block_searching)
+        BlockagePhase.NO_ROUTE -> stringResource(R.string.guidance_block_unavailable, destTitle)
+        BlockagePhase.ERROR -> stringResource(R.string.guidance_block_error, destTitle)
+        BlockagePhase.CONFIRM_LOCATION -> "$changed " + stringResource(R.string.guidance_block_location, blockage.landmarkName)
+        else -> null
+    }
     val currentStep = steps[safeIndex]
     val currentInstruction = currentStep.instructionVi
-    val currentDistanceMeters = currentStep.distanceM.toInt()
-    val currentLandmarkText = currentStep.landmarkTexts.firstOrNull()
-        ?: currentStep.landmarkTexts.joinToString(", ")
-    val currentStepSummary = buildString {
-        append(stringResource(R.string.step_announcement, safeIndex + 1, totalSteps))
-        append(' ')
-        append(currentInstruction)
-        if (currentDistanceMeters > 0) {
-            append(". ")
+    val showCurrentDistance = shouldShowStepDistance(currentStep.distanceM, provenance)
+    val currentDistanceMeters = if (showCurrentDistance) currentStep.distanceM.toInt() else 0
+    val currentLandmarkText = currentStep.landmarkTexts
+        .filter { it.isNotBlank() }
+        .joinToString(", ")
+    val currentStepBody = buildString {
+        append(currentInstruction.trimEnd())
+        if (showCurrentDistance && currentDistanceMeters > 0) {
+            if (!endsWith('.')) append('.')
+            append(' ')
             append(stringResource(R.string.step_distance_announcement, currentDistanceMeters))
         }
-        if (currentLandmarkText.isNotBlank()) {
-            append(". ")
+        val landmarkAlreadyInInstruction = currentLandmarkText.isNotBlank() &&
+            currentInstruction.contains(currentLandmarkText, ignoreCase = true)
+        if (currentLandmarkText.isNotBlank() && !landmarkAlreadyInInstruction) {
+            if (!endsWith('.')) append('.')
+            append(' ')
             append(stringResource(R.string.landmarks_label, currentLandmarkText))
-        }
-        if (isLastStep) {
-            append(". ")
-            append(stringResource(R.string.final_step_message))
         }
     }
 
-    // The pane title carries the current step summary. A pane-title change is
-    // the supported way to announce a significant UI change without adding a
-    // traversal stop or using the deprecated announcement API. Repeating the
-    // instruction toggles a short prefix so the title value changes again.
-    var repeatAnnouncement by remember(safeIndex) { mutableStateOf(false) }
-    val paneTitleText = buildString {
-        if (repeatAnnouncement) {
-            append(stringResource(R.string.guidance_repeat_prefix))
+    var replay by remember(safeIndex, steps) { mutableStateOf(0) }
+    var includeChangeNotice by rememberSaveable(blockage?.requestId) { mutableStateOf(true) }
+    val stepAnnouncementText = pausedMessage ?: buildString {
+        if (blockage?.phase == BlockagePhase.GUIDING && includeChangeNotice && !blockage.locationConfirmed) {
+            append(changed)
             append(' ')
         }
-        append(stringResource(R.string.guidance_step_pane_title, destTitle, currentStepSummary))
+        append(currentStepBody)
     }
+
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val isScreenResumed = lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
+    val guidancePaneVisible = isActive && !showResetConfirmDialog
+    val guidanceHeaderTitle = stringResource(R.string.guidance_pane_title, destTitle)
+    // Snapshot the step text for paneTitle on screen entry and refresh it only
+    // while the guidance pane is inactive (behind the reset dialog or paused).
+    // That keeps paneTitle constant while stepping so TalkBack never moves focus
+    // off the active navigation button, while preventing fallback to app_name.
+    var paneStepText by remember(destTitle) { mutableStateOf(stepAnnouncementText) }
+    LaunchedEffect(guidancePaneVisible, isScreenResumed, stepAnnouncementText) {
+        if (!guidancePaneVisible || !isScreenResumed) {
+            paneStepText = stepAnnouncementText
+        }
+    }
+    val paneTitleText = remember(guidanceHeaderTitle, paneStepText) {
+        formatGuidancePaneTitle(guidanceHeaderTitle, paneStepText)
+    }
+    val liveText = rememberStepLiveAnnouncement(
+        text = stepAnnouncementText,
+        step = safeIndex,
+        replay = replay,
+        active = guidancePaneVisible && isScreenResumed,
+        debounceMillis = if (reduceMotion || !showStepControls) 0L else STEP_SPEECH_DEBOUNCE_MS,
+    )
+
+    // Completion is only possible from the final step when it carries an
+    // arrival cue. A route ending without an arrival cue must not claim arrival.
+    val canCompleteJourney = isLastStep && currentStep.isArrivalCue
 
     // One haptic event when the user intentionally enters the final step.
     // The gate also makes initial composition on the final step silent, so
@@ -178,19 +249,23 @@ fun StepGuidanceScreen(
     // repeat the vibration.
     val finalStepHapticGate = remember { FinalStepHapticGate(safeIndex) }
     LaunchedEffect(safeIndex, steps.lastIndex) {
+        scrollState.scrollTo(0)
         if (finalStepHapticGate.onStepChanged(safeIndex, steps.lastIndex)) {
             vibrateFinalStep(context)
         }
     }
 
-    // Handle next step or complete journey
+    // Handle next step or complete journey. Completion is gated on the arrival
+    // cue so a route that merely ends without one cannot claim physical arrival.
     fun handleForwardAction(): Boolean {
-        return if (isLastStep) {
+        return if (canCompleteJourney) {
             onCompleteJourney()
             true
-        } else {
+        } else if (safeIndex < steps.lastIndex) {
             onNextStep()
             true
+        } else {
+            false
         }
     }
 
@@ -204,35 +279,14 @@ fun StepGuidanceScreen(
         }
     }
 
-    fun repeatCurrentStepAnnouncement(): Boolean {
-        repeatAnnouncement = !repeatAnnouncement
-        return true
-    }
 
-    // Supplementary actions live on the first accessible control (Next).
-    // Forward navigation itself is the button, so it is not duplicated as a
-    // custom action.
-    val nextActionCustomActions = buildList {
-        add(
-            CustomAccessibilityAction(
-                stringResource(R.string.guidance_repeat_action),
-            ) { repeatCurrentStepAnnouncement() },
-        )
-        if (safeIndex > 0) {
-            add(CustomAccessibilityAction("Bước trước") { handleBackwardAction() })
-        }
-        add(CustomAccessibilityAction("Đặt lại hành trình") {
-            showResetConfirmDialog = true
-            true
-        })
-    }
-
-    // Horizontal Swipe Gesture Modifier (Only active when no accessibility
-    // service is interacting with the screen).
-    val gestureModifier = if (!isAccessibilityActive) {
+    // Density-aware horizontal swipe gesture (56dp minimum travel), active only
+    // when neither accessibility services nor an external keyboard own navigation.
+    val swipeThresholdPx = with(density) { 56.dp.toPx() }
+    val gestureModifier = if (!showStepControls && pausedMessage == null) {
         var totalDragX by remember { mutableFloatStateOf(0f) }
         var isDragHandled by remember { mutableStateOf(false) }
-        Modifier.pointerInput(safeIndex, isLastStep) {
+        Modifier.pointerInput(safeIndex, isLastStep, swipeThresholdPx) {
             detectHorizontalDragGestures(
                 onDragStart = {
                     totalDragX = 0f
@@ -243,13 +297,12 @@ fun StepGuidanceScreen(
                     totalDragX += dragAmount
                 },
                 onDragEnd = {
-                    val threshold = 96f
                     if (!isDragHandled) {
-                        if (totalDragX < -threshold) {
+                        if (totalDragX <= -swipeThresholdPx) {
                             // Swiped left -> Next step / complete
                             isDragHandled = true
                             handleForwardAction()
-                        } else if (totalDragX > threshold) {
+                        } else if (totalDragX >= swipeThresholdPx) {
                             // Swiped right -> Previous step
                             isDragHandled = true
                             handleBackwardAction()
@@ -263,115 +316,134 @@ fun StepGuidanceScreen(
         Modifier
     }
 
-    Column(
+    val keyboardStepModifier = if (!isTouchExplorationEnabled && pausedMessage == null) {
+        Modifier.onKeyEvent { event ->
+            if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+            when (event.key) {
+                Key.DirectionRight -> handleForwardAction()
+                Key.DirectionLeft -> handleBackwardAction()
+                else -> false
+            }
+        }
+    } else {
+        Modifier
+    }
+
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
             .then(gestureModifier)
-            .semantics { paneTitle = paneTitleText }
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-        // Top Header with destination title and an unobtrusive visual reset
-        // action. Reset is exposed to accessibility through the custom action
-        // on the first control, not as an earlier focus stop.
-        VoiceNavHeader(
-            title = "Đến $destTitle",
-            titleSemantics = false,
-            trailingContent = {
-                IconButton(
-                    onClick = { showResetConfirmDialog = true },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clearAndSetSemantics { },
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_refresh),
-                        contentDescription = null,
-                        tint = palette.Muted,
-                        modifier = Modifier.size(24.dp),
-                    )
+            .then(keyboardStepModifier)
+            .semantics {
+                if (guidancePaneVisible) {
+                    paneTitle = paneTitleText
                 }
+                isTraversalGroup = true
             },
-        )
-
-        // Main Guidance Area (scrollable on small screens or large font scale)
+        contentAlignment = Alignment.TopCenter,
+    ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(scrollState),
+                .widthIn(max = rememberResponsiveMaxWidth())
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Spacer(Modifier.height(12.dp))
+            // Keep the same reset control available even while rerouting pauses guidance.
+            VoiceNavHeader(
+                title = stringResource(R.string.guidance_destination_header, destTitle),
+                titleSemantics = false,
+                trailingContent = {
+                    IconButton(
+                        onClick = { showResetConfirmDialog = true },
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { traversalIndex = 1f },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_close),
+                            contentDescription = stringResource(R.string.reset_route_action_desc),
+                            tint = palette.Muted,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                },
+            )
 
-            // Step Progress Headline ("BƯỚC 1 / 4")
+            Spacer(Modifier.height(8.dp))
+
+            // Pinned visual progress indicator (always visible above scroll area).
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "BƯỚC ${safeIndex + 1} / $totalSteps",
+                    text = "Bước ${safeIndex + 1} / $totalSteps",
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 16.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                     ),
                     color = palette.Accent,
-                    // Progress is carried by the step announcement instead of
-                    // being a separate traversal stop.
                     modifier = Modifier.clearAndSetSemantics { },
                 )
             }
 
             Spacer(Modifier.height(10.dp))
 
-            // 4-Segment Progress Bar
             SegmentedProgressBar(
                 currentStepIndex = safeIndex,
                 totalSteps = totalSteps,
                 modifier = Modifier.clearAndSetSemantics { },
             )
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(12.dp))
 
-            // Animated step content transition
+        // Main Guidance Area (centered vertically and scrollable on small screens or large font scale)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .padding(vertical = 12.dp),
+        ) {
+            if (pausedMessage != null) {
+                Text(
+                    text = pausedMessage, style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center, modifier = Modifier.clearAndSetSemantics { },
+                )
+            } else key(steps) {
             AnimatedContent(
                 targetState = safeIndex,
                 transitionSpec = {
-                    fadeIn(animationSpec = tween(180)) togetherWith fadeOut(animationSpec = tween(180))
+                    if (reduceMotion) {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    } else {
+                        fadeIn(animationSpec = tween(180)) togetherWith fadeOut(animationSpec = tween(180))
+                    }
                 },
                 label = "StepGuidanceContent",
             ) { stepIdx ->
                 val step = steps[stepIdx]
                 val instruction = step.instructionVi
-                val distanceMeters = step.distanceM.toInt()
-                val distanceText = if (distanceMeters > 0) "$distanceMeters mét" else ""
-                val landmarkText = step.landmarkTexts.firstOrNull()
-                    ?: step.landmarkTexts.joinToString(", ")
+                val showDistance = shouldShowStepDistance(step.distanceM, provenance)
+                val distanceMeters = if (showDistance) step.distanceM.toInt() else 0
+                val distanceText = if (showDistance && distanceMeters > 0) "$distanceMeters mét" else ""
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    // 160dp Circular Direction Symbol
-                    DirectionSymbolView(
-                        action = step.action,
-                        instructionVi = instruction,
-                    )
-
-                    Spacer(Modifier.height(28.dp))
-
-                    // Primary Hero Instruction Text (36sp Bold Centered).
-                    // The instruction is announced once per step change through
-                    // the system accessibility announcement above. Keeping it
-                    // out of the traversal tree prevents TalkBack from reading
-                    // the same text again when focus moves.
                     Text(
-                        text = instruction,
+                            text = instruction.replace(Regex("""\b(Tòa|tòa) ([A-Z])\b"""), "$1\u00a0$2"),
                         style = MaterialTheme.typography.headlineLarge.copy(
-                            fontSize = 36.sp,
-                            lineHeight = 44.sp,
+                            fontSize = if (showStepControls) 26.sp else 30.sp,
+                            lineHeight = if (showStepControls) 34.sp else 40.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                         color = palette.Text,
@@ -393,65 +465,70 @@ fun StepGuidanceScreen(
                             modifier = Modifier.clearAndSetSemantics { },
                         )
                     }
-
-                    if (stepIdx == steps.lastIndex) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.final_step_message),
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                            ),
-                            color = palette.Accent,
-                            textAlign = TextAlign.Center,
-                            // Already included in the instruction summary.
-                            modifier = Modifier.clearAndSetSemantics { },
-                        )
-                    }
-
-                    Spacer(Modifier.height(24.dp))
-
-                    // Landmark Card ("Mốc nhận diện")
-                    if (landmarkText.isNotBlank()) {
-                        LandmarkCard(
-                            landmarkText = landmarkText,
-                            // Included in the step announcement instead.
-                            modifier = Modifier.clearAndSetSemantics { },
-                        )
-                    }
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            }
         }
 
-        // TalkBack-only explicit controls plus mode-specific navigation hint.
+        // Balanced 3-button guidance controls (2-over-1: Previous/Next above full-width Repeat).
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp),
+                .padding(top = 8.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (isAccessibilityActive) {
-                // Next is composed first and aligned to the visual end, so it
-                // is the first accessibility control while Previous remains on
-                // the left visually.
-                Box(modifier = Modifier.fillMaxWidth()) {
+            // Explain why completion is unavailable when the final step lacks
+            // an arrival cue. This is a static node, not a live region, so it
+            // is only read when the user reaches it and is not repeated on
+            // recomposition.
+            if (isLastStep && !currentStep.isArrivalCue) {
+                Text(
+                    text = stringResource(R.string.guidance_missing_arrival_cue),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                    color = palette.Accent,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+
+            if (pausedMessage != null) {
+                if (blockage?.phase == BlockagePhase.CONFIRM_LOCATION) {
+                    VoiceNavButton(text = stringResource(R.string.guidance_block_confirm), onClick = onConfirmLocation)
+                }
+                VoiceNavButton(text = stringResource(R.string.guidance_block_undo), onClick = onUndoReport, isPrimary = false)
+            } else {
+                // Next is placed in an explicit traversal group with a lower
+                // traversalIndex than Previous so Android TalkBack's geometry
+                // sorter always focuses Next first even though Previous sits on
+                // the visual left. Previous stays disabled on Step 1.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { isTraversalGroup = true },
+                ) {
                     VoiceNavButton(
-                        text = if (isLastStep) {
+                        text = if (canCompleteJourney) {
                             stringResource(R.string.guidance_complete_action)
                         } else {
                             stringResource(R.string.guidance_next_action)
                         },
                         onClick = { handleForwardAction() },
+                        enabled = canCompleteJourney || safeIndex < steps.lastIndex,
                         isPrimary = true,
+                            maxLines = if (canCompleteJourney) 1 else Int.MAX_VALUE,
                         height = 60.dp,
                         modifier = Modifier
+                                .initialAction(isActive && (canCompleteJourney || safeIndex < steps.lastIndex))
                             .align(Alignment.CenterEnd)
                             .fillMaxWidth(0.5f)
                             .padding(start = 6.dp)
                             .semantics {
-                                customActions = nextActionCustomActions
+                                traversalIndex = -1f
                             },
                     )
                     VoiceNavButton(
@@ -463,25 +540,39 @@ fun StepGuidanceScreen(
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .fillMaxWidth(0.5f)
-                            .padding(end = 6.dp),
+                            .padding(end = 6.dp)
+                            .semantics {
+                                traversalIndex = 0f
+                            },
                     )
                 }
-            }
 
-            Text(
-                text = stringResource(
-                    when {
-                        isTouchExplorationEnabled -> R.string.talkback_navigation_hint
-                        isAccessibilityActive -> R.string.accessibility_navigation_hint
-                        else -> R.string.swipe_navigation_hint
+                VoiceNavButton(
+                    text = stringResource(R.string.guidance_repeat_button),
+                    onClick = {
+                        includeChangeNotice = false
+                        replay++
                     },
-                ),
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 13.sp,
-                ),
-                color = palette.Muted,
-                textAlign = TextAlign.Center,
-            )
+                    isPrimary = false,
+                    height = 56.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (blockage != null) VoiceNavButton(
+                    text = stringResource(R.string.guidance_block_undo), onClick = onUndoReport, isPrimary = false,
+                )
+            }
+        }
+
+            if (guidancePaneVisible) {
+                Box(
+                    modifier = Modifier
+                        .size(1.dp)
+                        .clearAndSetSemantics {
+                            liveRegion = LiveRegionMode.Assertive
+                            text = vietnameseSpokenText(liveText)
+                        },
+                )
+            }
         }
     }
 
@@ -525,7 +616,7 @@ fun StepGuidanceScreen(
                 )
             },
             containerColor = palette.Surface,
-            shape = RoundedCornerShape(14.dp),
+            shape = MaterialTheme.shapes.large,
         )
     }
 }
@@ -547,7 +638,10 @@ private fun GuidanceUnavailableScreen(
         modifier = modifier
             .fillMaxSize()
             .background(palette.Background)
-            .semantics { paneTitle = paneTitleText }
+            .semantics {
+                paneTitle = paneTitleText
+                isTraversalGroup = true
+            }
             .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -593,6 +687,71 @@ private fun GuidanceUnavailableScreen(
             onClick = onBack,
             isPrimary = true,
         )
+    }
+}
+
+/**
+ * The screen has no build-controlled test-mode flag; production call sites use
+ * the safe defaults and therefore hide all distances, including synthetic ones.
+ * A controlled test can only pass when both step and total distances are valid.
+ */
+internal fun shouldShowStepDistance(distanceM: Double, provenance: String): Boolean {
+    return shouldShowStepDistance(
+        distanceM = distanceM,
+        provenance = provenance,
+        totalDistanceM = 0.0,
+        controlledTestMode = false,
+    )
+}
+
+/**
+ * N4 policy for an explicitly controlled test harness. No application/build
+ * configuration currently enables this path, so production and release screens
+ * always omit distance, including when synthetic data is accidentally loaded.
+ */
+internal fun shouldShowStepDistance(
+    distanceM: Double,
+    provenance: String,
+    totalDistanceM: Double,
+    controlledTestMode: Boolean,
+): Boolean {
+    if (!controlledTestMode || !provenance.equals("synthetic", ignoreCase = true)) return false
+    return distanceM.isFinite() &&
+        distanceM >= 1.0 &&
+        totalDistanceM.isFinite() &&
+        totalDistanceM > 0.0
+}
+
+internal fun vietnameseCardinal(number: Int): String {
+    if (number <= 0) return number.toString()
+    val units = arrayOf("", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín")
+    if (number < 10) return units[number]
+    if (number == 10) return "mười"
+    if (number < 20) {
+        val ones = number % 10
+        return if (ones == 5) "mười lăm" else "mười ${units[ones]}"
+    }
+    if (number < 100) {
+        val tens = number / 10
+        val ones = number % 10
+        return when (ones) {
+            0 -> "${units[tens]} mươi"
+            1 -> "${units[tens]} mươi mốt"
+            4 -> "${units[tens]} mươi tư"
+            5 -> "${units[tens]} mươi lăm"
+            else -> "${units[tens]} mươi ${units[ones]}"
+        }
+    }
+    return number.toString()
+}
+
+/**
+ * Wraps spoken accessibility text with an explicit vi-VN LocaleSpan so TalkBack
+ * locks the TTS voice to Vietnamese instead of auto-switching to English.
+ */
+internal fun vietnameseSpokenText(text: String): AnnotatedString = buildAnnotatedString {
+    withStyle(SpanStyle(localeList = VietnameseLocaleList)) {
+        append(text)
     }
 }
 

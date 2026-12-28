@@ -1,8 +1,27 @@
 package com.hcmus.campusnav.state
 
+import com.hcmus.campusnav.navigation.DestinationAvailability
 import com.hcmus.campusnav.navigation.PoiSummary
 import com.hcmus.campusnav.navigation.RouteResultDto
 import com.hcmus.campusnav.navigation.RouteStepDto
+
+enum class BlockagePhase { SEARCHING, CONFIRM_LOCATION, GUIDING, NO_ROUTE, ERROR }
+
+data class BlockageReport(
+    val phase: BlockagePhase,
+    val landmarkName: String,
+    val reportedEdgeId: String,
+    val previousRoute: RouteResultDto,
+    val previousProgress: Int,
+    val requestId: Long,
+    val locationConfirmed: Boolean = false,
+)
+
+// Count physical traversals, including a repeated edge reached again after a detour.
+// Adjacent instructions carrying the same edge ID describe one traversal.
+internal fun List<RouteStepDto>.edgeStarts(): List<Int> = indices.filter { i ->
+    this[i].edgeId != null && this[i].edgeId != getOrNull(i - 1)?.edgeId
+}
 
 enum class JourneyMode {
     ACCESSIBILITY,
@@ -39,11 +58,36 @@ data class JourneyState(
     val originId: String? = null,
     val destinationId: String? = null,
     val route: RouteResultDto? = null,
+    val routeStatus: String? = null,
     val currentStepIndex: Int = 0,
+    val progressStepIndex: Int = 0,
+    val nodeNames: Map<String, String> = emptyMap(),
+    val blockedEdgeIds: Set<String> = emptySet(),
+    val blockage: BlockageReport? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val journeyId: String? = null,
+    val dataSha256: String = "",
+    val destinationAvailability: Map<String, DestinationAvailability> = emptyMap(),
+    val destinationAvailabilityOriginId: String? = null,
+    val isLoadingDestinationAvailability: Boolean = false,
+    val resumeScreen: JourneyResumeScreen = JourneyResumeScreen.CONFIRMATION,
+    val restoredJourney: Boolean = false,
+    val persistenceNotice: String? = null,
 ) {
+    val guidancePaused: Boolean
+        get() = blockage != null && blockage.phase != BlockagePhase.GUIDING
+
+    val activeEdgeIndex: Int?
+        get() {
+            val path = route ?: return null
+            val step = path.steps.getOrNull(progressStepIndex) ?: return null
+            if (step.action == "arrival" || (step.isArrivalCue && step.edgeId == null)) return null
+            if (step.isOrientationAnchor) return 0.takeIf { path.edgeIds.isNotEmpty() }
+            val index = path.steps.edgeStarts().indexOfLast { it <= progressStepIndex }
+            return index.takeIf { step.edgeId != null && path.edgeIds.getOrNull(it) == step.edgeId }
+        }
+
     val currentStep: RouteStepDto?
         get() = route?.steps?.getOrNull(currentStepIndex)
 
@@ -94,6 +138,9 @@ data class JourneyState(
         get() {
             val route = route ?: return false
             return route.ok &&
+                originId != null &&
+                destinationId != null &&
+                originId != destinationId &&
                 route.originId == originId &&
                 route.destinationId == destinationId &&
                 route.steps.isNotEmpty() &&
@@ -116,7 +163,30 @@ data class JourneyState(
         }
 
     val canStartGuidance: Boolean
-        get() = routeReadiness == RouteReadiness.READY
+        get() = !guidancePaused && routeReadiness == RouteReadiness.READY
+
+    val currentOriginDestinationAvailability: Map<String, DestinationAvailability>
+        get() {
+            val currentOrigin = originId ?: return emptyMap()
+            val owner = destinationAvailabilityOriginId
+            return if (owner == null || owner == currentOrigin) {
+                destinationAvailability
+            } else {
+                emptyMap()
+            }
+        }
+
+    fun destinationAvailabilityFor(destinationId: String): DestinationAvailability? =
+        currentOriginDestinationAvailability[destinationId]
+
+    val isNoRouteAvailable: Boolean
+        get() = routeReadiness == RouteReadiness.FAILED && routeStatus == "NO_ROUTE"
+
+    val hasMatchingEndpointsForRoute: Boolean
+        get() = originPoi != null &&
+            destinationPoi != null &&
+            originId != destinationId &&
+            hasUsableRoute
 
     /**
      * The single predicate used by the UI's route-calculation effect.
@@ -150,10 +220,17 @@ data class JourneyState(
             originId = destinationId,
             destinationId = originId,
             route = null,
+            routeStatus = null,
             currentStepIndex = 0,
+            progressStepIndex = 0,
+            blockage = null,
+            blockedEdgeIds = emptySet(),
             errorMessage = null,
             isLoading = false,
             journeyId = null,
+            destinationAvailability = emptyMap(),
+            destinationAvailabilityOriginId = null,
+            isLoadingDestinationAvailability = false,
         )
     }
 }

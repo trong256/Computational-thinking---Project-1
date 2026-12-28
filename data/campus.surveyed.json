@@ -1,0 +1,2342 @@
+{
+  "metadata": {
+    "dataset_status": "ACTIVE_SURVEYED_FOUNDATION",
+    "navigation_enabled": true,
+    "topological_routing_enabled": true,
+    "metric_routing_enabled": false,
+    "synthetic": false,
+    "provenance": "surveyed",
+    "dataset_identifier": "VoiceNavigator-Campus-Surveyed-v1.0.0",
+    "version": "1.0.0",
+    "updated_at": "2026-11-17T09:30:00Z",
+    "campus_name_vi": "Trường Đại học Khoa học Tự nhiên - ĐHQG-HCM, Cơ sở 1",
+    "campus_address_vi": "227 Nguyễn Văn Cừ, Phường 4, Quận 5, TP. Hồ Chí Minh",
+    "source_materials": [
+      "D:/Trong/2. My project/0. Project 1/docs/map-survey/campus-survey.xlsx",
+      "D:/Trong/2. My project/0. Project 1/docs/map-survey/Đỉnh/",
+      "D:/Trong/2. My project/0. Project 1/docs/map-survey/Cạnh_chụp theo hướng di chuyển/"
+    ],
+    "user_confirmed_corrections": [
+      "Đỉnh 8 is confirmed as Tòa A, not Tòa B. MD5 6d4ec5c6b583041a8a2969220a520e82 identical to Cạnh/19. Corroborated by Cạnh/20.",
+      "2026-11-26: N09 is confirmed as the right-hand planter corner (Góc bồn cây bên tay phải). The duplicate Excel Nodes Row 19 N09 (Rìa vỉa hè giảng đường 1) is not a separate node; artificial N18 is removed. Its photo (8.đỉnh / 8.đinh) is attached to edge E10 (N09_N13) as route evidence toward Hành lang A.",
+      "2026-11-26: Owner confirmed N07 (Cột cờ) connectivity: bidirectional connections to N10 and N13 only (E21-E24, NEEDS_SURVEY). Legacy Excel edges E19 (N08->N07) and E20 (N09->N07) are REJECTED because diagonal N07-N08/N09 paths lack suitable support points for blind-user navigation.",
+      "2026-11-26: Owner corrected N17 identity — it is an intermediate waypoint on the LEFT N06-N09 path, not the Lecture Hall 1 entrance. Added N18 as the actual Lecture Hall 1 entrance node (owner-confirmed, PREVIEW_ONLY). Split left path into E18 (N06->N17) and E07 (N17->N09); E08 remains the direct right path N06->N09; added E25 (N17->N18) horizontal branch. Promoted N10, N14, N16 to POIs.",
+      "2026-11-27: Owner confirmed field survey in both directions for N08–N10, N10–N07 and N07–N13. Hide N14–N16 from endpoint selection.",
+      "2026-11-27: Tất cả đường đỏ trên sơ đồ là đường hai chiều đã khảo sát. N18 là Giảng đường 1; N17 là điểm trung gian trên lối qua khe bồn cây.",
+      "N18 nằm ở điểm giao giữa đường từ N17 và hành lang Giảng đường 1.",
+      "Phương án B: N18 ở cuối nhánh ngang phía Giảng đường 1. N19 là mã nội bộ cho giao điểm giữa nhánh ngang và vỉa hè."
+    ],
+    "routing_weight_model": {
+      "model_name": "topological_unit_step_count",
+      "description": "Each verified READY edge segment has unit traversal cost 1.0. Edges with status NEEDS_SURVEY or REJECTED are excluded from route optimization. Missing distances are preserved as null and never fabricated.",
+      "metric_distances_available": false
+    },
+    "branch_summary": {
+      "READY_branches": [
+        {
+          "id": "B01",
+          "name": "Cổng phụ trái (N01) -> Tòa I (N11)",
+          "edges": [
+            "E01",
+            "E02",
+            "E05",
+            "E13"
+          ]
+        },
+        {
+          "id": "B02",
+          "name": "Cổng phụ trái (N01) -> Tòa C (N12)",
+          "edges": [
+            "E01",
+            "E02",
+            "E05",
+            "E13",
+            "E14"
+          ]
+        },
+        {
+          "id": "B03",
+          "name": "Cổng phụ phải (N02) -> Tòa A (N13)",
+          "edges": [
+            "E03",
+            "E04",
+            "E08",
+            "E40",
+            "E10"
+          ]
+        },
+        {
+          "id": "B05",
+          "name": "Tòa I (N11) -> Tòa C (N12)",
+          "edges": [
+            "E14"
+          ]
+        },
+        {
+          "id": "B10",
+          "name": "Tòa B ↔ Cột cờ ↔ Tòa A",
+          "edges": [
+            "E21",
+            "E22",
+            "E23",
+            "E24"
+          ]
+        },
+        {
+          "id": "N08-N10",
+          "name": "Cuối bồn cây trái ↔ Tòa B",
+          "edges": [
+            "E09",
+            "E26"
+          ]
+        },
+        {
+          "id": "B04",
+          "name": "Lối qua khe bồn cây đến Giảng đường 1, hai chiều",
+          "edges": [
+            "E18",
+            "E07",
+            "E25",
+            "E33",
+            "E38",
+            "E39",
+            "E42",
+            "E43"
+          ]
+        }
+      ],
+      "PREVIEW_ONLY_locations": [],
+      "NEEDS_SURVEY_branches": [
+        "B06 (Tòa B hành lang ATM)",
+        "B07 (Tòa B đường ngoài)",
+        "B08 (Tòa C-F sang B-F)"
+      ],
+      "REJECTED_branches": [
+        "B09 (Tòa F -> Tòa E qua 9 bậc thang đỏ)",
+        "B10-legacy (N08->N07 and N09->N07 rejected per owner connectivity decision)"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "N01",
+      "name_vi": "Cổng phụ trái",
+      "aliases": [
+        "cổng phụ trái",
+        "cổng bên trái"
+      ],
+      "zone": "Khu vực cổng phụ",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại Cổng phụ trái, quay mặt vào trong khuôn viên trường.",
+      "arrival_cue": "Bạn đã đến Cổng phụ trái, nhận biết bằng trụ cổng trắng và thanh chắn tự động.",
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 7,
+        "category": "lối_vào",
+        "landmark_vi": "Bức tường của cổng phụ trái, trụ cổng trắng",
+        "photo_ref_excel": "2.đỉnh",
+        "photo_file_disk": "Đỉnh/2. Mốc cửa phụ trái.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "collision_resolved": "Resolved collision with template mock N01 (Row 3, Cổng chính)."
+      }
+    },
+    {
+      "id": "N02",
+      "name_vi": "Cổng phụ phải",
+      "aliases": [
+        "cổng phụ phải",
+        "cổng bên phải"
+      ],
+      "zone": "Khu vực cổng phụ",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại Cổng phụ phải, quay mặt vào trong khuôn viên trường.",
+      "arrival_cue": "Bạn đã đến Cổng phụ phải, nhận biết bằng trụ cổng trắng có đèn cầu và gờ tường.",
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 6,
+        "category": "lối_vào",
+        "landmark_vi": "Bức tường của cổng phụ phải, trụ cổng trắng có đèn cầu",
+        "photo_ref_excel": "1.đỉnh",
+        "photo_file_disk": "Đỉnh/1. Mốc cửa phụ phải.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "collision_resolved": "Resolved collision with template mock N02 (Row 4, Ngã ba NDH)."
+      }
+    },
+    {
+      "id": "N03",
+      "name_vi": "Vỉa hè trái",
+      "aliases": [
+        "vỉa hè cổng phụ trái",
+        "ngã rẽ cổng phụ trái"
+      ],
+      "zone": "Khu vực cổng phụ",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 9,
+        "category": "giao_lộ",
+        "landmark_vi": "Mốc vỉa hè cổng phụ trái, ghế đá; bảng thông báo hội nghị không dùng làm mốc cố định",
+        "photo_ref_excel": "4.đỉnh",
+        "photo_file_disk": "Đỉnh/4. Mốc nối giữa toà I và cửa phụ trái.HEIC",
+        "photo_duplicate_pair": "PAIR_1 (Identical to Cạnh/3. Đường đi cổng phụ bên trái.HEIC)",
+        "status": "VISUALLY_OBSERVED",
+        "collision_resolved": "Resolved collision with template mock N03 (Row 5, Sảnh Tòa A1).",
+        "correction_note": "2026-11-26: Left-side sidewalk is the cane landmark; conference notice board is temporary/unreliable."
+      }
+    },
+    {
+      "id": "N04",
+      "name_vi": "Đầu bồn cây trái",
+      "aliases": [
+        "bồn cây tòa i",
+        "ngã ba trước tòa i"
+      ],
+      "zone": "Khu vực Tòa I",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 8,
+        "category": "giao_lộ",
+        "landmark_vi": "Bồn cây phân chia làn đường hành lang và đường ngoài Tòa I",
+        "photo_ref_excel": "3.đỉnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo reference in Excel (3.đỉnh missing on disk)."
+      }
+    },
+    {
+      "id": "N05",
+      "name_vi": "Vỉa hè phải",
+      "aliases": [
+        "vỉa hè cổng phụ phải",
+        "lối đi vỉa hè cổng phụ phải"
+      ],
+      "zone": "Khu vực cổng phụ",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 11,
+        "category": "giao_lộ",
+        "landmark_vi": "Vỉa hè cổng phụ phải, vỉa hè bên phải dùng gậy dò đường",
+        "photo_ref_excel": "12.đỉnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo reference in Excel (12.đỉnh missing on disk).",
+        "correction_note": "2026-11-26: Right-side sidewalk landmark, analogous to N03."
+      }
+    },
+    {
+      "id": "N06",
+      "name_vi": "Đầu bồn cây phải",
+      "aliases": [
+        "bồn cây giảng đường 1",
+        "ngã ba giảng đường 1"
+      ],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 10,
+        "category": "giao_lộ",
+        "landmark_vi": "Bồn cây phân chia vỉa hè GD1 và đường đi ngoài GD1",
+        "photo_ref_excel": "12.đỉnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo reference in Excel (12.đỉnh missing on disk)."
+      }
+    },
+    {
+      "id": "N07",
+      "name_vi": "Cột cờ",
+      "aliases": [
+        "cột cờ",
+        "sân cột cờ"
+      ],
+      "zone": "Khu vực sân trung tâm",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "PREVIEW_ONLY",
+      "metadata": {
+        "excel_row": 12,
+        "category": "giao_lộ",
+        "landmark_vi": "Trụ cột cờ bằng thép trên bệ tròn trung tâm sân trường",
+        "photo_ref_excel": "5.đỉnh",
+        "photo_file_disk": "Đỉnh/5. Cột cờ và hai mốc nối giữa cột cờ với toà I và giảng đường 1.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "topological_role": "Bidirectional surveyed connector between Tòa B and Tòa A.",
+        "correction_note": "2026-11-26 owner confirmation: N07 connects bidirectionally to N10 and N13 only. N07-N08 and N07-N09 connections are excluded."
+      }
+    },
+    {
+      "id": "N08",
+      "name_vi": "Cuối bồn cây trái",
+      "aliases": [
+        "góc bồn cây tòa i bên tay trái",
+        "bồn cây tòa i",
+        "ngã ba tòa i"
+      ],
+      "zone": "Khu vực Tòa I",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 14,
+        "category": "giao_lộ",
+        "landmark_vi": "Góc bồn cây Tòa I bên tay trái, dọc theo dãy bồn cây dài bên Tòa I",
+        "photo_ref_excel": "5.đỉnh",
+        "photo_file_disk": "Đỉnh/5. Cột cờ và hai mốc nối giữa cột cờ với toà I và giảng đường 1.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N08 is the left-side planter near Building I. Removed distant flagpole references from name and landmark."
+      }
+    },
+    {
+      "id": "N09",
+      "name_vi": "Cuối bồn cây phải",
+      "aliases": [
+        "bồn cây gd1 gần cột cờ",
+        "góc bồn cây bên tay phải",
+        "ngã ba gd1 cột cờ"
+      ],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 13,
+        "category": "giao_lộ",
+        "landmark_vi": "Bồn cây Giảng đường 1 gần cột cờ nối Tòa A và cột cờ",
+        "photo_ref_excel": "5.đỉnh",
+        "photo_file_disk": "Đỉnh/5. Cột cờ và hai mốc nối giữa cột cờ với toà I và giảng đường 1.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "Excel Nodes Row 13 N09 is the right-hand planter corner of Giảng đường 1. The duplicate Row 19 N09 (Rìa vỉa hè giảng đường 1 / 8.đinh) is not a separate node; its photo evidence is attached to edge E10 (N09->N13)."
+      }
+    },
+    {
+      "id": "N10",
+      "name_vi": "Tòa B",
+      "aliases": [
+        "bồn cây trước tòa b",
+        "lối vào tòa b"
+      ],
+      "zone": "Khu vực Tòa B",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đứng tại bồn cây trước Tòa B. Có chậu cây chắn phía trước khi bạn quay mặt vào tường tòa nhà.",
+      "arrival_cue": "Bạn đã đến bồn cây có gờ cao trước Tòa B. Hành lang cao hơn mặt sân.",
+      "surveyed_at": "2026-11-12",
+      "status": "NEEDS_SURVEY",
+      "metadata": {
+        "excel_row": 15,
+        "category": "giao_lộ",
+        "landmark_vi": "Bồn cây Tòa B gần cột cờ, ngã ba rẽ vào hành lang hoặc đường ngoài Tòa B",
+        "photo_ref_excel": "6.đỉnh",
+        "photo_file_disk": "Đỉnh/6. Mốc nối giữa toà I, toad B và cột cờ.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N10 is the planter immediately in front of Building B and a selectable POI."
+      }
+    },
+    {
+      "id": "N11",
+      "name_vi": "Tòa I",
+      "aliases": [
+        "lối vào tòa i gần tòa c",
+        "sảnh tòa i",
+        "tòa i"
+      ],
+      "zone": "Khu vực Tòa I",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại cửa vào Tòa I, quay mặt ra khoảng sân và bậc thang đối diện.",
+      "arrival_cue": "Bạn đã đến cửa vào Tòa I, nhận biết bằng dãy ghế đá và hành lang phía trước.",
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 16,
+        "category": "tòa_nhà",
+        "landmark_vi": "Ghế đá Tòa I và hành lang, bậc thang Tòa C",
+        "photo_ref_excel": "7a.đỉnh",
+        "photo_file_disk": "Đỉnh/7a. Mốc nôi giữa toà C và toà I.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N11 is the Building I entrance."
+      }
+    },
+    {
+      "id": "N12",
+      "name_vi": "Tòa C",
+      "aliases": [
+        "lối vào tòa c",
+        "sảnh tòa c",
+        "tòa c"
+      ],
+      "zone": "Khu vực Tòa C",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng tại bậc thang trước sảnh Tòa C.",
+      "arrival_cue": "Bạn đã đến cửa hành lang Tòa C, bậc thang lên sảnh nằm ngay phía trước.",
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 17,
+        "category": "tòa_nhà",
+        "landmark_vi": "Bậc thang sảnh Tòa C",
+        "photo_ref_excel": "7.đỉnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo 7.đỉnh in Excel; corroborated by 7a.đỉnh and Cạnh/11.",
+        "correction_note": "2026-11-26: Owner confirmed N12 is the Hallway C entrance, opposite N11."
+      }
+    },
+    {
+      "id": "N13",
+      "name_vi": "Tòa A",
+      "aliases": [
+        "lối vào tòa a",
+        "hành lang tòa a",
+        "sảnh tòa a",
+        "tòa a"
+      ],
+      "zone": "Khu vực Tòa A",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng sau hành lang Tòa A, cạnh hàng cột chắn kim loại và bãi xe.",
+      "arrival_cue": "Bạn đã đến lối vào hành lang mái vòm Tòa A, có hàng cột chắn kim loại cạnh bãi xe.",
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 18,
+        "category": "tòa_nhà",
+        "landmark_vi": "Lối vào hành lang Tòa A. Hàng cột chắn inox bên phải N13, chạy thẳng xuống tầm N09, dùng làm mốc dò đường bằng gậy, không phải node độc lập.",
+        "photo_ref_excel": "8.đỉnh",
+        "photo_file_disk": "Đỉnh/8. Mốc nối giữa giảng đường 1 và toà B.HEIC",
+        "photo_duplicate_pair": "PAIR_2 (Identical to Cạnh/19.Đường đi đến toà A khi xuất phát từ giảng đường 1.HEIC)",
+        "status": "USER_CONFIRMED",
+        "confirmed_correction": "Surveyor filename 8.đỉnh mistakenly wrote toà B; destination formally user-confirmed as TÒA A. Corroborated by Cạnh/19, Cạnh/20 (Hành lang Tòa A), and Photos observation notes.",
+        "topological_role": "TOPOLOGICAL_SINK (Incoming path from N09; zero outgoing paths surveyed)",
+        "correction_note": "2026-11-26: Owner confirmed bollard row is a tactile landmark to the right of N13, not a separate node."
+      }
+    },
+    {
+      "id": "N14",
+      "name_vi": "Giao Tòa B và Tòa F",
+      "aliases": [
+        "giao tòa b và f",
+        "ngã ba b f",
+        "điểm nối b f"
+      ],
+      "zone": "Khu vực Tòa B-F",
+      "is_poi": false,
+      "orientation_anchor": "Bạn đứng tại điểm giao Tòa B và Tòa F trong hành lang Tòa F. Nơi đây nối thẳng hành lang Tòa B hoặc đường ngoài rẽ trái vào.",
+      "arrival_cue": "Điểm giao Tòa B và Tòa F trong hành lang, tường gạch và cột tròn.",
+      "surveyed_at": "2026-11-12",
+      "status": "NEEDS_SURVEY",
+      "metadata": {
+        "excel_row": 20,
+        "category": "tòa_nhà",
+        "landmark_vi": "Tường gạch, vỉa hè và cột tròn tại điểm giao Tòa B và Tòa F, bình cứu hỏa đỏ",
+        "photo_ref_excel": "10.đỉnh, 10c.đỉnh",
+        "photo_file_disk": "Đỉnh/10. Mốc nối giữa toà B và F.HEIC",
+        "photo_duplicate_pair": "PAIR_3 (Identical to Cạnh/21. hành lang toà F và cũng là điểm giao toà B và F.HEIC)",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N14 POI identity."
+      }
+    },
+    {
+      "id": "N15",
+      "name_vi": "Giao Tòa F và Tòa E",
+      "aliases": [
+        "giao tòa f và e",
+        "cầu thang tòa e",
+        "lối lên tòa e"
+      ],
+      "zone": "Khu vực Tòa E-F",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "REJECTED",
+      "metadata": {
+        "excel_row": 21,
+        "category": "tòa_nhà",
+        "landmark_vi": "Cầu thang 9 bậc đá mài đỏ dẫn lên sảnh Tòa E, tay vịn ống kim loại trắng",
+        "photo_ref_excel": "11.đỉnh",
+        "photo_file_disk": "Đỉnh/11. Mốc nối giữa toà F và E.HEIC",
+        "photo_duplicate_pair": "PAIR_4 (Identical to Cạnh/23. Toà E khi xuất phát tại điểm giao toà E và toà F.HEIC)",
+        "status": "VISUALLY_OBSERVED",
+        "accessibility_barrier": "Flight of 9 red terrazzo steps. Strictly WHEELCHAIR INACCESSIBLE. No ramp or lift present.",
+        "topological_role": "TOPOLOGICAL_SINK (Incoming path from N14; zero outgoing paths surveyed)"
+      }
+    },
+    {
+      "id": "N16",
+      "name_vi": "Giao Tòa C và Tòa F",
+      "aliases": [
+        "giao tòa c và f",
+        "ngã ba c f",
+        "điểm nối c f"
+      ],
+      "zone": "Khu vực Tòa C-F",
+      "is_poi": false,
+      "orientation_anchor": "Bạn đang đứng tại điểm giao Tòa C và Tòa F, trong hành lang Tòa F. Khi đi từ Tòa C, hai cột trụ bê tông nằm hai bên.",
+      "arrival_cue": "Hai cột trụ bê tông hai bên hành lang, điểm giao Tòa C và Tòa F.",
+      "surveyed_at": "2026-11-12",
+      "status": "NEEDS_SURVEY",
+      "metadata": {
+        "excel_row": 22,
+        "category": "tòa_nhà",
+        "landmark_vi": "Điểm giao Tòa C và Tòa F; hai cột trụ bê tông hai bên khi đi từ Tòa C",
+        "photo_ref_excel": "14.cạnh",
+        "photo_file_disk": "Cạnh/14 hành lang nối toà C và toà F.HEIC",
+        "status": "VISUALLY_OBSERVED",
+        "correction_note": "2026-11-26: Owner confirmed N16 POI identity and two-pillar landmark."
+      }
+    },
+    {
+      "id": "N17",
+      "name_vi": "Lối vào Giảng đường 1 qua khe bồn cây",
+      "aliases": [
+        "khe giữa hai bồn cây giảng đường 1",
+        "nhánh trái giảng đường 1",
+        "điểm rẽ ngang gd1"
+      ],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": 23,
+        "category": "lối_vào",
+        "landmark_vi": "Khe giữa hai đoạn bồn cây trên đường trái Giảng đường 1; từ đây nhánh ngang sang phải dẫn đến cửa Giảng đường 1.",
+        "photo_ref_excel": "8a.cạnh",
+        "photo_file_disk": null,
+        "status": "NEEDS_FIELD_VERIFICATION",
+        "notes": "Ghost photo 8a.cạnh in Excel; verified topologically as secondary entrance to GD1.",
+        "topological_role": "Điểm trung gian trên lối đến điểm giao với hành lang Giảng đường 1.",
+        "correction_note": "2026-11-26: Owner corrected N17 identity. N17 is an intermediate point on the LEFT parallel path between N06 and N09, NOT the Lecture Hall 1 entrance. It is recognized by the gap separating two planter sections."
+      }
+    },
+    {
+      "id": "N18",
+      "name_vi": "Giảng đường 1",
+      "aliases": [
+        "giảng đường một",
+        "lối vào giảng đường 1",
+        "gd1"
+      ],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": true,
+      "orientation_anchor": "Bạn đang đứng ngay trước cửa Giảng đường 1, cuối lối đi ngang nối ra vỉa hè.",
+      "arrival_cue": "Bạn đã đến cuối lối đi ngang, ngay trước cửa tòa nhà Giảng đường 1.",
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "excel_row": null,
+        "category": "điểm_đến",
+        "landmark_vi": "Cuối lối ngang, phía tòa nhà Giảng đường 1.",
+        "photo_ref_excel": "8a.cạnh",
+        "photo_file_disk": null,
+        "status": "OWNER_CONFIRMED",
+        "notes": "N18 là đích hiển thị Giảng đường 1.",
+        "provenance": "project_owner_location_confirmation_2026_11_27"
+      }
+    },
+    {
+      "id": "N19",
+      "name_vi": "Giao lối ngang và vỉa hè Giảng đường 1",
+      "aliases": [],
+      "zone": "Khu vực Giảng đường 1",
+      "is_poi": false,
+      "orientation_anchor": null,
+      "arrival_cue": null,
+      "surveyed_at": "2026-11-12",
+      "status": "READY",
+      "metadata": {
+        "topological_role": "Mốc rẽ nội bộ theo phương án B."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E01",
+      "from_id": "N01",
+      "to_id": "N03",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "bồn cây và vỉa hè bên trái"
+        }
+      ],
+      "accessibility_note": "Vỉa hè có gờ bê tông cao khoảng 15 đến 20 xăng ti mét.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B01,B02",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ cổng, đi thẳng men theo bồn cây bên trái. Qua hết bồn, tiếp tục đi thẳng theo mép vỉa hè bên trái đến hết vỉa hè.",
+        "walking_landmark_vi": "mép vỉa hè bên trái"
+      }
+    },
+    {
+      "id": "E02",
+      "from_id": "N03",
+      "to_id": "N04",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè bên trái, qua khoảng sân tới đầu dãy bồn cây phía trước"
+        }
+      ],
+      "accessibility_note": "Sân phẳng, chú ý xe máy qua lại.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B01,B02",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ chỗ hết vỉa hè bên trái, dựa vào mép vỉa hè đi thẳng băng qua lòng đường. Dừng tại đầu dãy bồn cây dài có gờ xây cao trước mặt.",
+        "walking_landmark_vi": "vỉa hè bên trái"
+      }
+    },
+    {
+      "id": "E03",
+      "from_id": "N02",
+      "to_id": "N05",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè bên phải"
+        }
+      ],
+      "accessibility_note": "Vỉa hè bên phải có gờ bó bê tông.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B03",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ cổng, đi thẳng vào sân trường, men theo mép vỉa hè bên phải đến hết vỉa hè.",
+        "walking_landmark_vi": "vỉa hè bên phải"
+      }
+    },
+    {
+      "id": "E04",
+      "from_id": "N05",
+      "to_id": "N06",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè bên phải, qua khoảng sân tới đầu dãy bồn cây phía trước"
+        }
+      ],
+      "accessibility_note": "Sân rộng, chú ý xe máy qua lại.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B03",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ chỗ hết vỉa hè bên phải, dựa vào mép vỉa hè đi thẳng băng qua lòng đường. Dừng tại đầu dãy bồn cây có gờ xây cao phía giảng đường.",
+        "walking_landmark_vi": "vỉa hè bên phải"
+      }
+    },
+    {
+      "id": "E05",
+      "from_id": "N04",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "dãy bồn cây dài bên trái cho đến hết bồn cây"
+        }
+      ],
+      "accessibility_note": "Đường sân ngoài bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B01,B02 (flat road)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Giữ dãy bồn cây bên trái, đi thẳng men theo mép bồn cây ngoài sân đến góc cuối dãy.",
+        "walking_landmark_vi": "dãy bồn cây bên trái"
+      }
+    },
+    {
+      "id": "E06",
+      "from_id": "N04",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè bên trái sát tường tòa nhà, bồn cây ở bên phải"
+        }
+      ],
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc xe lăn.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B01,B02 (sidewalk curb)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Bước lên vỉa hè bên trái, đi thẳng trên vỉa hè sát tường đến hết dãy. Bồn cây ở bên phải.",
+        "walking_landmark_vi": "vỉa hè sát tường"
+      }
+    },
+    {
+      "id": "E07",
+      "from_id": "N17",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "dãy bồn cây bên phải từ khe hở cho đến hết bồn cây"
+        }
+      ],
+      "accessibility_note": "Đường sân ngoài bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B04-left (N17 -> N09 on left GD1 path)",
+        "photos_corroborating": [
+          "Cạnh/7. Đường đi phải.HEIC"
+        ],
+        "photo_keys_excel": [
+          "7.cạnh"
+        ],
+        "correction_note": "2026-11-26: Reassigned from direct N06->N09 to the second half of the LEFT path (N17->N09). Left path must pass through N17 per owner correction.",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ khe hở, tiếp tục đi thẳng men theo dãy bồn cây bên phải đến góc cuối dãy.",
+        "walking_landmark_vi": "khe hở"
+      }
+    },
+    {
+      "id": "E08",
+      "from_id": "N06",
+      "to_id": "N19",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè sát tường tòa nhà bên phải tới ngã rẽ lối ngang"
+        }
+      ],
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Bước lên vỉa hè bên phải, đi thẳng men theo vỉa hè sát tường bên phải. Dừng tại chỗ giao với lối ngang bên phải.",
+        "walking_landmark_vi": "chỗ giao với lối ngang"
+      }
+    },
+    {
+      "id": "E09",
+      "from_id": "N08",
+      "to_id": "N10",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "khoảng sân nhựa phẳng từ cuối dãy bồn cây sang bồn cây phía trước"
+        }
+      ],
+      "accessibility_note": "Mặt sân nhựa bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B06,B07 (Tòa B connector)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ góc cuối dãy bồn cây dài, giữ bồn cây phía sau. Đi thẳng qua sân nhựa và dừng ở bồn cây có gờ cao trước Tòa B.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân tới bồn cây trước tòa nhà trước khi đi tiếp.",
+        "walking_landmark_vi": "sân nhựa",
+        "approach_instructions_vi": {
+          "E05": "Từ góc cuối dãy bồn cây dài, giữ góc bồn phía sau. Đi thẳng qua sân nhựa và dừng ở bồn cây có gờ cao trước Tòa B.",
+          "E36": "Tại góc cuối bồn cây, bước xuống sân và rẽ trái. Giữ bồn cây phía sau, đi thẳng qua sân nhựa tới bồn cây có gờ cao trước Tòa B.",
+          "E44": "Tại góc cuối dãy bồn cây dài, rẽ trái rời mép vỉa hè. Giữ bồn cây phía sau, đi thẳng qua sân nhựa tới bồn cây có gờ cao trước Tòa B.",
+          "E46": "Tại góc cuối dãy bồn cây dài, rẽ phải giữ bồn cây phía sau. Đi thẳng qua sân nhựa và dừng ở bồn cây có gờ cao trước Tòa B."
+        },
+        "confirmed_approaches": [
+          "E05",
+          "E36",
+          "E44",
+          "E46"
+        ]
+      }
+    },
+    {
+      "id": "E10",
+      "from_id": "N09",
+      "to_id": "N13",
+      "length_m": null,
+      "action": "turn_right_90",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "hàng cột chắn kim loại, đi thẳng tới cột chắn rồi rẽ phải giữ cột bên phải đến hành lang mái vòm"
+        }
+      ],
+      "accessibility_note": "Mặt đường phẳng, chú ý xe máy đậu bên phải và cọc tiêu cảnh báo.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B03 (Tòa A destination)",
+        "photos_corroborating": [
+          "Cạnh/19.Đường đi đến toà A khi xuất phát từ giảng đường 1.HEIC",
+          "Đỉnh/8. Mốc nối giữa giảng đường 1 và toà B.HEIC"
+        ],
+        "photo_keys_excel": [
+          "19.cạnh",
+          "8.đỉnh"
+        ],
+        "correction_note": "2026-11-26: Owner confirmed bollard-row approach to N13: right turn from N09 toward bollards, then right turn keeping bollards on the right.",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi đến hàng cột chắn kim loại. Tới hàng cột, rẽ phải giữ cột bên phải đến hành lang mái vòm.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối đến hàng cột chắn trước khi đi tiếp.",
+        "walking_landmark_vi": "hàng cột chắn kim loại",
+        "approach_instructions_vi": {
+          "E40": "Từ vỉa hè, rẽ phải về hàng cột chắn kim loại. Tới hàng cột, rẽ phải giữ cột bên phải đến hành lang mái vòm.",
+          "E45": "Đi thẳng men mép vỉa hè bên phải tới hàng cột chắn kim loại. Tới hàng cột, rẽ phải giữ cột bên phải đến hành lang mái vòm."
+        },
+        "confirmed_approaches": [
+          "E45"
+        ]
+      }
+    },
+    {
+      "id": "E11",
+      "from_id": "N10",
+      "to_id": "N14",
+      "length_m": null,
+      "action": "enter_door",
+      "way_type": "corridor_wall",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Đi thẳng qua hành lang Tòa B, tường bên trái và cột tròn"
+        }
+      ],
+      "accessibility_note": "Đi thẳng trong hành lang Tòa B. Chú ý bậc tam cấp cao ~15cm tại khúc rẽ ATM.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null,
+      "metadata": {
+        "branch_assignment": "B06 (corridor ATM step ~15cm)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "correction_note": "2026-11-26: Owner confirmed alternative A — direct passage through Building B hallway."
+      }
+    },
+    {
+      "id": "E12",
+      "from_id": "N10",
+      "to_id": "N14",
+      "length_m": null,
+      "action": "bear_left",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Đi đường ngoài dọc hành lang Tòa B, gần Tòa B thì rẽ trái vào hành lang để đến N14"
+        }
+      ],
+      "accessibility_note": "Đường nhựa phẳng ngoài trờI chạy dọc Tòa B, sau đó rẽ trái vào hành lang để tránh bậc thềm trong nhà.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null,
+      "metadata": {
+        "branch_assignment": "B07 (outdoor asphalt bypass)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "correction_note": "2026-11-26: Owner confirmed alternative B — outside road alongside Hallway B, then turn LEFT into the hallway. Changed action from bear_right to bear_left."
+      }
+    },
+    {
+      "id": "E13",
+      "from_id": "N08",
+      "to_id": "N11",
+      "length_m": null,
+      "action": "turn_right_90",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè có ghế đá bên trái đến sảnh phía trước"
+        }
+      ],
+      "accessibility_note": "Tại góc cuối dãy bồn cây, dùng gậy dò mép vỉa hè.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B01,B02 (Tòa I walkway)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "correction_note": "2026-11-26: Owner confirmed turn right at N08 on left branch (or locate right-side sidewalk with cane from outer branch) to reach N11; updated action from turn_left_90 to turn_right_90.",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Bước lên vỉa hè sát góc bồn cây. Quay lưng về bồn cây, đi thẳng đến tường. Dãy ghế đá ở bên trái. Men tường đến hết và thấy trống, lối vào bên trái.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối lên vỉa hè có ghế đá trước khi đi tiếp.",
+        "walking_landmark_vi": "Dãy ghế đá ở bên trái",
+        "approach_instructions_vi": {
+          "E05": "Rẽ trái vòng qua góc bồn, bước lên vỉa hè. Quay lưng về bồn cây, đi thẳng đến tường. Dãy ghế đá ở bên trái. Men tường đến hết và thấy trống, lối vào bên trái.",
+          "E26": "Rẽ phải bước lên vỉa hè sát góc bồn cây. Quay lưng về bồn cây, đi thẳng đến tường. Dãy ghế đá ở bên trái. Men tường đến hết và thấy trống, lối vào bên trái.",
+          "E46": "Bước lên vỉa hè bên trái. Quay lưng về bồn cây, đi thẳng đến tường. Dãy ghế đá ở bên trái. Men tường đến hết và thấy trống, lối vào bên trái."
+        },
+        "confirmed_approaches": [
+          "E05",
+          "E26"
+        ]
+      }
+    },
+    {
+      "id": "E14",
+      "from_id": "N11",
+      "to_id": "N12",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "khoảng sân phẳng phía trước tới bậc thang hành lang Tòa C"
+        }
+      ],
+      "accessibility_note": "Mặt sân chuyển tiếp bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B02,B05 (Tòa I to Tòa C yard)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ cửa sảnh, giữ cửa sau lưng, bước xuống mép vỉa hè đi thẳng qua sân. Dừng ở chân bậc thang trước hành lang Tòa C.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến bậc thang trước khi đi tiếp.",
+        "confirmed_approaches": [
+          "origin"
+        ],
+        "walking_landmark_vi": "chân bậc thang",
+        "approach_instructions_vi": {
+          "E13": "Tại cửa sảnh có ghế đá, quay lưng về cửa, bước xuống vỉa hè đi thẳng qua sân. Dừng ở chân bậc thang trước hành lang Tòa C."
+        }
+      }
+    },
+    {
+      "id": "E15",
+      "from_id": "N12",
+      "to_id": "N16",
+      "length_m": null,
+      "action": "enter_door",
+      "way_type": "corridor_wall",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Dọc tường hành lang Tòa C bên trái"
+        }
+      ],
+      "accessibility_note": "Hành lang trong nhà có mái che, mặt sàn gạch men.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null,
+      "metadata": {
+        "branch_assignment": "B08 (Tòa C hallway to C-F)",
+        "photos_corroborating": [],
+        "photo_keys_excel": []
+      }
+    },
+    {
+      "id": "E16",
+      "from_id": "N16",
+      "to_id": "N14",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "corridor_wall",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Hành lang Tòa F, bồn cây tại điểm giao Tòa B và F"
+        }
+      ],
+      "accessibility_note": "Có đoạn dốc bề mặt nhám màu đỏ tại chuyển tiếp Tòa Sinh học. Xe lăn có thể di chuyển.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "NEEDS_SURVEY",
+      "unit_cost": null,
+      "metadata": {
+        "branch_assignment": "B08 (ramp at Biology)",
+        "photos_corroborating": [],
+        "photo_keys_excel": []
+      }
+    },
+    {
+      "id": "E17",
+      "from_id": "N14",
+      "to_id": "N15",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "corridor_wall",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Tường bên trái và cầu thang Tòa E bên phải"
+        }
+      ],
+      "accessibility_note": "CẦU THANG 9 BẬC ĐÁ MÀI ĐỎ. HOÀN TOÀN KHÔNG TIẾP CẬN ĐƯỢC BẰNG XE LĂN.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "REJECTED",
+      "unit_cost": null,
+      "metadata": {
+        "branch_assignment": "B09 (9 red stairs to Tòa E, inaccessible)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "status_guard_note": "2026-11-26: Kept REJECTED. Owner noted two very high steps at N15, conflicting with earlier nine-step record; no authorization to enable routing for blind pedestrians."
+      }
+    },
+    {
+      "id": "E18",
+      "from_id": "N06",
+      "to_id": "N17",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "dãy bồn cây bên phải cho tới khe hở giữa hai bồn cây"
+        }
+      ],
+      "accessibility_note": "Đường sân ngoài bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B04-left (N06 -> N17 on left GD1 path)",
+        "photos_corroborating": [
+          "Cạnh/7. Đường đi phải.HEIC"
+        ],
+        "photo_keys_excel": [
+          "7.cạnh"
+        ],
+        "correction_note": "2026-11-26: Reinterpreted as the first half of the LEFT N06-N09 path. Owner confirmed N17 lies on the left path, recognized by the gap between two planter sections.",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Giữ dãy bồn cây bên phải, đi thẳng men theo mép bồn đến khe hở giữa hai bồn cây.",
+        "walking_landmark_vi": "khe hở giữa hai bồn cây"
+      }
+    },
+    {
+      "id": "E19",
+      "from_id": "N08",
+      "to_id": "N07",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ bồn cây Tòa I thẳng tới bệ Cột cờ"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng, không bậc thềm.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "REJECTED",
+      "unit_cost": null,
+      "metadata": {
+        "branch_assignment": "B10 (to Flagpole from Tòa I)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "rejected_reason": "Owner decision 2026-11-26: N07 must NOT connect to N08. Walking diagonally between N07 and N08 lacks a suitable support point for blind-user navigation.",
+        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26"
+      }
+    },
+    {
+      "id": "E20",
+      "from_id": "N09",
+      "to_id": "N07",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "Từ bồn cây Giảng đường 1 thẳng tới bệ Cột cờ"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng, không bậc thềm.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "REJECTED",
+      "unit_cost": null,
+      "metadata": {
+        "branch_assignment": "B10 (to Flagpole from GD1)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "rejected_reason": "Owner decision 2026-11-26: N07 must NOT connect to N09. Walking diagonally between N07 and N09 lacks a suitable support point for blind-user navigation.",
+        "evidence_provenance": "project_owner_connectivity_confirmation_2026_11_26"
+      }
+    },
+    {
+      "id": "E21",
+      "from_id": "N07",
+      "to_id": "N10",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối sân phẳng từ bệ cột cờ tới bồn cây trước tòa nhà phía trước"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng.",
+      "surveyed_at": "2026-11-26",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B10 (Cột cờ -> Tòa B, owner-confirmed)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Đi vòng qua bệ cột cờ, giữ bệ phía sau và đi thẳng qua sân. Dừng tại bồn cây trước Tòa B có gờ xây cao.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến bồn cây trước khi đi tiếp.",
+        "walking_landmark_vi": "bồn cây trước Tòa B",
+        "confirmed_approaches": [
+          "E24"
+        ]
+      }
+    },
+    {
+      "id": "E22",
+      "from_id": "N10",
+      "to_id": "N07",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối sân phẳng từ bồn cây tới bệ cột cờ giữa sân"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng.",
+      "surveyed_at": "2026-11-26",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B10 (Tòa B -> Cột cờ, owner-confirmed)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ bồn cây trước Tòa B, quay mặt vào tường rồi rẽ phải. Đi thẳng qua sân và dừng tại bệ cột cờ hình tròn giữa sân.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến bệ cột cờ trước khi đi tiếp.",
+        "walking_landmark_vi": "bệ cột cờ",
+        "approach_instructions_vi": {
+          "origin": "Từ bồn cây trước Tòa B, quay mặt vào tường rồi rẽ phải. Đi thẳng qua sân và dừng tại bệ cột cờ hình tròn giữa sân."
+        },
+        "confirmed_approaches": [
+          "origin"
+        ]
+      }
+    },
+    {
+      "id": "E23",
+      "from_id": "N07",
+      "to_id": "N13",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối sân phẳng từ bệ cột cờ tới hàng cột hành lang phía trước"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng.",
+      "surveyed_at": "2026-11-26",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B10 (Cột cờ -> Tòa A, owner-confirmed)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Đi vòng qua bệ cột cờ, giữ bệ phía sau và đi thẳng qua sân. Dừng ở hàng cột hành lang mái vòm Tòa A phía trước.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến hàng cột trước khi đi tiếp.",
+        "walking_landmark_vi": "hàng cột hành lang",
+        "confirmed_approaches": [
+          "E22"
+        ]
+      }
+    },
+    {
+      "id": "E24",
+      "from_id": "N13",
+      "to_id": "N07",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối sân phẳng từ hành lang tới bệ cột cờ giữa sân"
+        }
+      ],
+      "accessibility_note": "Mặt sân thoáng phẳng.",
+      "surveyed_at": "2026-11-26",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B10 (Tòa A -> Cột cờ, owner-confirmed)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ lối vào hành lang Tòa A, quay lưng về hành lang, đi thẳng qua sân. Dừng tại bệ cột cờ hình tròn giữa sân.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến bệ cột cờ trước khi đi tiếp.",
+        "walking_landmark_vi": "bệ cột cờ",
+        "confirmed_approaches": [
+          "origin"
+        ]
+      }
+    },
+    {
+      "id": "E25",
+      "from_id": "N17",
+      "to_id": "N19",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối ngang từ khe bồn cây tới giao điểm với vỉa hè"
+        }
+      ],
+      "accessibility_note": "Lối đi ngang bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Tại khe giữa hai bồn cây, rẽ vào lối ngang đi thẳng đến chỗ giao với vỉa hè.",
+        "walking_landmark_vi": "khe giữa hai bồn cây"
+      }
+    },
+    {
+      "id": "E26",
+      "from_id": "N10",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "go_straight",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "khoảng sân nhựa phẳng từ bồn cây sang đầu dãy bồn cây dài phía trước"
+        }
+      ],
+      "accessibility_note": "Mặt sân nhựa bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "branch_assignment": "B06,B07 (Tòa B connector)",
+        "photos_corroborating": [],
+        "photo_keys_excel": [],
+        "evidence_provenance": "owner_field_survey_confirmation_2026_11_27",
+        "walking_instruction_vi": "Từ bồn cây trước Tòa B, quay lưng về tường Tòa B. Đi thẳng qua sân nhựa và dừng ở góc cuối dãy bồn cây dài có gờ xây cao.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân tới dãy bồn cây dài trước khi đi tiếp.",
+        "walking_landmark_vi": "sân nhựa",
+        "confirmed_approaches": [
+          "origin"
+        ]
+      }
+    },
+    {
+      "id": "E27",
+      "from_id": "N03",
+      "to_id": "N01",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè ra phía Cổng phụ trái"
+        }
+      ],
+      "accessibility_note": "Vỉa hè có gờ bê tông cao khoảng 15 đến 20 xăng ti mét.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E01",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Bước lên vỉa hè, giữ mép vỉa hè bên phải. Đi thẳng men theo vỉa hè và bồn cây bên phải ra Cổng phụ trái.",
+        "walking_landmark_vi": "Cổng phụ trái"
+      }
+    },
+    {
+      "id": "E28",
+      "from_id": "N04",
+      "to_id": "N03",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "mép sân phẳng tới đoạn vỉa hè phía trước"
+        }
+      ],
+      "accessibility_note": "Sân phẳng, chú ý xe máy qua lại.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E02",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ đầu dãy bồn cây dài phía cổng, giữ hướng thẳng theo mép bồn. Đi thẳng băng qua sân và dừng ở gờ vỉa hè cao dẫn ra cổng phụ trái.",
+        "walking_landmark_vi": "gờ vỉa hè"
+      }
+    },
+    {
+      "id": "E29",
+      "from_id": "N05",
+      "to_id": "N02",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè ra phía Cổng phụ phải"
+        }
+      ],
+      "accessibility_note": "Vỉa hè có gờ bó bê tông.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E03",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Bước lên vỉa hè bên trái, đi thẳng men theo mép vỉa hè bên trái ra Cổng phụ phải.",
+        "walking_landmark_vi": "Cổng phụ phải"
+      }
+    },
+    {
+      "id": "E30",
+      "from_id": "N06",
+      "to_id": "N05",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "mép sân phẳng tới đoạn vỉa hè phía trước"
+        }
+      ],
+      "accessibility_note": "Sân rộng, chú ý xe máy qua lại.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E04",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ đầu dãy bồn cây phía cổng, giữ hướng thẳng theo mép bồn. Đi thẳng băng qua sân và dừng ở gờ vỉa hè cao dẫn ra cổng phụ phải.",
+        "walking_landmark_vi": "gờ vỉa hè",
+        "approach_instructions_vi": {
+          "E34": "Từ cuối vỉa hè ngang đầu dãy bồn cây phía cổng, bước xuống lòng đường. Đi thẳng băng qua sân và dừng ở gờ vỉa hè cao dẫn ra cổng phụ phải."
+        }
+      }
+    },
+    {
+      "id": "E31",
+      "from_id": "N08",
+      "to_id": "N04",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "dãy bồn cây dài ngoài sân cho đến hết bồn cây"
+        }
+      ],
+      "accessibility_note": "Đường sân ngoài bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E05",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Giữ dãy bồn cây ngoài sân bên phải, đi thẳng men theo mép bồn đến hết dãy.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận nhánh dọc dãy bồn cây ngoài sân trước khi đi tiếp.",
+        "walking_landmark_vi": "dãy bồn cây ngoài sân",
+        "approach_instructions_vi": {
+          "E36": "Tại góc cuối bồn cây, bước xuống lòng đường và rẽ phải. Đi thẳng men theo dãy bồn cây ngoài sân, giữ bồn bên phải đến hết dãy.",
+          "E46": "Tới góc cuối dãy bồn cây, rẽ trái đi thẳng men theo dãy bồn cây ngoài sân. Giữ bồn bên phải đến hết dãy.",
+          "E26": "Từ góc cuối dãy bồn cây, đi thẳng men theo dãy bồn cây ngoài sân. Giữ mép bồn bên phải đến hết dãy.",
+          "E44": "Tới góc cuối dãy bồn cây, rẽ phải đi thẳng men theo dãy bồn cây ngoài sân. Giữ bồn bên phải đến hết dãy."
+        }
+      }
+    },
+    {
+      "id": "E32",
+      "from_id": "N08",
+      "to_id": "N04",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè dọc dãy bồn cây cho đến hết bồn cây"
+        }
+      ],
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc xe lăn.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E06",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Bước lên vỉa hè dọc dãy bồn cây, đi thẳng đến hết dãy. Giữ tường bên phải và bồn cây bên trái.",
+        "walking_landmark_vi": "vỉa hè dọc dãy bồn cây"
+      }
+    },
+    {
+      "id": "E33",
+      "from_id": "N09",
+      "to_id": "N17",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "dãy bồn cây cho đến khe hở giữa hai bồn cây"
+        }
+      ],
+      "accessibility_note": "Mặt sân ngoài bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E07",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Giữ dãy bồn cây bên trái, đi thẳng men theo mép bồn đến khe hở giữa hai bồn.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận nhánh dọc dãy bồn cây dẫn đến khe hở trước khi đi tiếp.",
+        "walking_landmark_vi": "khe hở giữa hai bồn",
+        "approach_instructions_vi": {
+          "E45": "Tới góc bồn cây cuối lối ngang, rẽ phải đi thẳng, giữ dãy bồn cây bên trái đến khe hở giữa hai bồn.",
+          "E35": "Từ bồn cây tròn, rẽ trái xuống lòng đường, đi thẳng giữ dãy bồn cây bên trái đến khe hở giữa hai bồn."
+        }
+      }
+    },
+    {
+      "id": "E34",
+      "from_id": "N19",
+      "to_id": "N06",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè sát tường tòa nhà cho đến hết dãy bồn cây"
+        }
+      ],
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "reverse_of": "E08",
+        "walking_instruction_vi": "Giữ tường bên trái, đi thẳng theo vỉa hè sát tường. Đi về phía cổng, dừng ở cuối tường, ngang đầu dãy bồn cây phía cổng.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận chiều vỉa hè dẫn về phía cổng trước khi đi tiếp.",
+        "walking_landmark_vi": "vỉa hè sát tường",
+        "approach_instructions_vi": {
+          "E43": "Tới vỉa hè, rẽ trái, giữ tường bên trái đi thẳng theo vỉa hè sát tường. Đi về phía cổng, dừng ở cuối tường, ngang đầu dãy bồn cây phía cổng."
+        }
+      }
+    },
+    {
+      "id": "E35",
+      "from_id": "N13",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "hàng cột chắn kim loại rồi theo lối sân tới góc cuối dãy bồn cây"
+        }
+      ],
+      "accessibility_note": "Chú ý xe máy và cọc tiêu ở khu vực bãi xe.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E10",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Sau hành lang, đi thẳng theo hàng cột chắn tới vỉa hè cao hơn lòng đường trước mặt. Rẽ phải, men theo mép vỉa hè đó tới bồn cây tròn.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối ra sân dọc hàng cột chắn trước khi đi tiếp.",
+        "walking_landmark_vi": "hàng cột chắn",
+        "approach_instructions_vi": {
+          "origin": "Sau hành lang, đi thẳng theo hàng cột chắn tới vỉa hè cao hơn lòng đường trước mặt. Rẽ phải, men theo mép vỉa hè đó tới bồn cây tròn."
+        }
+      }
+    },
+    {
+      "id": "E36",
+      "from_id": "N11",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè có hàng ghế đá đến góc cuối dãy bồn cây"
+        }
+      ],
+      "accessibility_note": "Chú ý mép vỉa hè ở cuối đoạn, gần bồn cây.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E13",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi thẳng theo vỉa hè có hàng ghế đá bên phải đến góc cuối dãy bồn cây.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận vỉa hè có hàng ghế đá trước khi đi tiếp.",
+        "walking_landmark_vi": "vỉa hè có hàng ghế đá",
+        "approach_instructions_vi": {
+          "origin": "Rẽ phải từ cửa, đi thẳng theo vỉa hè có hàng ghế đá bên phải đến cuối bồn cây."
+        }
+      }
+    },
+    {
+      "id": "E37",
+      "from_id": "N12",
+      "to_id": "N11",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "khoảng sân phẳng phía trước tới sảnh có hàng ghế đá"
+        }
+      ],
+      "accessibility_note": "Mặt sân chuyển tiếp bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E14",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Từ chân bậc thang Tòa C, quay lưng về sảnh, đi thẳng qua sân. Dừng ở gờ vỉa hè cao lên sảnh có hàng ghế đá.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận hướng qua sân đến sảnh có ghế đá trước khi đi tiếp.",
+        "walking_landmark_vi": "sảnh có hàng ghế đá",
+        "approach_instructions_vi": {
+          "origin": "Từ chân bậc thang Tòa C, quay lưng về sảnh, đi thẳng qua sân. Dừng ở gờ vỉa hè cao lên sảnh có hàng ghế đá."
+        }
+      }
+    },
+    {
+      "id": "E38",
+      "from_id": "N17",
+      "to_id": "N06",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "dãy bồn cây phía sân cho đến hết bồn cây"
+        }
+      ],
+      "accessibility_note": "Mặt sân ngoài bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "reverse_of": "E18",
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Qua khe hở, tiếp tục đi thẳng men theo dãy bồn cây phía sân bên trái đến hết dãy.",
+        "walking_landmark_vi": "dãy bồn cây phía sân"
+      }
+    },
+    {
+      "id": "E39",
+      "from_id": "N19",
+      "to_id": "N17",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối đi ngang tới khe hở giữa hai bồn cây"
+        }
+      ],
+      "accessibility_note": "Lối đi ngang bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "reverse_of": "E25",
+        "walking_instruction_vi": "Đi thẳng theo lối ngang qua vỉa hè đến khe hở giữa hai bồn cây.",
+        "walking_landmark_vi": "khe hở giữa hai bồn cây"
+      }
+    },
+    {
+      "id": "E40",
+      "from_id": "N19",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè sát tường tòa nhà cho đến cuối dãy bồn cây"
+        }
+      ],
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi thẳng tiếp theo vỉa hè sát tường bên phải về phía sân trong. Dừng khi hết tường, vị trí ngang cuối dãy bồn cây.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận chiều vỉa hè dẫn tới cuối dãy bồn cây trước khi đi tiếp.",
+        "confirmed_approaches": [
+          "E08"
+        ],
+        "walking_landmark_vi": "vỉa hè sát tường",
+        "approach_instructions_vi": {
+          "E43": "Tới vỉa hè, rẽ phải, giữ tường bên phải đi thẳng theo vỉa hè sát tường. Dừng khi hết tường, vị trí ngang cuối dãy bồn cây."
+        }
+      }
+    },
+    {
+      "id": "E41",
+      "from_id": "N09",
+      "to_id": "N19",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "sidewalk_curb",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "vỉa hè sát tường tòa nhà tới ngã rẽ lối ngang"
+        }
+      ],
+      "accessibility_note": "Vỉa hè cao 15 đến 20 xăng ti mét, không có lối dốc.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "reverse_of": "E40",
+        "walking_instruction_vi": "Đi thẳng men theo vỉa hè sát tường bên trái đến chỗ giao với lối ngang.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận nhánh vỉa hè dẫn đến lối ngang trước khi đi tiếp.",
+        "walking_landmark_vi": "chỗ giao với lối ngang",
+        "approach_instructions_vi": {
+          "E35": "Từ mép vỉa hè vừa tới, rẽ trái bước lên vỉa hè sát tường giảng đường. Giữ tường bên trái, đi thẳng đến chỗ giao với lối ngang.",
+          "E45": "Từ góc bồn cây vừa tới, rẽ phải đi thẳng dọc mép bồn cây bên trái. Tiếp tục men theo mép bồn cây đến chỗ giao với lối ngang rồi dừng ở mép vỉa hè."
+        }
+      }
+    },
+    {
+      "id": "E42",
+      "from_id": "N19",
+      "to_id": "N18",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối đi ngang về phía tòa nhà Giảng đường 1"
+        }
+      ],
+      "accessibility_note": "Lối đi ngang bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "walking_instruction_vi": "Đi thẳng theo lối ngang đến cửa Giảng đường 1.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận nhánh lối ngang dẫn về Giảng đường 1 trước khi đi tiếp.",
+        "walking_landmark_vi": "lối ngang",
+        "approach_instructions_vi": {
+          "E08": "Từ vỉa hè phía cổng đi vào, rẽ phải vào lối ngang và đi thẳng đến cửa Giảng đường 1.",
+          "E41": "Từ mép vỉa hè phía sân trong đi ra, rẽ trái vào lối ngang và đi thẳng đến cửa Giảng đường 1."
+        }
+      }
+    },
+    {
+      "id": "E43",
+      "from_id": "N18",
+      "to_id": "N19",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối đi ngang từ tòa nhà ra giao điểm với vỉa hè"
+        }
+      ],
+      "accessibility_note": "Lối đi ngang bằng phẳng.",
+      "surveyed_at": "2026-11-12",
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "field_survey_confirmation": "2026-11-27: Chủ dự án xác nhận đoạn đường đỏ được khảo sát hai chiều.",
+        "reverse_of": "E42",
+        "walking_instruction_vi": "Từ cửa Giảng đường 1, đi thẳng theo lối ngang ra chỗ giao với vỉa hè.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận đầu lối ngang dẫn ra vỉa hè trước khi đi tiếp.",
+        "walking_landmark_vi": "chỗ giao với vỉa hè",
+        "approach_instructions_vi": {
+          "origin": "Quay lưng về cửa Giảng đường 1, đi thẳng theo lối ngang đến chỗ giao với vỉa hè sát tường."
+        }
+      }
+    },
+    {
+      "id": "E44",
+      "from_id": "N12",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "nhánh một chiều trước Tòa I đến cuối bồn cây trái"
+        }
+      ],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "source": "Sơ đồ do chủ dự án cung cấp ngày 2026-11-29",
+        "field_survey_confirmation": "Chủ dự án xác nhận ngày 2026-11-29: đã khảo sát thực địa theo chiều của cạnh này.",
+        "walking_instruction_vi": "Từ chân bậc thang, quay lưng về sảnh đi thẳng qua sân tới gờ vỉa hè cao. Rẽ trái, giữ mép vỉa hè bên phải đi thẳng đến góc cuối dãy bồn cây.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối men theo mép vỉa hè trước Tòa I trước khi đi tiếp.",
+        "walking_landmark_vi": "mép vỉa hè bên phải",
+        "approach_instructions_vi": {
+          "origin": "Từ chân bậc thang, quay lưng về sảnh đi thẳng qua sân tới gờ vỉa hè cao. Rẽ trái, giữ mép vỉa hè bên phải đi thẳng đến góc cuối dãy bồn cây."
+        },
+        "confirmed_approaches": [
+          "origin"
+        ]
+      }
+    },
+    {
+      "id": "E45",
+      "from_id": "N08",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối ngang giữa hai bồn cây đến cuối bồn cây phải"
+        }
+      ],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "source": "Sơ đồ do chủ dự án cung cấp ngày 2026-11-29",
+        "field_survey_confirmation": "Chủ dự án xác nhận ngày 2026-11-29: đã khảo sát thực địa theo chiều của cạnh này.",
+        "walking_instruction_vi": "Từ góc cuối dãy bồn cây phía vỉa hè, giữ bồn cây phía sau. Đi thẳng qua lối ngang giữa sân và dừng ở góc bồn cây tròn đối diện.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối ngang sang dãy bồn cây đối diện trước khi đi tiếp.",
+        "walking_landmark_vi": "lối ngang giữa sân",
+        "approach_instructions_vi": {
+          "E05": "Tại góc cuối dãy bồn cây dài, rẽ phải rời mép bồn. Đi thẳng qua lối ngang giữa sân và dừng ở góc bồn cây tròn đối diện.",
+          "E26": "Tại góc cuối dãy bồn cây dài, rẽ trái dựa vào mép bồn. Đi thẳng qua lối ngang giữa sân và dừng ở góc bồn cây tròn đối diện.",
+          "E36": "Tại góc cuối dãy bồn cây, bước xuống lòng đường phía trước. Dựa vào bồn cây phía sau, đi thẳng qua lối ngang giữa sân tới góc bồn cây tròn.",
+          "E44": "Từ góc cuối dãy bồn cây vừa tới, giữ bồn cây phía sau. Đi thẳng qua lối ngang giữa sân và dừng ở góc bồn cây tròn đối diện."
+        },
+        "confirmed_approaches": [
+          "E05",
+          "E26",
+          "E36",
+          "E44"
+        ]
+      }
+    },
+    {
+      "id": "E46",
+      "from_id": "N09",
+      "to_id": "N08",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [
+        {
+          "type": "structural",
+          "text_vi": "lối ngang giữa hai bồn cây đến cuối bồn cây trái"
+        }
+      ],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1.0,
+      "metadata": {
+        "source": "Sơ đồ do chủ dự án cung cấp ngày 2026-11-29",
+        "field_survey_confirmation": "Chủ dự án xác nhận ngày 2026-11-29: đã khảo sát thực địa theo chiều của cạnh này.",
+        "walking_instruction_vi": "Từ bồn cây tròn phía giảng đường, giữ bồn cây phía sau. Đi thẳng qua lối ngang giữa sân và dừng ở góc cuối dãy bồn cây dài bên kia.",
+        "entry_check_vi": "Dừng lại và nhờ xác nhận lối ngang sang dãy bồn cây đối diện trước khi đi tiếp.",
+        "walking_landmark_vi": "lối ngang giữa sân",
+        "confirmed_approaches": [
+          "E35",
+          "E40"
+        ],
+        "approach_instructions_vi": {
+          "E35": "Từ bồn cây tròn, dựa vào mép bồn đi thẳng qua lối ngang giữa sân. Dừng ở góc cuối dãy bồn cây dài có gờ cao đối diện.",
+          "E40": "Từ cuối vỉa hè, rẽ trái xuống đường tới bồn cây tròn. Dựa vào bồn, đi thẳng qua lối ngang giữa sân đến góc cuối dãy bồn đối diện."
+        }
+      }
+    },
+    {
+      "id": "E47",
+      "from_id": "N01",
+      "to_id": "N02",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1,
+      "metadata": {
+        "surveyed_route_only": true,
+        "reverse_of": "E48"
+      }
+    },
+    {
+      "id": "E48",
+      "from_id": "N02",
+      "to_id": "N01",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 1,
+      "metadata": {
+        "surveyed_route_only": true,
+        "reverse_of": "E47"
+      }
+    },
+    {
+      "id": "E49",
+      "from_id": "N17",
+      "to_id": "N18",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 2,
+      "metadata": {
+        "surveyed_route_only": true,
+        "covered_edge_ids": [
+          "E25",
+          "E42"
+        ]
+      }
+    },
+    {
+      "id": "E50",
+      "from_id": "N18",
+      "to_id": "N06",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 2,
+      "metadata": {
+        "surveyed_route_only": true,
+        "covered_edge_ids": [
+          "E43",
+          "E34"
+        ]
+      }
+    },
+    {
+      "id": "E51",
+      "from_id": "N18",
+      "to_id": "N09",
+      "length_m": null,
+      "action": "follow_path",
+      "way_type": "open_yard",
+      "landmarks": [],
+      "accessibility_note": null,
+      "surveyed_at": null,
+      "routing_status": "READY",
+      "unit_cost": 2,
+      "metadata": {
+        "surveyed_route_only": true,
+        "covered_edge_ids": [
+          "E43",
+          "E40"
+        ]
+      }
+    }
+  ],
+  "surveyed_routes": [
+    {
+      "origin_id": "N01",
+      "destination_id": "N10",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ trái, mặt hướng vào khuôn viên trường."],
+      "legs": [
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15–20 cm, đi dọc 15 bước hết bậc vỉa hè bên trái.","Khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E02","instructions_vi":["Bạn tiếp tục đi thẳng 18 bước, đến khi gậy chạm bồn cây trước mặt.","Men theo qua phải 4 bước đến khi bồn cây nằm hoàn toàn bên trái."]},
+        {"edge_id":"E05","instructions_vi":["Bạn đi dọc thẳng 78 bước đến hết bồn cây.","Khi gậy chạm đến góc bo tròn, bạn men theo trái của bồn cây 6 bước và tới phần vỉa hè bên trái, bên trên vỉa hè là ghế đá.","Lúc này bạn quay phải sao cho gót chân chạm phần vỉa hè này. Phía trước là đoạn đường trống."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống 12 bước cho đến khi gậy chạm chậu cây và bên trái là bồn cây.","Bạn men qua phải chậu cây 3 bước đến khi bên trái trống thì quay trái.","Đi về phía trước 5 bước đến khi chạm hành lang Tòa B (cao hơn đường đang đứng) thì bước lên và bạn đã tới Tòa B."]}
+      ]
+    },
+    {
+      "origin_id": "N10",
+      "destination_id": "N01",
+      "orientation_vi": ["Bạn đang đứng hướng về bồn cây Tòa I và đoạn đường trống, bên phải là góc bo tròn của bồn cây."],
+      "legs": [
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước 12 bước đến khi chạm bậc vỉa hè.","Quay trái sao cho bên phải là vỉa hè, đi về phía trước 6 bước đến khi bên phải là góc bo tròn của bồn cây.","Men theo góc bo tròn 4 bước sao cho bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E31","instructions_vi":["Bạn giữ gậy chạm bồn cây ở bên phải và đi dọc thẳng 78 bước đến hết bồn cây.","Khi gậy hết chạm bồn cây, thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E28","instructions_vi":["Đi thẳng về phía trước 18 bước đến khi bên phải là mép vỉa hè."]},
+        {"edge_id":"E27","instructions_vi":["Tiếp tục men theo vỉa hè bên phải 15 bước đến khi bên trái là góc tường của cổng thì bạn đã tới Cổng phụ trái."]}
+      ]
+    },
+    {
+      "origin_id": "N01",
+      "destination_id": "N11",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ trái, mặt hướng vào khuôn viên trường."],
+      "legs": [
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15–20 cm, đi dọc 15 bước hết bậc vỉa hè bên trái.","Khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E02","instructions_vi":["Dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng 18 bước đến khi gậy chạm bồn cây bo tròn trước mặt.","Men theo bồn cây qua trái 4 bước đến khi hết góc bo tròn, bên phải bạn chính là bậc vỉa hè Tòa I.","Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E06","instructions_vi":["Giữ gậy chạm ghế đá bên phải, đi thẳng 78 bước đến khi gậy không còn chạm mặt đường. Đây là chỗ giao giữa lòng đường và vỉa hè.","Khi đó, quay trái sao cho chân dựa vào ghế đá, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng 35 bước men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Lúc này đi thẳng 5 bước cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
+      ]
+    },
+    {
+      "origin_id": "N11",
+      "destination_id": "N01",
+      "orientation_vi": ["Tại lối vào Tòa I, đi 5 bước dọc tường bên trái. Hết tường, quay phải và đi thẳng đến khi bên phải là ghế đá."],
+      "legs": [
+        {"edge_id":"E36","instructions_vi":["Đi thẳng 35 bước men theo hàng ghế đá, thùng rác, tường đến khi gậy không còn chạm được gì ở bên phải.","Bạn tiếp tục đi thẳng 15 bước đến khi chạm ghế đá trước mặt, bạn quay phải. Lúc này, bên trái bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E32","instructions_vi":["Men theo ghế đá bên trái 78 bước. Khi gậy không còn dò được đường phía trước, bạn đã đến cuối bồn cây, nơi vỉa hè giao với lòng đường."]},
+        {"edge_id":"E28","instructions_vi":["Bước từ vỉa hè xuống lòng đường, gót chân dựa vào vỉa hè phía sau, phía trước mặt là đoạn đường trống.","Bạn đi thẳng 18 bước đến khi gậy chạm bậc vỉa hè, quay trái sao cho vỉa hè bên phải.","Men theo vỉa hè 4 bước đến khi qua góc bo tròn."]},
+        {"edge_id":"E27","instructions_vi":["Tiếp tục men theo vỉa hè bên phải 15 bước đến khi bên trái là góc tường của cổng thì bạn đã tới Cổng phụ trái."]}
+      ]
+    },
+    {
+      "origin_id": "N01",
+      "destination_id": "N12",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ trái, mặt hướng vào khuôn viên trường."],
+      "legs": [
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15–20 cm, đi dọc 15 bước hết bậc vỉa hè bên trái.","Khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E02","instructions_vi":["Dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng 18 bước đến khi gậy chạm bồn cây bo tròn trước mặt.","Men theo bồn cây qua trái 4 bước đến khi hết góc bo tròn, bên phải bạn chính là bậc vỉa hè Tòa I.","Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E06","instructions_vi":["Giữ gậy chạm ghế đá bên phải, đi thẳng 78 bước đến khi gậy không còn chạm mặt đường. Đây là chỗ giao giữa lòng đường và vỉa hè.","Khi đó, quay trái sao cho chân dựa vào ghế đá, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng men theo tường 35 bước, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Đi thẳng 5 bước đến khi gậy chạm tường bên trái thì quay phải. Sau lưng là Tòa I, phía trước là vỉa hè và khoảng trống."]},
+        {"edge_id":"E14","instructions_vi":["Đi thẳng 6 bước và dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Bước xuống lòng đường, dựa vào vỉa hè sau lưng và đi thẳng 10 bước. Khi gậy chạm cầu thang, bước lên 2 bậc để đến Tòa C."]}
+      ]
+    },
+    {
+      "origin_id": "N12",
+      "destination_id": "N01",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa C, hướng ra lối vào Tòa I, bước xuống bậc thang 2 lần, gót chân sau bạn đang dựa bậc thang Tòa C."],
+      "legs": [
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước 10 bước đến khi gậy chạm vỉa hè Tòa I, quẹo trái sao cho vỉa hè Tòa I bên phải."]},
+        {"edge_id":"E36","instructions_vi":["Men theo vỉa hè Tòa I 61 bước bên phải đến góc bồn cây bo tròn."]},
+        {"edge_id":"E31","instructions_vi":["Giữ gậy chạm bồn cây bên phải và đi thẳng 78 bước đến hết bồn cây. Khi gậy không còn chạm bồn cây, phía trước là đường trống."]},
+        {"edge_id":"E28","instructions_vi":["Đi thẳng về phía trước 18 bước đến khi bên phải là mép bo tròn của vỉa hè."]},
+        {"edge_id":"E27","instructions_vi":["Tiếp tục men theo vỉa hè bên phải 15 bước đến khi bên trái là góc tường của cổng thì bạn đã tới Cổng phụ trái."]}
+      ]
+    },
+    {
+      "origin_id": "N11",
+      "destination_id": "N12",
+      "orientation_vi": ["Bạn đứng tại lối vào Tòa I, bên trái là tường, đi về phía trước đến khi hết tường."],
+      "legs": [
+        {"edge_id":"E14","instructions_vi":["Đi thẳng về phía trước 6 bước, dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Bước xuống lòng đường, dựa vào vỉa hè sau lưng và đi thẳng 10 bước. Khi gậy chạm cầu thang, bước lên 2 bậc để đến Tòa C."]}
+      ]
+    },
+    {
+      "origin_id": "N12",
+      "destination_id": "N11",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa C, hướng ra lối vào Tòa I, bước xuống bậc thang 2 lần, gót chân sau bạn đang dựa bậc thang Tòa C."],
+      "legs": [
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước 10 bước đến khi gậy chạm vỉa hè Tòa I.","Lên vỉa hè và tiếp tục đi thẳng 6 bước sao cho bên phải là tường và phía trước trống thì bạn đang ở lối vào Tòa I."]}
+      ]
+    },
+    {
+      "origin_id": "N11",
+      "destination_id": "N10",
+      "orientation_vi": ["Bạn đứng tại lối vào Tòa I, bên trái là tường, quay phải và đi về phía trước 5 bước đến khi bên phải là ghế đá thì dừng lại."],
+      "legs": [
+        {"edge_id":"E36","instructions_vi":["Đi thẳng 35 bước men theo hàng ghế đá, gậy chạm lần lượt vào hàng thùng rác nhựa và tường, cho đến khi không chạm gì nữa ở bên phải.","Đi thẳng 15 bước đến ghế đá, quay trái và bước xuống lòng đường. Sau chân bạn là bậc vỉa hè, phía trước là đường trống."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống 12 bước cho đến khi gậy chạm chậu cây và bên trái là bồn cây.","Bạn men qua phải chậu cây 3 bước đến khi bên trái trống thì quay trái.","Đi về phía trước 5 bước đến khi chạm hành lang Tòa B (cao hơn đường đang đứng) thì bước lên và bạn đã tới Tòa B."]}
+      ]
+    },
+    {
+      "origin_id": "N10",
+      "destination_id": "N11",
+      "orientation_vi": ["Bạn đang đứng hướng về bồn cây Tòa I và đoạn đường trống, bên phải là góc bo tròn của bồn cây."],
+      "legs": [
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước 12 bước đến khi chạm bậc vỉa hè Tòa I và bên trên vỉa hè là ghế đá.","Bước lên vỉa hè, quay phải sao cho chân dựa vào ghế đá phía sau."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng 35 bước men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Lúc này đi thẳng 5 bước cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
+      ]
+    },
+    {
+      "origin_id": "N10",
+      "destination_id": "N12",
+      "orientation_vi": ["Bạn đang đứng hướng về bồn cây Tòa I và đoạn đường trống, bên phải là góc bo tròn của bồn cây."],
+      "legs": [
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước 12 bước đến khi chạm bậc vỉa hè Tòa I và bên trên vỉa hè là ghế đá.","Bước lên vỉa hè, quay phải sao cho chân dựa vào ghế đá phía sau."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng 35 bước men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Đi thẳng 5 bước đến khi gậy chạm tường bên trái thì quay phải. Sau lưng là Tòa I, phía trước là vỉa hè và khoảng trống."]},
+        {"edge_id":"E14","instructions_vi":["Đi thẳng 6 bước và dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Bước xuống lòng đường, dựa vào vỉa hè sau lưng và đi thẳng 10 bước. Khi gậy chạm cầu thang, bước lên 2 bậc để đến Tòa C."]}
+      ]
+    },
+    {
+      "origin_id": "N12",
+      "destination_id": "N10",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa C, hướng ra lối vào Tòa I, bước xuống bậc thang 2 lần, gót chân sau bạn đang dựa bậc thang Tòa C."],
+      "legs": [
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước 10 bước đến khi gậy chạm vỉa hè Tòa I, quẹo trái sao cho vỉa hè nằm bên phải."]},
+        {"edge_id":"E36","instructions_vi":["Men theo vỉa hè Tòa I 55 bước đến chỗ có ghế đá. Quay trái sao cho gót chân dựa vào bồn cây, phía trước là đường trống."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống 12 bước cho đến khi gậy chạm chậu cây và bên trái là bồn cây.","Bạn men qua phải chậu cây 3 bước đến khi bên trái trống thì quay trái.","Đi về phía trước 5 bước đến khi chạm hành lang Tòa B (cao hơn đường đang đứng) thì bước lên và bạn đã tới Tòa B."]}
+      ]
+    },
+    {
+      "origin_id": "N10",
+      "destination_id": "N13",
+      "orientation_vi": ["Bạn đang đứng ở Tòa B, mặt hướng về bồn cây Tòa I, phía trước là đoạn đường giao."],
+      "legs": [
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước 12 bước đến khi chạm bậc vỉa hè.","Quay trái sao cho bên phải là vỉa hè và đi về phía trước 6 bước đến khi bên phải là góc bo tròn của bồn cây."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước 18 bước đến khi bên phải là góc bo tròn bồn cây mới.","Tiếp tục men theo 4 bước đến khi hết góc bo tròn và bên phải là vỉa hè."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè bên phải 15 bước đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải.","Bạn tiếp tục men theo thanh chắn 17 bước đến khi chạm hành lang Tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới Tòa A."]}
+      ]
+    },
+    {
+      "origin_id": "N13",
+      "destination_id": "N10",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa A, phía trước là Giảng đường 1.","Đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang Tòa A."],
+      "legs": [
+        {"edge_id":"E35","instructions_vi":["Bạn đi thẳng, bên trái là thanh chắn, men theo 17 bước đến khi chạm vỉa hè Giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Bạn đi về phía trước 19 bước đến khi chạm góc bo tròn bồn cây bên trái. Trước mặt bạn là đoạn đường không mốc."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng 18 bước đến khi chạm góc bo tròn bồn cây mới ở phía trước.","Men theo 6 bước đến khi hết góc bo tròn bồn cây và vỉa hè Tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay phải sao cho chân dựa vào vỉa hè Tòa I."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống 12 bước cho đến khi gậy chạm chậu cây và bên trái là bồn cây.","Bạn men qua phải chậu cây 3 bước đến khi bên trái trống thì quay trái.","Đi về phía trước 5 bước đến khi chạm hành lang Tòa B (cao hơn đường đang đứng) thì bước lên và bạn đã tới Tòa B."]}
+      ]
+    },
+    {
+      "origin_id": "N02",
+      "destination_id": "N18",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ phải, mặt hướng vào khuôn viên trường."],
+      "legs": [
+        {"edge_id":"E03","instructions_vi":["Bên phải bạn là bậc vỉa hè cao 15–20 cm, đi dọc 15 bước hết bậc vỉa hè bên phải.","Khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E04","instructions_vi":["Dựa vào mép vỉa hè bên phải và đi thẳng 18 bước tới khi chạm góc bo tròn của bồn cây.","Men qua trái 4 bước đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E18","instructions_vi":["Đi thẳng 42 bước đến khi hết bồn cây bên phải thì quẹo phải, lúc này phía trước là đoạn đường trống."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước 18 bước cho đến khi gậy chạm cửa. Bạn đã đến Giảng đường 1."]}
+      ]
+    },
+    {
+      "origin_id": "N18",
+      "destination_id": "N02",
+      "orientation_vi": ["Bạn đang đứng trước cửa Giảng đường 1, bên phải là tường Giảng đường 1.","Đi thẳng 10 bước tới khi vừa chạm ghế đá và bồn cây phía trước. Quay trái sao cho ghế đá nằm bên phải, phía trước là đường trống."],
+      "legs": [
+        {"edge_id":"E50","instructions_vi":["Đi về phía trước 8 bước đến khi gậy chạm ghế đá. Men qua trái ghế đá sao cho ghế đá nằm bên phải.","Tiếp tục di chuyển về phía trước 42 bước theo ghế đá, bồn cây cho tới khi bên phải là góc bồn cây bo tròn.","Phía trước là lòng đường. Bước xuống lòng đường, phía sau là vỉa hè Giảng đường 1."]},
+        {"edge_id":"E30","instructions_vi":["Phía trước là đoạn đường trống, đi thẳng 18 bước đến khi chạm bậc vỉa hè bên trái."]},
+        {"edge_id":"E29","instructions_vi":["Men theo hướng của vỉa hè này 15 bước, bạn sẽ đến được Cổng phụ phải."]}
+      ]
+    },
+    {
+      "origin_id": "N02",
+      "destination_id": "N13",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ phải, mặt hướng vào khuôn viên trường."],
+      "legs": [
+        {"edge_id":"E03","instructions_vi":["Bên phải bạn là bậc vỉa hè cao 15–20 cm, đi dọc hết bậc vỉa hè bên phải 15 bước.","Khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E04","instructions_vi":["Bạn đi thẳng 18 bước cho đến khi gậy chạm bồn cây ở phía trước.","Bạn men qua trái 4 bước đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E18","instructions_vi":["Di chuyển thẳng 42 bước đến khi dùng gậy không còn chạm được vào bồn cây bên phải."]},
+        {"edge_id":"E07","instructions_vi":["Tại đây, tiếp tục di chuyển thẳng một đoạn 8 bước, bạn sẽ gặp một bồn cây bên tay phải.","Tiếp tục đi thẳng 28 bước cho đến khi gậy chạm vào góc bo tròn của bồn cây, bạn quay phải."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè bên phải 19 bước đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải.","Bạn tiếp tục men theo thanh chắn 17 bước đến khi chạm hành lang Tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới Tòa A."]}
+      ]
+    },
+    {
+      "origin_id": "N13",
+      "destination_id": "N02",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa A, phía trước là Giảng đường 1.","Đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang Tòa A."],
+      "legs": [
+        {"edge_id":"E35","instructions_vi":["Đi thẳng, bên trái là thanh chắn, men theo 17 bước đến khi chạm vỉa hè Giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Đi về phía trước 19 bước đến khi bên phải là góc bo tròn bồn cây.","Men qua trái đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên trái."]},
+        {"edge_id":"E33","instructions_vi":["Đi thẳng 28 bước cho đến khi bên trái không còn chạm bồn cây, tiếp tục đi thẳng 8 bước đến khi bên trái chạm bồn cây."]},
+        {"edge_id":"E38","instructions_vi":["Đi về phía trước 42 bước đến khi chạm góc bo tròn của bồn cây bên trái.","Men qua trái 4 bước đến khi chạm bên trái là vỉa hè thẳng thì quay phải, gót chân dựa vào vỉa hè."]},
+        {"edge_id":"E30","instructions_vi":["Phía trước là đoạn đường trống, đi thẳng 18 bước đến khi chạm bậc vỉa hè bên trái."]},
+        {"edge_id":"E29","instructions_vi":["Men theo hướng của vỉa hè này 15 bước, bạn sẽ đến được Cổng phụ phải."]}
+      ]
+    },
+    {
+      "origin_id": "N02",
+      "destination_id": "N10",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ phải, mặt hướng vào khuôn viên trường.","Quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống."],
+      "legs": [
+        {"edge_id":"E48","instructions_vi":["Đi về phía trước 20 bước cho đến khi chạm bậc vỉa hè và quay phải.","Bạn đang đứng ở Cổng phụ trái, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15–20 cm, đi dọc hết bậc vỉa hè bên trái 15 bước.","Khi đi hết thì trước mặt bạn là đoạn đường trống."]},
+        {"edge_id":"E02","instructions_vi":["Bạn tiếp tục đi thẳng 18 bước, đến khi gậy chạm bồn cây trước mặt.","Men theo qua phải 4 bước đến khi bồn cây nằm hoàn toàn bên trái."]},
+        {"edge_id":"E05","instructions_vi":["Bạn đi thẳng 78 bước cho đến khi gậy chạm đến góc bo tròn.","Bạn đi men theo trái của bồn cây 6 bước và tới phần vỉa hè bên trái. Bên trên vỉa hè là ghế đá.","Lúc này bạn quay sang phải sao cho gót chân chạm phần vỉa hè này. Phía trước là đoạn đường trống."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống 12 bước cho đến khi gậy chạm chậu cây và bên trái là bồn cây.","Bạn men qua phải chậu cây 3 bước đến khi bên trái trống thì quay trái.","Đi về phía trước 5 bước đến khi chạm hành lang Tòa B (cao hơn đường đang đứng) thì bước lên và bạn đã tới Tòa B."]}
+      ]
+    },
+    {
+      "origin_id": "N02",
+      "destination_id": "N12",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ phải, mặt hướng vào khuôn viên trường.","Quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống."],
+      "legs": [
+        {"edge_id":"E48","instructions_vi":["Đi về phía trước 20 bước đến khi bên trái là góc tường cổng thì tiếp tục đi thẳng cho đến khi chạm vỉa hè và quay phải.","Bạn đang đứng ở Cổng phụ trái, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E01","instructions_vi":["Bên trái bạn là bậc vỉa hè cao 15–20 cm, đi dọc hết bậc vỉa hè bên trái 15 bước.","Khi đi hết thì trước mặt bạn là đoạn đường giao nhau."]},
+        {"edge_id":"E02","instructions_vi":["Dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng 18 bước đến khi gậy chạm bồn cây bo tròn trước mặt.","Men theo bồn cây qua trái 4 bước đến khi hết góc bo tròn, bên phải bạn chính là bậc vỉa hè Tòa I.","Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E06","instructions_vi":["Giữ gậy chạm ghế đá bên phải, đi thẳng 78 bước đến khi gậy không còn chạm mặt đường. Đây là chỗ giao giữa lòng đường và vỉa hè.","Khi đó, quay trái sao cho chân dựa vào ghế đá, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng men theo tường 35 bước, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Đi thẳng 5 bước đến khi gậy chạm tường bên trái thì quay phải. Sau lưng là Tòa I, phía trước là vỉa hè và khoảng trống."]},
+        {"edge_id":"E14","instructions_vi":["Đi thẳng 6 bước và dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Bước xuống lòng đường, dựa vào vỉa hè sau lưng và đi thẳng 10 bước. Khi gậy chạm cầu thang, bước lên 2 bậc để đến Tòa C."]}
+      ]
+    },
+    {
+      "origin_id": "N13",
+      "destination_id": "N11",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa A, phía trước là Giảng đường 1.","Bạn đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang Tòa A."],
+      "legs": [
+        {"edge_id":"E35","instructions_vi":["Bạn đi thẳng 17 bước, bên trái là thanh chắn, men theo đến khi chạm vỉa hè Giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Bạn đi về phía trước 19 bước đến khi chạm góc bo tròn bồn cây bên trái. Trước mặt bạn là đoạn đường không mốc."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng 18 bước đến khi chạm góc bo tròn bồn cây ở phía trước.","Men theo 6 bước đến khi hết góc bo tròn bồn cây và vỉa hè Tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay trái và bước lên bậc vỉa hè, quay phải sao cho chân dựa vào ghế đá."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng men theo tường 35 bước, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Lúc này đi thẳng 5 bước cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
+      ]
+    },
+    {
+      "origin_id": "N11",
+      "destination_id": "N13",
+      "orientation_vi": ["Bạn đứng tại lối vào Tòa I, bên trái là tường, quay phải và đi về phía trước 5 bước đến khi bên phải là ghế đá thì dừng lại."],
+      "legs": [
+        {"edge_id":"E36","instructions_vi":["Đi thẳng 35 bước men theo hàng ghế đá đến khi gậy không còn chạm được gì ở bên phải.","Bạn tiếp tục đi thẳng 15 bước đến khi chạm ghế đá trước mặt, bạn quay trái.","Ghế đá ở bên phải. Bước xuống lòng đường, quay phải và men theo vỉa hè bên phải 6 bước tới góc bo tròn của bồn cây."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước 18 bước đến khi bên phải là góc bo tròn bồn cây."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè 19 bước bên phải đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải.","Bạn tiếp tục men theo thanh chắn 17 bước đến khi chạm hành lang Tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới Tòa A."]}
+      ]
+    },
+    {
+      "origin_id": "N13",
+      "destination_id": "N12",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa A, phía trước là Giảng đường 1.","Đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang Tòa A."],
+      "legs": [
+        {"edge_id":"E35","instructions_vi":["Bạn đi thẳng 17 bước, bên trái là thanh chắn, men theo đến khi chạm vỉa hè Giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Bạn đi về phía trước 19 bước đến khi chạm góc bo tròn bồn cây bên trái. Trước mặt bạn là đoạn đường không mốc."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng 18 bước đến khi chạm góc bo tròn bồn cây ở phía trước.","Men theo 6 bước đến khi hết góc bo tròn bồn cây và vỉa hè Tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay trái và bước lên bậc vỉa hè, quay phải sao cho chân dựa vào ghế đá."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng men theo tường 35 bước, gậy sẽ liên tục chạm vào thùng rác, ghế đá bên trái, cho đến khi không chạm được gì bên trái nữa.","Lúc này đi thẳng 5 bước cho đến khi đầu gậy chạm tường bên trái thì quẹo phải."]},
+        {"edge_id":"E14","instructions_vi":["Đi thẳng 6 bước và dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Bước xuống lòng đường, dựa vào vỉa hè sau lưng và đi thẳng 10 bước. Khi gậy chạm cầu thang, bước lên 2 bậc để đến Tòa C."]}
+      ]
+    },
+    {
+      "origin_id": "N12",
+      "destination_id": "N13",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa C, hướng ra lối vào Tòa I, bước xuống bậc thang 2 lần, gót chân sau bạn đang dựa bậc thang Tòa C."],
+      "legs": [
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước 10 bước đến khi gậy chạm vỉa hè Tòa I, quẹo trái sao cho vỉa hè nằm bên phải."]},
+        {"edge_id":"E36","instructions_vi":["Men theo vỉa hè Tòa I 61 bước bên phải đến góc bồn cây bo tròn."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước 18 bước đến khi bên phải là góc bo tròn bồn cây mới.","Tiếp tục men theo 4 bước đến khi hết góc bo tròn và bên phải là vỉa hè."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè 15 bước đến khi phía trước là thanh chắn thì quay trái sao cho thanh chắn bên phải.","Tiếp tục men theo thanh chắn 17 bước đến khi chạm hành lang Tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới Tòa A."]}
+      ]
+    },
+    {
+      "origin_id": "N18",
+      "destination_id": "N13",
+      "orientation_vi": ["Bạn đang đứng trước cửa Giảng đường 1, bên phải là tường Giảng đường 1.","Đi thẳng 10 bước tới khi vừa chạm bồn cây thì quay phải sao cho bồn cây nằm bên trái."],
+      "legs": [
+        {"edge_id":"E51","instructions_vi":["Men theo bồn cây bên trái 28 bước đến hết bồn cây. Bước xuống lòng đường rồi quay phải sao cho vỉa hè bên phải."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè 15 bước đến khi phía trước là thanh chắn thì quay trái sao cho thanh chắn bên phải.","Tiếp tục men theo thanh chắn 17 bước đến khi chạm hành lang Tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới Tòa A."]}
+      ]
+    },
+    {
+      "origin_id": "N13",
+      "destination_id": "N18",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa A, phía trước là Giảng đường 1.","Đi thẳng và bước xuống lòng đường, gót chân dựa vào hành lang Tòa A."],
+      "legs": [
+        {"edge_id":"E35","instructions_vi":["Đi thẳng, bên trái là thanh chắn, men theo 17 bước đến khi chạm vỉa hè Giảng đường 1 thì quẹo phải sao cho vỉa hè bên trái.","Đi về phía trước 19 bước đến khi bên phải là góc bo tròn bồn cây.","Men qua trái 4 bước đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên trái."]},
+        {"edge_id":"E33","instructions_vi":["Đi thẳng 28 bước cho đến khi bên trái không còn chạm bồn cây thì quay trái, trước mặt là đường không mốc."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước 18 bước cho đến khi gậy chạm vào cửa phía trước mặt, bạn đã tới Giảng đường 1."]}
+      ]
+    },
+    {
+      "origin_id": "N02",
+      "destination_id": "N11",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ phải, mặt hướng vào khuôn viên trường.","Quay trái sao cho góc tường cổng nằm bên trái và phía trước là đoạn đường trống."],
+      "legs": [
+        {"edge_id":"E48","instructions_vi":["Đi về phía trước 20 bước cho đến khi chạm vỉa hè ở trước mặt và bạn cần quay phải.","Lúc này, bạn đang đứng ở Cổng phụ trái, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E01","instructions_vi":["Bên trái là bậc vỉa hè cao 15–20 cm. Đi dọc 15 bước đến hết vỉa hè, phía trước là đường trống."]},
+        {"edge_id":"E02","instructions_vi":["Dựa vào mép vỉa hè bên trái, bạn tiếp tục đi thẳng 18 bước đến khi gậy chạm bồn cây bo tròn trước mặt.","Men theo bồn cây qua trái 4 bước đến khi hết góc bo tròn, bên phải bạn chính là bậc vỉa hè Tòa I.","Quay phải và bước lên phần vỉa hè này, lúc này bên phải bạn là ghế đá và bồn cây."]},
+        {"edge_id":"E06","instructions_vi":["Giữ gậy chạm ghế đá bên phải, đi thẳng 78 bước đến khi gậy không còn chạm mặt đường. Đây là chỗ giao giữa lòng đường và vỉa hè.","Khi đó, quay trái sao cho chân dựa vào ghế đá, nhích sang trái 3 bước nhỏ để đảm bảo bên phải không hụt chân xuống bậc vỉa hè."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng men theo tường 35 bước, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Lúc này đi thẳng 5 bước cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
+      ]
+    },
+    {
+      "origin_id": "N01",
+      "destination_id": "N18",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ trái, mặt hướng vào khuôn viên trường.","Quay phải sao cho góc tường cổng nằm bên phải và phía trước là đoạn đường trống."],
+      "legs": [
+        {"edge_id":"E47","instructions_vi":["Đi về phía trước 20 bước đến khi bên phải là góc tường cổng thì tiếp tục đi thẳng cho đến khi chạm vỉa hè và quay trái.","Bạn đang đứng ở Cổng phụ phải, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E03","instructions_vi":["Bên phải là bậc vỉa hè cao 15–20 cm. Đi dọc 15 bước đến hết vỉa hè, phía trước là đường trống."]},
+        {"edge_id":"E04","instructions_vi":["Dựa vào mép vỉa hè bên phải và đi thẳng 18 bước tới khi chạm góc bo tròn của bồn cây.","Men qua trái 4 bước đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E18","instructions_vi":["Đi thẳng 42 bước đến khi hết bồn cây bên phải thì quẹo phải, lúc này phía trước là đoạn đường trống."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước 18 bước cho đến khi gậy chạm cửa. Bạn đã đến Giảng đường 1."]}
+      ]
+    },
+    {
+      "origin_id": "N01",
+      "destination_id": "N13",
+      "orientation_vi": ["Bạn đang đứng ở Cổng phụ trái, mặt hướng vào khuôn viên trường.","Quay phải sao cho góc tường cổng nằm bên phải và phía trước là đoạn đường trống."],
+      "legs": [
+        {"edge_id":"E47","instructions_vi":["Đi thẳng 20 bước cho đến khi gậy chạm vỉa hè phía trước và quay trái.","Bạn đang đứng ở Cổng phụ phải, mặt hướng vào khuôn viên trường."]},
+        {"edge_id":"E03","instructions_vi":["Bên phải là bậc vỉa hè cao 15–20 cm. Đi dọc 15 bước đến hết vỉa hè, phía trước là đường trống."]},
+        {"edge_id":"E04","instructions_vi":["Bạn đi thẳng 18 bước cho tới khi chạm góc bo tròn của bồn cây.","Men qua trái 4 bước đến khi hết góc bo tròn và bồn cây nằm hoàn toàn bên phải."]},
+        {"edge_id":"E18","instructions_vi":["Bạn tiếp tục đi thẳng 42 bước đến khi dùng gậy không còn chạm được vào bồn cây bên phải."]},
+        {"edge_id":"E07","instructions_vi":["Tại đây, tiếp tục di chuyển thẳng một đoạn 8 bước, bạn sẽ gặp một bồn cây nữa bên tay phải.","Men theo bồn cây 28 bước tới góc bo tròn. Men qua phải 4 bước đến hết góc bo tròn, bên phải là vỉa hè Giảng đường 1."]},
+        {"edge_id":"E10","instructions_vi":["Đi thẳng men theo vỉa hè bên phải 15 bước đến khi chạm thanh chắn phía trước thì quay trái sao cho thanh chắn bên phải.","Bạn tiếp tục men theo thanh chắn 17 bước đến khi chạm hành lang Tòa A (cao hơn lòng đường) thì bước lên và bạn đã tới Tòa A."]}
+      ]
+    },
+    {
+      "origin_id": "N18",
+      "destination_id": "N12",
+      "orientation_vi": ["Bạn đang đứng trước cửa Giảng đường 1, bên phải là tường Giảng đường 1.","Đi thẳng 10 bước tới khi vừa chạm bồn cây nằm bên phải thì quay phải sao cho bồn cây nằm bên trái."],
+      "legs": [
+        {"edge_id":"E51","instructions_vi":["Đi thẳng men theo bồn cây 28 bước bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống.","Quay trái sao cho vỉa hè bên trái, đi thẳng 4 bước đến khi bên trái là góc bo tròn bồn cây và phía trước là đoạn đường trống."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng 18 bước đến khi chạm góc bo tròn bồn cây ở phía trước.","Men theo 6 bước đến khi hết góc bo tròn bồn cây và vỉa hè Tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay trái và bước lên bậc vỉa hè, quay phải sao cho chân dựa vào ghế đá."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng 35 bước men theo tường, gậy sẽ liên tục chạm vào thùng rác, ghế đá bên trái, cho đến khi không chạm được gì bên trái nữa.","Lúc này đi thẳng 5 bước cho đến khi đầu gậy chạm tường bên trái thì quẹo phải."]},
+        {"edge_id":"E14","instructions_vi":["Đi thẳng 6 bước và dùng gậy để dò phần đường phía trước, khi không còn đường thì đã tới phần giao vỉa hè và lòng đường.","Bước xuống lòng đường, dựa vào vỉa hè sau lưng và đi thẳng 10 bước. Khi gậy chạm cầu thang, bước lên 2 bậc để đến Tòa C."]}
+      ]
+    },
+    {
+      "origin_id": "N12",
+      "destination_id": "N18",
+      "orientation_vi": ["Bạn đang đứng trong hành lang Tòa C, hướng ra lối vào Tòa I, bước xuống bậc thang 2 lần, gót chân sau bạn đang dựa bậc thang Tòa C."],
+      "legs": [
+        {"edge_id":"E37","instructions_vi":["Đi thẳng về phía trước 10 bước đến khi gậy chạm vỉa hè Tòa I, quẹo trái sao cho vỉa hè nằm bên phải."]},
+        {"edge_id":"E36","instructions_vi":["Men theo vỉa hè Tòa I 61 bước bên phải đến góc bồn cây bo tròn."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước 18 bước đến khi bên phải là góc bo tròn bồn cây, quay phải sao cho bồn cây bên trái."]},
+        {"edge_id":"E33","instructions_vi":["Đi thẳng 28 bước cho đến khi bên trái không còn bồn cây thì quay trái, lúc này bồn cây nằm bên trái, trước mặt là đường giao."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước 18 bước cho đến khi gậy chạm cửa. Bạn đã đến Giảng đường 1."]}
+      ]
+    },
+    {
+      "origin_id": "N11",
+      "destination_id": "N18",
+      "orientation_vi": ["Bạn đứng tại lối vào Tòa I, bên trái là tường, quay phải và đi về phía trước 5 bước đến khi bên phải là ghế đá thì dừng lại."],
+      "legs": [
+        {"edge_id":"E36","instructions_vi":["Đi thẳng 35 bước men theo hàng ghế đá đến khi gậy không còn chạm được gì ở bên phải.","Tiếp tục đi thẳng 15 bước đến khi chạm ghế đá trước mặt, bạn quay trái, bên phải bạn là ghế đá.","Đi thẳng và bước xuống lòng đường, quay phải sao cho vỉa hè bên phải và đi thẳng 6 bước đến bên phải góc bo tròn bồn cây."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng 18 bước đến góc bo tròn bồn cây bên phải. Quay phải sao cho bồn cây bên trái."]},
+        {"edge_id":"E33","instructions_vi":["Đi thẳng 28 bước cho đến khi gậy không còn chạm bồn cây thì quay trái, trước mặt là đường giao."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước 18 bước cho đến khi gậy chạm vào cửa. Bạn đã đến Giảng đường 1."]}
+      ]
+    },
+    {
+      "origin_id": "N18",
+      "destination_id": "N11",
+      "orientation_vi": ["Bạn đang đứng trước cửa Giảng đường 1, bên phải là tường.","Bạn đi thẳng 10 bước tới khi vừa chạm ghế đá và bồn cây thì quay phải sao cho ghế đá và bồn cây nằm bên trái."],
+      "legs": [
+        {"edge_id":"E51","instructions_vi":["Đi thẳng 28 bước men theo ghế đá và bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống.","Quay trái sao cho vỉa hè nằm bên trái, đi thẳng 4 bước đến khi bên trái là góc bo tròn bồn cây và phía trước là đoạn đường trống."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng 18 bước đến khi chạm góc bo tròn bồn cây ở phía trước.","Men theo 6 bước đến khi hết góc bo tròn bồn cây và vỉa hè Tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay trái và bước lên bậc vỉa hè, quay phải sao cho chân dựa vào ghế đá."]},
+        {"edge_id":"E13","instructions_vi":["Đi thẳng 15 bước qua khoảng trống, liên tục quét gậy rộng sang trái cho đến khi chạm tường bên trái.","Đi thẳng men theo tường 35 bước, gậy sẽ liên tục chạm vào thùng rác, ghế đá, cho đến khi không chạm được gì bên trái nữa.","Lúc này đi thẳng 5 bước cho đến khi đầu gậy chạm tường bên trái thì quẹo trái và lúc này bạn đã tới lối vào tòa I."]}
+      ]
+    },
+    {
+      "origin_id": "N10",
+      "destination_id": "N18",
+      "orientation_vi": ["Bạn đang đứng hướng về bồn cây Tòa I, bên phải là góc bo tròn của bồn cây. Phía trước là đoạn đường trống."],
+      "legs": [
+        {"edge_id":"E26","instructions_vi":["Đi thẳng về phía trước 12 bước đến khi chạm bậc vỉa hè.","Quay trái sao cho bên phải là vỉa hè và đi về phía trước 6 bước đến khi bên phải là góc bo tròn của bồn cây."]},
+        {"edge_id":"E45","instructions_vi":["Phía trước là đường giao, đi thẳng về phía trước 18 bước đến khi bên phải là góc bo tròn bồn cây, quay phải sao cho bồn cây bên trái."]},
+        {"edge_id":"E33","instructions_vi":["Đi thẳng 28 bước cho đến khi bên trái không còn bồn cây thì quay trái, lúc này trước mặt là đường giao."]},
+        {"edge_id":"E49","instructions_vi":["Đi về phía trước 18 bước cho đến khi gậy chạm vào cửa. Bạn đã đến Giảng đường 1."]}
+      ]
+    },
+    {
+      "origin_id": "N18",
+      "destination_id": "N10",
+      "orientation_vi": ["Bạn đang đứng trước cửa Giảng đường 1, bên phải là tường Giảng đường 1.","Bạn đi thẳng 10 bước tới khi vừa chạm ghế đá và bồn cây thì quay phải sao cho ghế đá và bồn cây nằm bên trái."],
+      "legs": [
+        {"edge_id":"E51","instructions_vi":["Đi thẳng 28 bước men theo ghế đá và bồn cây bên trái đến khi hết bồn cây và phía trước là lòng đường thì bước xuống.","Quay trái sao cho vỉa hè bên trái, đi thẳng 4 bước đến khi bên trái là góc bo tròn bồn cây và phía trước là đoạn đường trống."]},
+        {"edge_id":"E46","instructions_vi":["Bạn đi thẳng 18 bước đến khi chạm góc bo tròn bồn cây mới ở phía trước.","Men theo 6 bước đến khi hết góc bo tròn bồn cây và vỉa hè Tòa I nằm hoàn toàn bên trái, bên trên vỉa hè là ghế đá.","Quay phải sao cho chân dựa vào vỉa hè Tòa I."]},
+        {"edge_id":"E09","instructions_vi":["Bạn đi thẳng qua đoạn đường trống 12 bước cho đến khi gậy chạm chậu cây và bên trái là bồn cây.","Bạn men qua phải chậu cây 3 bước đến khi bên trái trống thì quay trái.","Đi về phía trước 5 bước đến khi chạm hành lang Tòa B (cao hơn đường đang đứng) thì bước lên và bạn đã tới Tòa B."]}
+      ]
+    }
+  ]
+}

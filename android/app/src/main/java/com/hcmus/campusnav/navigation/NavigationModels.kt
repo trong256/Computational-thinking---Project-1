@@ -14,6 +14,15 @@ data class CampusSnapshot(
     val provenance: String,
     val costPolicy: String,
     val pois: List<PoiSummary>,
+    val dataSha256: String = "",
+    val nodeNames: Map<String, String> = emptyMap(),
+)
+
+data class DestinationAvailability(
+    val destinationId: String,
+    val reachable: Boolean,
+    val stepCount: Int,
+    val status: String,
 )
 
 data class RouteStepDto(
